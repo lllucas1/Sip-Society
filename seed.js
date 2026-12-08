@@ -1,0 +1,108 @@
+// Starting data. Written to the shared database once, on the very first open.
+window.SIP_PEOPLE = [
+  {id:'lucas',    name:'Lucas',    role:'Finance',       code:'RF', c:'#2b4a32'},
+  {id:'trevinia', name:'Trevinia', role:'Production',    code:'RP', c:'#5e8c31'},
+  {id:'mathilde', name:'Mathilde', role:'Stand',         code:'RS', c:'#d98f86'},
+  {id:'lila',     name:'Lila',     role:'Communication', code:'RV', c:'#8a5a33'},
+  {id:'iara',     name:'Iara',     role:'Marketing',     code:'RM', c:'#e3a96b'}
+];
+window.SIP_DAYS = [
+  {id:'tue', label:'Tue 8',  long:'Tuesday 8 Dec',   date:'2026-12-08'},
+  {id:'wed', label:'Wed 9',  long:'Wednesday 9 Dec', date:'2026-12-09'},
+  {id:'thu', label:'Thu 10', long:'Thursday 10 Dec · sale day', date:'2026-12-10'},
+  {id:'fri', label:'Fri 11', long:'Friday 11 Dec',   date:'2026-12-11'}
+];
+window.SIP_MENU = [
+  {id:'tea-s',    kind:'tea',    name:'Ice Tea',  size:'250 ml', price:1.00},
+  {id:'tea-l',    kind:'tea',    name:'Ice Tea',  size:'500 ml', price:1.50},
+  {id:'matcha-s', kind:'matcha', name:'Matcha',   size:'200 ml', price:2.00},
+  {id:'matcha-l', kind:'matcha', name:'Matcha',   size:'350 ml', price:3.00}
+];
+window.SIP_CATS = [
+  ['ing','Ingredients'],['serve','Serving'],['prep','Prep tools'],['money','Money'],['stand','Stand'],['hyg','Hygiene']
+];
+(function(){
+  // [id, name, qty, cat, status, planned €, paid €, who, note]
+  const I = [
+    ['matcha','Matcha 40 g','2 boxes','ing','buy',6.98,null,'trevinia','Weigh after the trial. Under ~75 g left: buy a 3rd box (€3.49).'],
+    ['protein','Protein matcha (free)','1','ing','ready',0,0,'trevinia','For the trial batch and the video only. Not sold as matcha.'],
+    ['tea','Iced tea sachets','2 boxes','ing','buy',3.90,null,'trevinia','Test: does 1 sachet make 500 ml? If only 250 ml, buy 1 more box.'],
+    ['milk','Milk 1 L','10','ing','buy',13.00,null,'trevinia','Straight into the school fridge (HACCP).'],
+    ['sugar','Sugar 1 kg','2','ing','buy',2.60,null,'trevinia','Or bring it from home and set the price to 0.'],
+    ['water','Water for the tea','~10 L','ing','home',0,null,'trevinia','Tap water.'],
+    ['ice','Ice','~8 kg','ing','home',0,null,'','Sorted by the team. Frozen at home, cool box on Thursday.'],
+    ['papercups','Paper cups','?','serve','ready',null,null,'lucas','Bought (in the €22.10). Which sizes and how many? That decides the plastic cups.'],
+    ['cups250','Plastic cups 250 ml','50','serve','buy',6.00,null,'trevinia','Only if the paper cups don’t cover the small size. Price is a guess.'],
+    ['cups500','Plastic cups 500 ml','50','serve','buy',9.00,null,'trevinia','Only if the paper cups don’t cover the big size. Price is a guess.'],
+    ['straws','Paper straws','100','serve','buy',1.58,null,'trevinia',''],
+    ['napkins','Napkins','1 pack','serve','home',0,null,'mathilde',''],
+    ['scoop','Ice scoop','1','serve','home',0,null,'trevinia','No hands in the ice.'],
+    ['spoons','Stirring spoons','2','serve','home',0,null,'trevinia',''],
+    ['jugs','Glass dispensers','2','prep','ready',null,22.10,'lucas','€22.10 is the lump sum for jugs + decoration + paper cups. Split it once you have the receipt.'],
+    ['shaker','Shaker or jar with lid','2','prep','home',0,null,'trevinia','Shake the matcha so it doesn’t clump.'],
+    ['whisk','Whisk','1','prep','home',0,null,'trevinia',''],
+    ['scale','Kitchen scale','1','prep','home',0,null,'trevinia','1.1 g (small) / 2 g (big) of matcha.'],
+    ['mjug','Measuring jug','1','prep','home',0,null,'trevinia',''],
+    ['coolbox','Cool box','1','prep','home',0,null,'trevinia','For the ice. The school fridge has no freezer.'],
+    ['wero','Wero QR code','1','money','ready',0,null,'lucas','Printed. Tape it to the table.'],
+    ['cashbox','Cash box','1','money','home',0,null,'lucas',''],
+    ['float','Float in coins','€20','money','home',0,null,'lucas','10× €0.50, 5× €1, 5× €2.'],
+    ['saleslist','Sales list + 2 pens','1','money','home',0,null,'lucas','Signed by 2 people (four-eyes).'],
+    ['poster','Poster','1','stand','ready',0,null,'iara',''],
+    ['deco','Decoration','','stand','ready',null,null,'mathilde','Bought (in the €22.10).'],
+    ['table','Table','1','stand','ready',0,null,'','From the school, free.'],
+    ['fridge','Fridge','1','stand','ready',0,null,'','From the school, free. No freezer.'],
+    ['cloth','Tablecloth','1','stand','home',0,null,'mathilde',''],
+    ['sign','Price sign','1','stand','home',0,null,'mathilde','Sizes + prices + “contains milk”.'],
+    ['tape','Tape','1','stand','home',0,null,'mathilde',''],
+    ['gloves','Gloves','1 box','hyg','home',0,null,'mathilde',''],
+    ['sanitiser','Hand sanitiser','1','hyg','home',0,null,'mathilde',''],
+    ['cleaning','Cleaning spray + cloths','1','hyg','home',0,null,'mathilde',''],
+    ['hairties','Hair ties','a few','hyg','home',0,null,'mathilde','']
+  ];
+  // [day, time, who ('all' = everyone), text, done]
+  const T = [
+    ['tue','08:05','all','Final materials list (stand, cups, napkins)',true],
+    ['tue','08:05','lucas','Wero code',true],
+    ['tue','08:05','lucas','CHIDA documentation',false],
+    ['tue','08:05','lucas','Price list',false],
+    ['tue','08:05','lucas','Cash box ready',false],
+    ['tue','08:05','lucas','Invoices: collect the receipts and split the €22.10',false],
+    ['tue','08:05','lila','Sales arguments (worksheet 6)',true],
+    ['tue','08:05','iara','Finish the poster',false],
+    ['tue','12:35','all','Promo video: shoot, cut, music',false],
+    ['tue','evening','trevinia','Tea test: does 1 sachet make 500 ml?',false],
+    ['tue','evening','trevinia','Buy the ingredients (needed for the production video Wed 10:00)',false],
+    ['wed','08:05','all','Stand simulation in the classroom',false],
+    ['wed','08:05','all','Sales training + sale simulation',false],
+    ['wed','10:00','all','Test client: groups test each other (worksheets 7 + 8)',false],
+    ['wed','10:00','lila','Hand out the posters',false],
+    ['wed','10:00','trevinia','Production video: make a batch on camera (use the protein matcha)',false],
+    ['wed','10:00','trevinia','Weigh the real matcha after the trial (under 75 g: 3rd box)',false],
+    ['wed','10:00','lucas','Get the stand documents printed (sales list, price list)',false],
+    ['wed','10:00','all','Finish the report (planning part)',false],
+    ['wed','10:00','iara','Post the promo video',false],
+    ['wed','evening','mathilde','Make the price sign (sizes + “contains milk”)',false],
+    ['wed','evening','mathilde','Pack the stand kit: tablecloth, tape, deco, poster',false],
+    ['wed','evening','mathilde','Pack the hygiene kit: gloves, sanitiser, spray, hair ties',false],
+    ['wed','evening','lucas','Get the €20 float in coins',false],
+    ['wed','evening','trevinia','Pack shaker, whisk, scale, measuring jug, cool box',false],
+    ['thu','08:05','all','Set up the stand',false],
+    ['thu','08:05','trevinia','Brew the tea, fill both jugs, milk into the fridge',false],
+    ['thu','08:05','mathilde','Table: cloth, poster, Wero QR taped, price sign, hygiene kit',false],
+    ['thu','08:05','lucas','Count the float with a 2nd person, start the sales list',false],
+    ['thu','08:05','lila','Shift plan: nobody alone with the cash box',false],
+    ['thu','08:55','all','SALE until 13:25. Tap every drink in the counter',false],
+    ['thu','08:55','iara','Story / post: “we’re open in the hall”',false],
+    ['thu','13:25','all','Take down the stand',false],
+    ['thu','13:25','lucas','CHIDA + result with the teacher, count the cash with a 2nd person, sign the sales list',false],
+    ['fri','08:05','lucas','Invoice reimbursement with the teacher',false],
+    ['fri','08:05','all','Worksheet 9 (everyone hands it in)',false],
+    ['fri','08:05','all','Individual reflection on the project',false],
+    ['fri','08:05','all','Report',false]
+  ];
+  const now = Date.now(), items = {}, tasks = {};
+  I.forEach((r,i)=>{ items[r[0]] = {name:r[1],qty:r[2],cat:r[3],status:r[4],plan:r[5],paid:r[6],who:r[7],note:r[8],img:r[0],order:i,at:now}; });
+  T.forEach((r,i)=>{ tasks['t'+String(i).padStart(3,'0')] = {day:r[0],time:r[1],who:r[2],text:r[3],done:r[4],order:i,at:now}; });
+  window.SIP_SEED = {items, tasks};
+})();

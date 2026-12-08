@@ -34,7 +34,8 @@ en: {
   l_bought:'{p} bought {x}', l_boughtFor:'{p} bought {x} for {v}', l_added:'{p} added {x}', l_removed:'{p} removed {x}', l_status:'{x}: {s}', l_cost:'{x} cost {v}',
   l_ticked:'{p} ticked off “{x}”', l_gave:'{p} gave {q} a task: “{x}”',
   ago_now:'just now', ago_m:'{n} min ago', ago_h:'{n} h ago', someone:'Someone',
-  sum_title:'Sip Society – money', sum_sales:'Sales: {n} drinks, {t} (cash {c}, Wero {w})', sum_profit:'Profit', locale:'en-GB'
+  sum_title:'Sip Society – money', sum_sales:'Sales: {n} drinks, {t} (cash {c}, Wero {w})', sum_profit:'Profit', locale:'en-GB',
+  tabDesk:'Desk', g_COMMIT:'Committed spend: already paid + still to buy', g_CAP:'Spending cap (€100 class rule)', g_NET:'Net profit: takings minus what was spent', g_BEP:'Break-even point: drinks we must sell to earn back the spend', g_RR:'Run rate: drinks sold per hour (last 60 min)', g_TKT:'Average ticket: average price per drink sold', g_VEL:'Sales speed: drinks sold per 15 minutes', g_MA:'Moving average over the last 3 slots of 15 min', g_MIX:'Sales mix: how many of each drink', g_TND:'Payment method: cash vs Wero', g_PX:'Selling price', g_COGS:'Cost of goods sold: ingredients and cup per drink', g_CM:'Contribution margin: price minus cost per drink', g_CMP:'Margin as a % of the price', g_Q:'Quantity sold', g_REV:'Revenue (takings)', g_BOM:'Recipe: amount of each ingredient per drink', g_CASHD:'Cash difference: counted cash minus expected cash', g_VAR:'Variance: counted minus expected'
 },
 fr: {
   hi:'Salut', left:'encore {n} pour {day}', allDone:'tout est fait pour {day}', mine:'Moi', team:'Équipe', everyone:'Tout le monde', tickedBy:'coché par',
@@ -70,7 +71,8 @@ fr: {
   l_bought:'{p} a acheté {x}', l_boughtFor:'{p} a acheté {x} pour {v}', l_added:'{p} a ajouté {x}', l_removed:'{p} a supprimé {x}', l_status:'{x} : {s}', l_cost:'{x} a coûté {v}',
   l_ticked:'{p} a coché « {x} »', l_gave:'{p} a donné une tâche à {q} : « {x} »',
   ago_now:'à l’instant', ago_m:'il y a {n} min', ago_h:'il y a {n} h', someone:'Quelqu’un',
-  sum_title:'Sip Society – argent', sum_sales:'Ventes : {n} boissons, {t} (espèces {c}, Wero {w})', sum_profit:'Bénéfice', locale:'fr-FR'
+  sum_title:'Sip Society – argent', sum_sales:'Ventes : {n} boissons, {t} (espèces {c}, Wero {w})', sum_profit:'Bénéfice', locale:'fr-FR',
+  tabDesk:'Desk', g_COMMIT:'Dépenses engagées : déjà payé + encore à acheter', g_CAP:'Plafond de dépenses (règle de 100 €)', g_NET:'Bénéfice net : recettes moins dépenses', g_BEP:'Seuil de rentabilité : boissons à vendre pour récupérer les dépenses', g_RR:'Rythme : boissons vendues par heure (60 dernières min)', g_TKT:'Panier moyen : prix moyen par boisson vendue', g_VEL:'Vitesse de vente : boissons vendues par tranche de 15 min', g_MA:'Moyenne mobile sur les 3 dernières tranches de 15 min', g_MIX:'Mix de ventes : combien de chaque boisson', g_TND:'Moyen de paiement : espèces ou Wero', g_PX:'Prix de vente', g_COGS:'Coût de revient : ingrédients et gobelet par boisson', g_CM:'Marge sur coût variable : prix moins coût par boisson', g_CMP:'Taux de marge en % du prix', g_Q:'Quantité vendue', g_REV:'Chiffre d’affaires (recettes)', g_BOM:'Recette : quantité de chaque ingrédient par boisson', g_CASHD:'Écart de caisse : espèces comptées moins espèces attendues', g_VAR:'Écart : compté moins attendu'
 },
 de: {
   hi:'Hallo', left:'noch {n} für {day}', allDone:'alles erledigt für {day}', mine:'Meine', team:'Team', everyone:'Alle', tickedBy:'abgehakt von',
@@ -106,7 +108,8 @@ de: {
   l_bought:'{p} hat {x} gekauft', l_boughtFor:'{p} hat {x} für {v} gekauft', l_added:'{p} hat {x} hinzugefügt', l_removed:'{p} hat {x} gelöscht', l_status:'{x}: {s}', l_cost:'{x} hat {v} gekostet',
   l_ticked:'{p} hat „{x}“ abgehakt', l_gave:'{p} hat {q} eine Aufgabe gegeben: „{x}“',
   ago_now:'gerade eben', ago_m:'vor {n} Min.', ago_h:'vor {n} Std.', someone:'Jemand',
-  sum_title:'Sip Society – Geld', sum_sales:'Verkauf: {n} Getränke, {t} (bar {c}, Wero {w})', sum_profit:'Gewinn', locale:'de-DE'
+  sum_title:'Sip Society – Geld', sum_sales:'Verkauf: {n} Getränke, {t} (bar {c}, Wero {w})', sum_profit:'Gewinn', locale:'de-DE',
+  tabDesk:'Desk', g_COMMIT:'Gebundene Ausgaben: bezahlt + noch zu kaufen', g_CAP:'Ausgabenlimit (100-€-Regel)', g_NET:'Nettogewinn: Einnahmen minus Ausgaben', g_BEP:'Break-even: so viele Getränke müssen wir verkaufen, um die Ausgaben zurückzuholen', g_RR:'Verkaufsrate: Getränke pro Stunde (letzte 60 Min.)', g_TKT:'Durchschnittsbon: Durchschnittspreis pro Getränk', g_VEL:'Verkaufstempo: Getränke pro 15 Minuten', g_MA:'Gleitender Durchschnitt der letzten 3 Viertelstunden', g_MIX:'Verkaufsmix: wie viele von jedem Getränk', g_TND:'Zahlungsart: bar oder Wero', g_PX:'Verkaufspreis', g_COGS:'Wareneinsatz: Zutaten und Becher pro Getränk', g_CM:'Deckungsbeitrag: Preis minus Kosten pro Getränk', g_CMP:'Deckungsbeitrag in % vom Preis', g_Q:'Verkaufte Menge', g_REV:'Umsatz (Einnahmen)', g_BOM:'Rezept: Menge jeder Zutat pro Getränk', g_CASHD:'Kassendifferenz: gezählt minus erwartet', g_VAR:'Abweichung: gezählt minus erwartet'
 }};
 
 // Starting data in French and German: item id -> [name, note]

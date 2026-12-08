@@ -45,7 +45,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}}; }
+function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -111,6 +111,7 @@ function topbar() {
   $('#meBtn').innerHTML = p ? `${av(me, 'sm')}<span>${esc(p.name)}</span>` : esc(t('whoAreYou'));
   $('#langBtn').textContent = lang.toUpperCase();
   document.documentElement.lang = lang;
+  document.body.classList.toggle('rf', me === 'lucas');
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   if (syncState) setSync(syncState);
 }
@@ -122,12 +123,13 @@ function render() {
   if (!me) return pick();
   document.querySelector('.pick')?.remove();
   if (view === 'stand' && PHONE.matches) view = 'today';
+  if (view === 'desk' && me !== 'lucas') view = 'today';
   const st = view === 'stand';
   $('#app').hidden = st; $('#stage').hidden = !st;
   if (st) { window.SipStand.show(); window.SipStand.sync(); document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.v === view)); movePill(); if (sheetOpen === 'sale') sale(true); ui.anim = view; return; }
   window.SipStand.hide();
   const a = document.activeElement, fid = a && a.id, sel = a && a.selectionStart;
-  const html = view === 'today' ? today() : view === 'materials' ? materials() : money();
+  const html = view === 'today' ? today() : view === 'materials' ? materials() : view === 'desk' ? desk() : money();
   $('#app').innerHTML = `<div class="view">${html}</div>`;
   if (ui.anim === view) $('#app .view').style.animation = 'none', $('#app .view').querySelectorAll('.stag>*').forEach(e => e.style.animation = 'none');
   ui.anim = view;
@@ -256,6 +258,166 @@ function money() {
     <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+/* ---------- desk: Lucas's finance terminal (only shown to the RF profile) ---------- */
+const SKU = {'tea-s': 'TEA-S', 'tea-l': 'TEA-L', 'matcha-s': 'MTC-S', 'matcha-l': 'MTC-L'};
+// Recipe (bill of materials). pack = units in what was bought (from the material list), use = per drink.
+// null = not known yet: shown as a gap, never guessed. Lucas overrides any cell; overrides live in finance/bom.
+const BOM = {
+  unit: {matcha: 'g', milk: 'ml', sugar: 'g', tea: 'sach', cups250: 'pc', cups500: 'pc', straws: 'pc'},
+  pack: {matcha: 80, milk: 10000, sugar: 2000, tea: null, cups250: 50, cups500: 50, straws: 100},
+  use: {
+    'tea-s':    {tea: .5, sugar: null, cups250: 1, straws: 1},
+    'tea-l':    {tea: 1, sugar: null, cups500: 1, straws: 1},
+    'matcha-s': {matcha: 1.1, milk: null, sugar: null, cups250: 1, straws: 1},
+    'matcha-l': {matcha: 2, milk: null, sugar: null, cups500: 1, straws: 1}
+  }
+};
+const BUCKET = 15 * 60000, NB = Math.round((SALE_END - SALE_START) / BUCKET);
+const DK = {CMP: 'CM%', CASHD: 'CASH Δ', TKT: 'AVG TKT', MA: 'MA3', RR: 'RR/h', NET: 'NET P&L'};
+const ING = Object.keys(BOM.unit);
+
+function deskData() {
+  const T = totals(), F = S.finance || {}, ob = F.bom || {}, now = Date.now();
+  const has = (o, a, b) => o && o[a] != null && (b === undefined || o[a][b] != null);
+  const pack = id => has(ob.pack, id) ? +ob.pack[id] : BOM.pack[id];
+  const use = (m, id) => has(ob.use, m, id) ? +ob.use[m][id] : BOM.use[m][id];
+  const uc = {};
+  ING.forEach(id => { const it = S.items[id], pr = !it ? null : it.paid != null ? +it.paid : it.plan != null ? +it.plan : null, pk = pack(id);
+    uc[id] = pr == null || !pk ? null : pr / pk; });
+  const sku = MENU.map(m => {
+    const parts = [], gaps = []; let cogs = 0;
+    ING.forEach(id => { const q = use(m.id, id); if (q === undefined || q === 0) return;
+      if (q == null || uc[id] == null) { gaps.push(id); return; } const c = q * uc[id]; cogs += c; parts.push({id, q, c}); });
+    const ss = T.sales.filter(s => s.m === m.id), n = ss.length, cash = ss.filter(s => s.pay === 'cash').length;
+    const cm = m.price - cogs;
+    return {...m, code: SKU[m.id] || m.id, parts, gaps, cogs, cm, cmp: cm / m.price, n, cash, rev: ss.reduce((s, x) => s + (Number(x.price) || 0), 0)};
+  });
+  const committed = T.spent + T.toBuy, sold = T.sales.length;
+  const eqMix = !sold, tkt = sold ? T.take / sold : MENU.reduce((s, m) => s + m.price, 0) / MENU.length;
+  const bep = committed > 0 ? Math.ceil(committed / tkt - 1e-9) : 0;
+  // 15-minute buckets across the sale window
+  const b = Array(NB).fill(0); let oow = 0;
+  T.sales.forEach(s => { const i = Math.floor((s.at - SALE_START) / BUCKET); if (s.at >= SALE_START && i < NB) b[i]++; else oow++; });
+  const elapsed = now <= SALE_START ? 0 : now >= SALE_END ? NB : Math.ceil((now - SALE_START) / BUCKET);
+  const done = now <= SALE_START ? 0 : now >= SALE_END ? NB : Math.floor((now - SALE_START) / BUCKET);
+  const ma = b.map((_, i) => i < 2 ? null : (b[i] + b[i - 1] + b[i - 2]) / 3);
+  const rr = done ? b.slice(Math.max(0, done - 4), done).reduce((s, x) => s + x, 0) / (Math.min(4, done) / 4) : null;
+  const rec = F.recon && F.recon.counted != null ? +F.recon.counted : null, expCash = FLOAT + T.cash;
+  const mUse = sku.reduce((s, k) => s + k.n * (use(k.id, 'matcha') || 0), 0), mPack = pack('matcha');
+  return {T, F, sku, uc, pack, use, ob, committed, sold, eqMix, tkt, bep, b, oow, elapsed, done, ma, rr, rec, expCash,
+    vr: rec == null ? null : rec - expCash, net: T.take - T.spent, mLeft: mPack ? mPack - mUse : null,
+    unpriced: T.items.filter(i => i.status === 'ready' && i.paid == null && i.plan > 0)};
+}
+
+const sg = n => n == null || !isFinite(n) ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
+const pc = (n, d = 1) => n == null || !isFinite(n) ? '—' : (n * 100).toFixed(d).replace('-', '−') + '%';
+const fx = (n, d = 2) => n == null || !isFinite(n) ? '—' : (+n).toFixed(d);
+
+function deskReviews(D) {
+  const R = [], add = (c, x) => R.push({c, x});
+  const cp = D.committed / CAP;
+  if (cp > 1) add('dn', `CAP BREACH ${pc(cp)} — over by ${eur(D.committed - CAP)}, cut a buy`);
+  else if (cp > .9) add('dn', `COMMIT ${pc(cp)} OF CAP — freeze discretionary buys, ${eur(CAP - D.committed)} headroom`);
+  else add('up', `COMMIT ${pc(cp)} OF CAP — ${eur(CAP - D.committed)} headroom`);
+  if (D.unpriced.length) add('dn', `UNPRICED ×${D.unpriced.length}: ${D.unpriced.map(i => tr(i, 'name')).join(', ')} — spend understated`);
+  const gap = [...new Set(D.sku.flatMap(k => k.gaps))];
+  if (gap.length) add('nt', `BOM GAP: ${gap.map(g => g.toUpperCase()).join('·')} — COGS is a floor, CM a ceiling`);
+  // rank by € margin per cup, not %: a customer buys one cup, so the bigger € margin is the one to push
+  const by = [...D.sku].sort((a, b) => b.cm - a.cm), hi = by[0], lo = by[by.length - 1];
+  if (hi && lo && hi !== lo) add('up', `${hi.code} CM ${fx(hi.cm)}/u (${pc(hi.cmp, 0)}) vs ${lo.code} ${fx(lo.cm)}/u — upsell ${hi.code}`);
+  if (D.sold) {
+    if (D.T.take >= D.committed) add('up', `BEP CLEARED — ${D.sold}u sold vs ${D.bep}u needed, NET ${sg(D.net)}`);
+    else add('nt', `BEP ${D.bep}u @ ${D.tkt.toFixed(2)} AVG TKT — ${D.sold}u done, ${Math.max(0, D.bep - D.sold)}u to go`);
+  } else add('nt', `BEP ${D.bep}u @ ${D.tkt.toFixed(2)} AVG TKT (MIX=EQ, no prints yet)`);
+  const i = D.done - 1;
+  if (i >= 3 && D.ma[i] != null && D.ma[i - 1]) { const ch = D.b[i] / D.ma[i - 1] - 1;
+    add(ch >= 0 ? 'up' : 'dn', `VEL ${ch >= 0 ? '+' : '−'}${Math.abs(ch * 100).toFixed(0)}% vs MA3 at ${bucketLabel(i)} (${D.b[i]}u vs ${D.ma[i - 1].toFixed(1)})`); }
+  if (D.rr && D.T.take < D.committed && D.elapsed < NB) add('nt', `RR ${D.rr.toFixed(1)}u/h — ETA BEP ${((D.bep - D.sold) / D.rr).toFixed(1)}h`);
+  if (D.sold) { const cs = D.T.cash / D.T.take; add('nt', `TND ${pc(cs, 0)} CASH / ${pc(1 - cs, 0)} WERO`); }
+  if (D.vr != null) add(Math.abs(D.vr) > .5 ? 'dn' : 'up', Math.abs(D.vr) > .5 ? `CASH Δ ${sg(D.vr)} OUTSIDE ±€0.50 — recount with 2nd person` : `CASH Δ ${sg(D.vr)} — box reconciles`);
+  if (D.mLeft != null && D.use('matcha-l', 'matcha')) add(D.mLeft < 10 ? 'dn' : 'nt', `INV MATCHA ${fx(D.mLeft, 1)}g ≈ ${Math.floor(Math.max(0, D.mLeft) / D.use('matcha-l', 'matcha'))} MTC-L left`);
+  return R.slice(0, 7);
+}
+const bucketLabel = i => new Date(SALE_START + i * BUCKET).toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'});
+
+function desk() {
+  const D = deskData(), G = ui.gloss;
+  const L = c => `<span class="k" title="${esc(t('g_' + c))}">${esc(DK[c] || c)}${G ? `<em>${esc(t('g_' + c))}</em>` : ''}</span>`;
+  const Hd = c => `<span class="k" title="${esc(t('g_' + c))}">${esc(DK[c] || c)}</span>`;
+  const legend = cs => G ? `<dl class="gx">${cs.map(c => `<dt>${esc(DK[c] || c)}</dt><dd>${esc(t('g_' + c))}</dd>`).join('')}</dl>` : '';
+  const cls = n => n > 0 ? 'up' : n < 0 ? 'dn' : '';
+  const cp = D.committed / CAP;
+  // ticker
+  const tk = [
+    ['COMMIT', pc(cp), cp > .9 ? 'dn' : 'up'], ['NET', sg(D.net), cls(D.net)], ['BEP', D.bep + 'u', ''], ['TKT', fx(D.tkt), ''],
+    ...D.sku.map(k => [null, `${k.code} CM ${fx(k.cm)}${k.gaps.length ? '*' : ''}`, cls(k.cm)]),
+    ['CASHD', sg(D.vr), D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'], ['INV', D.mLeft == null ? '—' : fx(D.mLeft, 1) + 'g MTC', '']
+  ].map(([k, v, c]) => `<span class="ti">${k ? `<b>${esc(DK[k] || k)}</b>` : ''}<i class="${c}">${esc(v)}</i></span>`).join('');
+  // burn gauge (semicircle, 0..100% of the cap)
+  const P = f => { const a = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [100 + 80 * Math.cos(a), 100 - 80 * Math.sin(a)]; };
+  const arc = 'M20 100 A80 80 0 0 1 180 100', [tx1, ty1] = P(.9), cf = Math.min(100, cp * 100), sf = Math.min(100, D.T.spent / CAP * 100);
+  const gauge = `<svg viewBox="0 0 200 122" class="gauge${cp > .9 ? ' hot' : ''}" role="img" aria-label="${esc(pc(cp))}">
+    <path d="${arc}" pathLength="100" class="g0"/><path d="${arc}" pathLength="100" class="g2" stroke-dasharray="${cf} 100"/><path d="${arc}" pathLength="100" class="g1" stroke-dasharray="${sf} 100"/>
+    <line x1="${tx1}" y1="${ty1}" x2="${100 + (tx1 - 100) * 1.16}" y2="${100 + (ty1 - 100) * 1.16}" class="gt"/>
+    <text x="100" y="86" class="gv">${esc(pc(cp, 1))}</text><text x="100" y="108" class="gs">${esc(eur(D.committed))} / ${esc(eur(CAP))}</text></svg>`;
+  // velocity
+  const W = 600, H = 190, l = 28, r = 8, tp = 12, bt = 24, ymax = Math.max(4, ...D.b, ...D.ma.filter(x => x != null)), n = D.elapsed || 0;
+  const X = i => l + (i + .5) * (W - l - r) / NB, Y = v => H - bt - v / ymax * (H - bt - tp);
+  const pts = D.b.slice(0, n).map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const mpts = D.ma.slice(0, n).map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  const yt = [0, Math.round(ymax / 2), ymax];
+  const vel = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="VEL">
+    ${yt.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l - 6}" y="${Y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('')}
+    ${D.b.map((_, i) => i % 4 === 0 ? `<text x="${X(i)}" y="${H - 6}" class="ax" text-anchor="middle">${bucketLabel(i)}</text>` : '').join('')}
+    ${n ? `<polygon points="${X(0).toFixed(1)},${Y(0)} ${pts} ${X(n - 1).toFixed(1)},${Y(0)}" class="ar"/><polyline points="${pts}" class="ln"/>${mpts ? `<polyline points="${mpts}" class="ma"/>` : ''}
+      ${D.b.slice(0, n).map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === n - 1 ? 4 : 2.2}" class="${i === n - 1 ? 'pt last' : 'pt'}"><title>${bucketLabel(i)} · ${v}u</title></circle>`).join('')}` : ''}
+    ${!n || !D.b.some(Boolean) ? `<text x="${(W + l) / 2}" y="${H / 2}" class="np" text-anchor="middle">NO PRINTS${n ? '' : ' · OPENS ' + bucketLabel(0)}</text>` : ''}</svg>`;
+  // mix + tender
+  const mx = Math.max(1, ...D.sku.map(k => k.n));
+  const mix = D.sku.map(k => `<div class="mxr"><span class="k">${esc(k.code)}</span><span class="bar"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${(k.n - k.cash) / mx * 100}%"></i></span><span class="v">${k.n}u · ${esc(eur(k.rev))}</span></div>`).join('');
+  const cs = D.T.take ? D.T.cash / D.T.take : 0;
+  // unit economics
+  const ue = D.sku.map(k => `<tr class="tap" data-act="drow" data-id="${k.id}"><td class="k">${esc(k.code)}</td><td class="n">${fx(k.price)}</td><td class="n">${fx(k.cogs, 3)}${k.gaps.length ? '<sup>+?</sup>' : ''}</td><td class="n ${cls(k.cm)}">${fx(k.cm)}</td><td class="n ${cls(k.cm)}">${pc(k.cmp)}</td><td class="n">${k.n}</td><td class="n">${fx(k.rev)}</td></tr>
+    ${ui.deskRow === k.id ? `<tr class="bd"><td colspan="7">COGS = ${k.parts.map(p => `${p.id.toUpperCase()} ${fx(p.q, 2)}${BOM.unit[p.id]}×${fx(D.uc[p.id], 4)}`).join(' + ') || '0'} = ${fx(k.cogs, 3)}${k.gaps.length ? ` · GAP: ${k.gaps.map(g => g.toUpperCase()).join(', ')}` : ''}</td></tr>` : ''}`).join('');
+  // BOM editor
+  const cell = (path, val, def) => `<input class="bomin" data-bom="${path}" id="bom-${path.replace(/\//g, '-')}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="${def == null ? '?' : esc(def)}" autocomplete="off">`;
+  const ov = (m, id) => D.ob.use && D.ob.use[m] && D.ob.use[m][id] != null ? D.ob.use[m][id] : null;
+  const bom = ING.map(id => `<tr><td class="k">${id.toUpperCase()}<small>${BOM.unit[id]}</small></td><td>${cell('pack/' + id, D.ob.pack && D.ob.pack[id] != null ? D.ob.pack[id] : null, BOM.pack[id])}</td><td class="n">${fx(D.uc[id], 4)}</td>
+    ${MENU.map(m => `<td>${cell('use/' + m.id + '/' + id, ov(m.id, id), BOM.use[m.id][id] === undefined ? 0 : BOM.use[m.id][id])}</td>`).join('')}</tr>`).join('');
+  const rv = deskReviews(D);
+  const clock = new Date().toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'});
+  return `<div class="desk">
+  <div class="dh"><span class="live ${syncState === 'on' ? 'on' : ''}"></span><b>SIP/FIN</b><span class="dim">RF · LUCAS · ${clock} LUX · ${D.sold} PRINTS${D.oow ? ` · ${D.oow} ${DK.OOW || 'OOW'}` : ''}</span><span class="sp"></span><button class="q${G ? ' on' : ''}" data-act="gloss" aria-pressed="${!!G}" aria-label="Glossary">?</button></div>
+  <div class="tape"><div class="tr">${tk}${tk}</div></div>
+  <div class="dg">
+    <section class="pn gp"><h3>${L('COMMIT')} / ${L('CAP')}</h3>${gauge}<div class="lg"><span><i class="s1"></i>SPENT ${esc(eur(D.T.spent))}</span><span><i class="s2"></i>OPEN ${esc(eur(D.T.toBuy))}</span></div></section>
+    <section class="pn kp">
+      <div><h3>${L('NET')}</h3><b class="${cls(D.net)}">${esc(sg(D.net))}</b><small>REV ${esc(eur(D.T.take))} − SPENT ${esc(eur(D.T.spent))}</small></div>
+      <div><h3>${L('BEP')}</h3><b>${D.bep}<u>u</u></b><small>${esc(eur(D.committed))} ÷ ${fx(D.tkt)} ${D.eqMix ? 'MIX=EQ' : 'TKT'} · ${Math.max(0, D.bep - D.sold)}u to go</small></div>
+      <div><h3>${L('RR')}</h3><b>${D.rr == null ? '—' : fx(D.rr, 1)}</b><small>${D.rr && D.bep > D.sold && D.elapsed < NB ? 'ETA BEP ' + fx((D.bep - D.sold) / D.rr, 1) + 'h' : 'last 60 min'}</small></div>
+      <div><h3>${L('TKT')}</h3><b>${fx(D.tkt)}</b><small>${D.eqMix ? 'MIX=EQ (no prints)' : D.sold + 'u realised'}</small></div>
+    </section>
+    <section class="pn wide"><h3>${L('VEL')} <span class="dim">u / 15 min</span> · <span class="lgma">${L('MA')}</span></h3>${vel}</section>
+    <section class="pn"><h3>${L('MIX')} · ${L('TND')}</h3>${mix}
+      <div class="mxr tnd"><span class="k">TND</span><span class="bar"><i class="c" style="width:${cs * 100}%"></i><i class="w" style="width:${D.T.take ? (1 - cs) * 100 : 0}%"></i></span><span class="v">${pc(cs, 0)} / ${D.T.take ? pc(1 - cs, 0) : '—'}</span></div>
+      <div class="lg"><span><i class="c"></i>CASH ${esc(eur(D.T.cash))}</span><span><i class="w"></i>WERO ${esc(eur(D.T.wero))}</span></div></section>
+    <section class="pn wide"><h3>UNIT ECON <span class="dim">tap a row for the formula</span></h3>
+      <div class="sx"><table class="dt"><thead><tr><th>SKU</th><th class="n">${Hd('PX')}</th><th class="n">${Hd('COGS')}</th><th class="n">${Hd('CM')}</th><th class="n">${Hd('CMP')}</th><th class="n">${Hd('Q')}</th><th class="n">${Hd('REV')}</th></tr></thead><tbody>${ue}</tbody></table></div>${legend(['PX', 'COGS', 'CM', 'CMP', 'Q', 'REV'])}</section>
+    <section class="pn"><h3>DESK REVIEW</h3><ul class="rv">${rv.map(x => `<li class="${x.c}"><i>${x.c === 'up' ? '▲' : x.c === 'dn' ? '▼' : '■'}</i>${esc(x.x)}</li>`).join('')}</ul></section>
+    <section class="pn wide"><h3>${L('BOM')} <span class="dim">grey = default · ? = unknown · type to override, clear to reset</span></h3>
+      <div class="sx"><table class="dt bom"><thead><tr><th>ING</th><th>PACK</th><th class="n">€/U</th>${MENU.map(m => `<th>${esc(SKU[m.id])}</th>`).join('')}</tr></thead><tbody>${bom}</tbody></table></div></section>
+    <section class="pn"><h3>RECON <span class="dim">${L('CASHD')}</span></h3>
+      <div class="rc"><span>FLOAT</span><b>${esc(eur(FLOAT))}</b><span>+ CASH SALES</span><b>${esc(eur(D.T.cash))}</b><span>= EXPECTED</span><b>${esc(eur(D.expCash))}</b></div>
+      <label class="rcin"><span>COUNTED</span><input class="bomin" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></label>
+      <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${L('VAR')} ${esc(sg(D.vr))}${D.vr == null ? '' : ` · ${pc(D.vr / D.expCash)}${Math.abs(D.vr) > .5 ? ' · OUTSIDE ±0.50' : ' · OK'}`}</div></section>
+  </div></div>`;
+}
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.dataset.bom) { const v = el.value.trim(), n = num(v), p = 'finance/bom/' + el.dataset.bom; if (v === '' || n == null) DB.remove(p); else DB.set(p, n); }
+  if (el.dataset.recon) { const v = el.value.trim(), n = num(v); if (v === '' || n == null) DB.remove('finance/recon'); else DB.set('finance/recon', {counted: n, at: Date.now(), by: me}); }
+});
+
 /* ---------- who am I ---------- */
 function pick() {
   $('#app').innerHTML = '';
@@ -360,6 +522,8 @@ document.addEventListener('click', ev => {
     case 'esave': saveItem(); break;
     case 'edel': if (ui.delArm) { DB.remove('items/' + edit.id); log('removed', {x: S.items[edit.id] ? S.items[edit.id].name : edit.name}); ui.delArm = false; closeSheet(); toast(t('t_deleted')); } else { ui.delArm = true; grabEdit(); drawItem(); } break;
     case 'close': closeSheet(); break;
+    case 'gloss': ui.gloss = !ui.gloss; render(); break;
+    case 'drow': ui.deskRow = ui.deskRow === id ? null : id; render(); break;
     case 'pay': ui.pay = id; ls.set('sip-pay', id); sale(true); break;
     case 'sell': { const m = MENU.find(x => x.id === id); DB.push('sales', {m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()});
       const f = document.createElement('span'); f.className = 'float'; f.textContent = '+' + eur(m.price); f.style.left = '16px'; f.style.top = '40px'; b.appendChild(f); setTimeout(() => f.remove(), 900);
@@ -384,7 +548,7 @@ $('#tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); 
 $('#meBtn').addEventListener('click', () => { if (!ui.loaded) return; me = null; render(); });
 $('#langBtn').addEventListener('click', () => { const ks = Object.keys(I18N); lang = ks[(ks.indexOf(lang) + 1) % ks.length]; ls.set('sip-lang', lang); render(); window.SipStand.relabel(); if (sheetOpen === 'item') { grabEdit(); drawItem(); } });
 $('#fab').addEventListener('click', () => { if (me && !PHONE.matches) sale(false); });
-setInterval(() => { if (view === 'today' && !sheetOpen && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);
+setInterval(() => { if ((view === 'today' || view === 'desk') && !sheetOpen && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);
 
 // the 3D stand (stand.js) reads state and writes through this
 window.SIP = {get S() { return S; }, get me() { return me; }, DB, t, tr, esc, toast, imgSrc};

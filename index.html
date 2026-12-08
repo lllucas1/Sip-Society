@@ -324,6 +324,61 @@ body.stand-on{overflow:hidden}
 .sp-tile small{color:var(--mute);font-size:11px}
 .sp-up{background:var(--matcha-xl);justify-content:center}.sp-up span{font-size:30px}
 @media(max-width:640px){.sp-views{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));left:10px;max-width:calc(100% - 20px)}.sp-hint{display:none}.sp-panel{top:70px;max-height:calc(100% - 230px)}}
+/* desk: Lucas's finance terminal */
+.tab[data-v=desk]{display:none}body.rf .tab[data-v=desk]{display:flex}
+.desk{--bg:#0d1510;--pn:#121d16;--ln:#24352a;--tx:#d6e6cf;--dm:#7d9484;--up:#8fd14f;--dn:#ff6f91;--am:#f2c14e;--mo:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--bg);color:var(--tx);font-family:var(--mo);font-size:13px;border-radius:24px;padding:14px;margin-top:4px;box-shadow:0 24px 60px -30px rgba(13,21,16,.9);font-variant-numeric:tabular-nums}
+.desk .up{color:var(--up)}.desk .dn{color:var(--dn)}.desk .dim{color:var(--dm);font-weight:400}
+.dh{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;letter-spacing:.06em}
+.dh b{color:var(--up);font-size:15px;white-space:nowrap}
+@media(max-width:640px){.dh .dim{font-size:10.5px;line-height:1.4}}.dh .sp{flex:1}
+.live{width:9px;height:9px;border-radius:50%;background:var(--dm)}.live.on{background:var(--up);box-shadow:0 0 0 4px rgba(143,209,79,.18);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.q{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);color:var(--tx);font:700 16px var(--mo)}.q.on{background:var(--up);color:var(--bg);border-color:var(--up)}
+.desk .tape{overflow:hidden;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:0 -14px 12px;padding:8px 0;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.desk .tr{display:inline-flex;animation:tape 38s linear infinite}
+@keyframes tape{to{transform:translateX(-50%)}}
+.ti{padding:0 18px;border-right:1px solid var(--ln)}.ti b{color:var(--dm);font-weight:400;margin-right:8px}.ti i{font-style:normal;font-weight:700}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;min-width:0}.pn.wide{grid-column:span 1}
+@media(min-width:900px){.dg{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.pn h3{font:700 11px/1.3 var(--mo);letter-spacing:.1em;color:var(--dm);margin:0 0 10px;text-transform:uppercase}
+.pn h3 .k{color:var(--tx)}
+.desk .k em{display:block;font-style:normal;font-family:Nunito,sans-serif;font-size:11px;letter-spacing:0;text-transform:none;color:var(--am);font-weight:700;line-height:1.25;margin-top:2px}
+.gauge{width:100%;max-width:300px;display:block;margin:0 auto}
+.gauge path{fill:none;stroke-width:16;stroke-linecap:round}.g0{stroke:var(--ln)}.g1{stroke:var(--up);transition:stroke-dasharray 1s var(--soft)}.g2{stroke:rgba(143,209,79,.35)}
+.gauge.hot .g1{stroke:var(--dn)}.gauge.hot .g2{stroke:rgba(255,111,145,.35)}
+.gt{stroke:var(--am);stroke-width:2}.gv{fill:var(--tx);font:700 26px var(--mo);text-anchor:middle}.gs{fill:var(--dm);font:11px var(--mo);text-anchor:middle}
+.desk .lg{display:flex;gap:14px;flex-wrap:wrap;color:var(--dm);font-size:11px;margin-top:8px}
+.desk .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg .s1,.mxr .c,.lg .c{background:var(--up)}.lg .s2{background:rgba(143,209,79,.35)}.mxr .w,.lg .w{background:var(--am)}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.kp b{display:block;font:700 clamp(22px,3.4vw,30px)/1.1 var(--mo);letter-spacing:-.02em}.kp b u{text-decoration:none;font-size:.55em;color:var(--dm);margin-left:2px}
+.kp small{color:var(--dm);font-size:11px;display:block;margin-top:3px;line-height:1.35}.kp h3{margin-bottom:4px}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--ln);stroke-dasharray:2 4}.chart .ax{fill:var(--dm);font:10px var(--mo)}
+.chart .ar{fill:rgba(143,209,79,.14)}.chart .ln{fill:none;stroke:var(--up);stroke-width:2.2;stroke-linejoin:round}
+.chart .ma{fill:none;stroke:var(--am);stroke-width:1.8;stroke-dasharray:4 4}.chart .pt{fill:var(--up)}.chart .pt.last{fill:var(--bg);stroke:var(--up);stroke-width:2}
+.chart .np{fill:var(--dm);font:700 14px var(--mo);letter-spacing:.2em}
+.lgma .k{color:var(--am)!important}
+.mxr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;margin:7px 0}
+.mxr .bar{height:12px;border-radius:4px;background:var(--ln);display:flex;overflow:hidden}.mxr .bar i{display:block;height:100%;transition:width .8s var(--soft)}
+.mxr .v{color:var(--dm);font-size:12px;white-space:nowrap}.mxr.tnd{margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln)}
+.sx{overflow-x:auto;margin:0 -4px}
+.dt{font-size:12.5px}.dt th{color:var(--dm);font:700 10.5px var(--mo);letter-spacing:.08em;border-color:var(--ln);vertical-align:bottom}
+.dt td{border-color:var(--ln);padding:8px 6px}.dt td.k{font-weight:700;white-space:nowrap}.dt td.k small{color:var(--dm);font-weight:400;margin-left:5px}
+.dt sup{color:var(--am);font-size:9px}.dt tr.tap:hover td{background:rgba(143,209,79,.06)}
+.gx{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:12px 0 0;font-size:11.5px}.gx dt{font-weight:700}.gx dd{margin:0;color:var(--am);font-family:Nunito,sans-serif;font-weight:700}
+.dt tr.bd td{white-space:normal;word-break:break-word;color:var(--am);font-size:11.5px;background:rgba(242,193,78,.06);line-height:1.5}
+.bomin{width:64px;height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--up);font:700 13px var(--mo);text-align:right;padding:0 7px}
+.bomin::placeholder{color:var(--dm);font-weight:400}.bomin:focus{outline:none;border-color:var(--up)}
+.rv{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rv li{display:flex;gap:8px;line-height:1.45;font-size:12.5px;padding-bottom:8px;border-bottom:1px solid var(--ln)}.rv li:last-child{border:0;padding:0}
+.rv li i{font-style:normal;flex:none}.rv li.up i{color:var(--up)}.rv li.dn i{color:var(--dn)}.rv li.nt i{color:var(--am)}
+.rc{display:grid;grid-template-columns:1fr auto;gap:6px 10px;color:var(--dm)}.rc b{color:var(--tx);text-align:right}
+.rcin{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 10px;color:var(--dm)}.rcin .bomin{width:110px;height:40px;font-size:16px}
+.rcv{font-weight:700;font-size:14px}
+@media(max-width:640px){.desk{margin:0 -6px;padding:12px;border-radius:20px}.dg{grid-template-columns:minmax(0,1fr)}.kp b{font-size:24px}}
 @media(max-width:640px),(max-height:500px){.tab[data-v=stand],.fab,.stage{display:none!important}}
 @media(max-width:640px){
   .mats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -353,6 +408,7 @@ body.stand-on{overflow:hidden}
   <button class="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 9"/><rect x="3.5" y="3.5" width="17" height="17" rx="5"/></svg><span data-t="tabToday">Today</span></button>
   <button class="tab" data-v="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.3 11.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8z"/><path d="M5 8h14M9 8l1-5h5"/></svg><span data-t="materials">Materials</span></button>
   <button class="tab" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h9"/></svg><span data-t="money">Money</span></button>
+  <button class="tab" data-v="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M4 15l4.5-5 4 3L20 6"/><path d="M16 6h4v4"/></svg><span data-t="tabDesk">Desk</span></button>
   <button class="tab" data-v="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11v9M19 11v9"/><path d="M6 11V4h12v7"/></svg><span data-t="tabStand">Stand</span></button>
 </nav>
 <button class="fab" id="fab" aria-label="Open sale counter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.2 12.2a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8z"/><path d="M6 7h12M12 7l1.5-4"/><path d="M9.5 12h5"/></svg></button>

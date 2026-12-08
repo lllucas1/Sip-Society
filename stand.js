@@ -7,7 +7,7 @@ const DIMS = {
   water:[25,40,18,'box'], ice:[30,8,20,'box'], papercups:[9,25,9,'box'], cups250:[8,8.5,8,'box'], cups500:[9.5,12.6,9.5,'box'],
   straws:[8,22,8,'box'], napkins:[17,8,17,'box'], scoop:[10,25,0,'flat'], spoons:[4,20,0,'flat'], jugs:[18,27.3,18,'box'],
   shaker:[9,18,9,'box'], whisk:[6,28,0,'flat'], scale:[15,3,20,'box'], mjug:[12,15,12,'box'], coolbox:[45,30,30,'box'],
-  wero:[15,21,0,'card'], cashbox:[18.5,15.8,8,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
+  wero:[15,19.2,0,'flat'], cashbox:[18.5,15.8,8,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
   deco:[7,70,7,'box'], cloth:[40,40,0,'flat'], sign:[30,42,0,'card','board'], tape:[10,5,10,'box'], gloves:[24,9,12,'box'],
   sanitiser:[7,20,7,'box'], cleaning:[10,28,8,'box'], hairties:[8,8,0,'flat'], binbags:[12,12,12,'box'], kitchenroll:[12,24,12,'box'],
   canister:[25,40,18,'box'], marker:[2,14,0,'flat'], ipad:[25,18,0,'card'], fridge:[48,50,45,'box'], table:[40,30,0,'card'], board:[40,30,0,'card']
@@ -121,10 +121,12 @@ function tileTex(band) {
   const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
   if (!band) tx.repeat.set(30, 30); return tx;
 }
-let paperImg = null;
+let paperImg = null, paperOk = false;
 // the team's real wrapping paper (unrolled from Lucas's photo); one tile = 50 x 70 cm
 function paperTex(w, h) {
-  if (!paperImg) { paperImg = new T.TextureLoader().load('img/xmas.jpg'); paperImg.colorSpace = T.SRGBColorSpace; paperImg.anisotropy = 8; }
+  // rebuild the scene once the paper photo has loaded (a texture made before that stays black)
+  if (!paperImg) { paperImg = new T.TextureLoader().load('img/xmas.jpg', () => { paperOk = true; if (ready) buildEnv(); }); paperImg.colorSpace = T.SRGBColorSpace; paperImg.anisotropy = 8; }
+  if (!paperOk) return null;
   const t = paperImg.clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 50, h / 70); t.needsUpdate = true; return t;
 }
 const mat = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .7, ...o});
@@ -152,14 +154,14 @@ function buildEnv() {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(1.8, th - 3.5, red, sx * (tw / 2 - 5), (th - 3.5) / 2, sz * (td / 2 - 5));
   box(tw - 10, 3, 2, red, 0, th - 8, td / 2 - 5); box(tw - 10, 3, 2, red, 0, th - 8, -td / 2 + 5);
   if (cfg.clothOn) {
-    const cm = cfg.cloth === 'xmas' ? new T.MeshStandardMaterial({map: paperTex(tw + 2, td + 2), roughness: .55, side: T.DoubleSide}) : mat(CLOTHS[cfg.cloth] || CLOTHS.grey, {roughness: .95, side: T.DoubleSide}), drop = Math.min(th - 8, 55);
+    const cm = cfg.cloth === 'xmas' ? new T.MeshStandardMaterial({map: paperTex(tw + 2, td + 2), color: paperOk ? '#ffffff' : '#a3222d', roughness: .55, side: T.DoubleSide}) : mat(CLOTHS[cfg.cloth] || CLOTHS.grey, {roughness: .95, side: T.DoubleSide}), drop = Math.min(th - 8, 55);
     box(tw + 2, .6, td + 2, cm, 0, th + .3, 0);
     box(tw + 2, drop, .4, cm, 0, th - drop / 2, td / 2 + 1.2);
     box(.4, drop, td + 2, cm, tw / 2 + 1.2, th - drop / 2, 0); box(.4, drop, td + 2, cm, -tw / 2 - 1.2, th - drop / 2, 0);
   }
   if (cfg.boardOn) {
     const z = boardZ(), H = bz + bh + 4;
-    const face = cfg.boardPaper ? new T.MeshStandardMaterial({map: paperTex(bw, bh), roughness: .55}) : mat('#c8c3ba', {roughness: .95}), grey = mat('#c8c3ba', {roughness: .95});
+    const face = cfg.boardPaper ? new T.MeshStandardMaterial({map: paperTex(bw, bh), color: paperOk ? '#ffffff' : '#a3222d', roughness: .55}) : mat('#c8c3ba', {roughness: .95}), grey = mat('#c8c3ba', {roughness: .95});
     box(bw, bh, 2, [grey, grey, grey, grey, face, grey], 0, bz + bh / 2, z);
     for (const s of [-1, 1]) { cyl(2.2, H, red, s * (bw / 2 + 3), H / 2, z); box(6, 3, 55, red, s * (bw / 2 + 3), 1.5, z); }
     cyl(2.2, bw + 6, red, 0, bz + bh + 2, z).rotation.z = Math.PI / 2;

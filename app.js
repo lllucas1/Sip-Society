@@ -45,7 +45,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}}; }
+function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -237,7 +237,7 @@ function money() {
   const noPrice = T.items.filter(i => i.status === 'ready' && i.paid == null && i.plan > 0);
   const left = CAP - T.spent - T.toBuy, w = v => Math.max(0, Math.min(100, v / CAP * 100));
   const per = MENU.map(m => ({...m, n: T.sales.filter(s => s.m === m.id).length}));
-  const row = (i, val) => `<tr class="tap" data-act="item" data-id="${esc(i.id)}"><td>${esc(tr(i, 'name'))}</td><td>${i.who ? esc(pname(i.who)) : ''}</td><td class="n">${val}</td></tr>`;
+  const row = (i, val) => `<tr class="tap" data-act="item" data-id="${esc(i.id)}"><td>${esc(tr(i, 'name'))}${i.rc && (S.receipts || {})[i.rc] ? ' <span title="' + esc(t('rcpt')) + '">🧾</span>' : ''}</td><td>${i.who ? esc(pname(i.who)) : ''}</td><td class="n">${val}</td></tr>`;
   return `<section class="hello"><div><h1>${esc(t('money'))}</h1><p>${esc(t('moneySub'))}</p></div><button class="btn ghost" data-act="copy" style="align-self:end">${esc(t('copy'))}</button></section>
   <div class="big stag">
     <div class="kpi" style="--i:0"><small>${esc(t('spent'))}</small><b>${eur(T.spent)}</b></div>
@@ -501,6 +501,7 @@ function drawItem() {
     ${showPaid || e.status === 'buy' ? `<span class="lbl">${esc(t(e.status === 'buy' ? 'planned' : 'cost'))}</span>
       <div class="row" style="flex-wrap:wrap"><div class="euro"><input class="in" id="ePrice" inputmode="decimal" value="${esc(e.status === 'buy' ? (e.plan ?? '') : (e.paid ?? ''))}" placeholder="0.00"></div>
       ${e.status !== 'buy' && e.plan ? `<span class="muted small">${esc(t('plannedX', {x: eur(e.plan)}))}</span>` : ''}</div>` : ''}
+    ${e.status !== 'buy' ? rcptBlock(e) : ''}
     <span class="lbl">${esc(t('who'))}</span>
     <div class="who">${P.map(p => `<button class="${e.who === p.id ? 'on' : ''}" data-act="ewho" data-id="${p.id}">${av(p.id, 'sm')}${esc(p.name)}</button>`).join('')}<button class="${!e.who ? 'on' : ''}" data-act="ewho" data-id="" style="padding:0 16px">${esc(t('nobody'))}</button></div>
     ${e.id ? '' : `<span class="lbl">${esc(t('cat'))}</span>
@@ -508,6 +509,21 @@ function drawItem() {
     <span class="lbl">${esc(t('note'))}</span><textarea class="in" id="eNote" style="width:100%" placeholder="${esc(t('notePh2'))}">${esc(e.note || '')}</textarea>
     <div class="acts">${e.id ? `<button class="del" data-act="edel">${esc(t(ui.delArm ? 'delAgain' : 'del'))}</button>` : ''}<span class="sp"></span><button class="btn ghost" data-act="close">${esc(t('cancel'))}</button><button class="btn" data-act="esave">${esc(t('save'))}</button></div>`, 'item');
 }
+// receipts: one photo can cover several items (one shop trip), each item points to it with rc
+function rcptBlock(e) {
+  const R_ = S.receipts || {}, mine = e.rc && R_[e.rc], others = Object.entries(R_).filter(([k]) => k !== e.rc).sort((a, b) => b[1].at - a[1].at);
+  return `<span class="lbl">${esc(t('rcpt'))}</span><div class="rcpt">
+    ${mine ? `<button class="rthumb" data-act="rview" data-id="${esc(e.rc)}"><img src="${esc(mine.src)}" alt=""></button><button class="btn ghost" data-act="runlink">${esc(t('rcptOff'))}</button>`
+      : `<label class="btn ghost">🧾 ${esc(t('rcptAdd'))}<input type="file" accept="image/*" id="eRcpt" hidden></label>`}
+    ${!mine && others.length ? `<span class="muted small" style="flex-basis:100%">${esc(t('rcptPick'))}</span>${others.slice(0, 6).map(([k, r]) => `<button class="rthumb sm" data-act="rpick" data-id="${esc(k)}"><img src="${esc(r.src)}" alt=""></button>`).join('')}` : ''}</div>`;
+}
+function viewRcpt(id) {
+  const r = (S.receipts || {})[id]; if (!r) return;
+  const used = Object.values(S.items).filter(i => i.rc === id).map(i => tr(i, 'name'));
+  const o = document.createElement('div'); o.className = 'rview'; o.innerHTML = `<div class="rv-top"><span>${esc(used.join(' · ') || t('rcpt'))}</span><button class="btn" data-rclose>${esc(t('done'))}</button></div><div class="rv-img"><img src="${esc(r.src)}" alt=""></div>`;
+  o.addEventListener('click', ev => { if (ev.target.closest('[data-rclose]') || ev.target === o) o.remove(); }); document.body.appendChild(o);
+}
+function rcptPhoto(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .7)); }; im.onerror = no; im.src = r.result; }; r.onerror = no; r.readAsDataURL(file); }); }
 function grabEdit() { const v = id => document.getElementById(id); if (!v('eName')) return; edit.name = v('eName').value.trim(); edit.qty = v('eQty').value.trim(); edit.note = v('eNote').value.trim();
   if (v('ePrice')) { const n = num(v('ePrice').value); if (edit.status === 'buy') edit.plan = n; else edit.paid = n; } }
 function saveItem() {
@@ -518,13 +534,15 @@ function saveItem() {
   const name = old && e.name === e.shownName ? old.name : e.name, note = old && e.note === e.shownNote ? (old.note || '') : e.note;
   let trs = old && old.tr ? JSON.parse(JSON.stringify(old.tr)) : null;
   if (trs && (name !== old.name || note !== (old.note || ''))) trs = null;
-  const data = {name, qty: e.qty, cat: e.cat, status: e.status, plan: e.plan ?? null, paid: e.paid ?? null, who: e.who || '', note, img: e.img || '', at: Date.now(), by: me, tr: trs};
+  const data = {name, qty: e.qty, cat: e.cat, status: e.status, plan: e.plan ?? null, paid: e.paid ?? null, who: e.who || '', note, img: e.img || '', rc: e.rc || null, at: Date.now(), by: me, tr: trs};
   let id = e.id;
   if (id) { data.order = old.order ?? 999; DB.set('items/' + id, data); } else { data.order = 900 + Object.keys(S.items).length; id = DB.push('items', data); log('added', {id, x: name}); }
   if (e.id && e.status !== e.origStatus) { if (e.status === 'ready' && e.origStatus === 'buy') log(e.paid != null ? 'boughtFor' : 'bought', {id, x: name, v: e.paid}); else log('status', {id, x: name, s: e.status}); }
   else if (e.id && e.paid !== e.origPaid && e.paid != null) log('cost', {id, x: name, v: e.paid});
   if (e.status === 'ready' && e.origStatus !== 'ready') burst(innerWidth / 2, innerHeight - 120);
   closeSheet(); toast(t('t_saved'));
+  // a new photo becomes a cut-out 3D model for the stand (runs in the background on this iPad)
+  if (e.file && window.SipStand && !PHONE.matches) SipStand.cutFromFile(e.file, id);
 }
 function resizePhoto(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = 320, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s);
   const k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (s - w) / 2, (s - h) / 2, w, h); ok(c.toDataURL('image/jpeg', .72)); }; im.onerror = no; im.src = r.result; }; r.onerror = no; r.readAsDataURL(file); }); }
@@ -570,6 +588,9 @@ document.addEventListener('click', ev => {
     case 'ewho': grabEdit(); edit.who = id; drawItem(); break;
     case 'ecat': grabEdit(); edit.cat = id; drawItem(); break;
     case 'esave': saveItem(); break;
+    case 'rview': viewRcpt(id); break;
+    case 'rpick': grabEdit(); edit.rc = id; drawItem(); break;
+    case 'runlink': grabEdit(); edit.rc = null; drawItem(); break;
     case 'edel': if (ui.delArm) { DB.remove('items/' + edit.id); log('removed', {x: S.items[edit.id] ? S.items[edit.id].name : edit.name}); ui.delArm = false; closeSheet(); toast(t('t_deleted')); } else { ui.delArm = true; grabEdit(); drawItem(); } break;
     case 'close': closeSheet(); break;
     case 'gloss': ui.gloss = !ui.gloss; render(); break;
@@ -601,7 +622,8 @@ document.addEventListener('submit', ev => {
 });
 document.addEventListener('input', ev => { if (['newTask','newNote'].includes(ev.target.id)) draft[ev.target.id] = ev.target.value; });
 document.addEventListener('change', async ev => { if (ev.target.id === 'newWho') draft.newWho = ev.target.value;
-  if (ev.target.id === 'ePhoto' && ev.target.files[0]) { try { grabEdit(); edit.img = await resizePhoto(ev.target.files[0]); drawItem(); } catch { toast(t('t_photo')); } } });
+  if (ev.target.id === 'eRcpt' && ev.target.files[0]) { try { grabEdit(); const src = await rcptPhoto(ev.target.files[0]); edit.rc = DB.push('receipts', {src, at: Date.now(), by: me}); drawItem(); toast(t('t_rcpt')); } catch { toast(t('t_photo')); } }
+  if (ev.target.id === 'ePhoto' && ev.target.files[0]) { try { grabEdit(); edit.file = ev.target.files[0]; edit.img = await resizePhoto(edit.file); drawItem(); } catch { toast(t('t_photo')); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 $('#tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (!x) return; view = x.dataset.v; render(); scrollTo({top: 0, behavior: 'smooth'}); });
 $('#meBtn').addEventListener('click', () => { if (!ui.loaded) return; me = null; render(); });

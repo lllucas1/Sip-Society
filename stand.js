@@ -4,24 +4,28 @@
 // real-ish sizes in cm: [width, height, depth, shape, surface]
 const DIMS = {
   matcha:[9,13,4,'box'], protein:[12,16,12,'box'], tea:[12,16,7,'box'], milk:[7,20,7,'box'], sugar:[12,18,8,'box'],
-  water:[25,40,18,'box'], ice:[30,8,20,'box'], papercups:[9,25,9,'box'], cups250:[8,30,8,'box'], cups500:[9,35,9,'box'],
-  straws:[8,22,8,'box'], napkins:[17,8,17,'box'], scoop:[10,25,0,'flat'], spoons:[4,20,0,'flat'], jugs:[20,30,20,'box'],
+  water:[25,40,18,'box'], ice:[30,8,20,'box'], papercups:[9,25,9,'box'], cups250:[8,8.5,8,'box'], cups500:[9.5,12.6,9.5,'box'],
+  straws:[8,22,8,'box'], napkins:[17,8,17,'box'], scoop:[10,25,0,'flat'], spoons:[4,20,0,'flat'], jugs:[18,27.3,18,'box'],
   shaker:[9,18,9,'box'], whisk:[6,28,0,'flat'], scale:[15,3,20,'box'], mjug:[12,15,12,'box'], coolbox:[45,30,30,'box'],
-  wero:[15,21,0,'card'], cashbox:[22,17,9,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
+  wero:[15,21,0,'card'], cashbox:[18.5,15.8,8,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
   deco:[7,70,7,'box'], cloth:[40,40,0,'flat'], sign:[30,42,0,'card','board'], tape:[10,5,10,'box'], gloves:[24,9,12,'box'],
   sanitiser:[7,20,7,'box'], cleaning:[10,28,8,'box'], hairties:[8,8,0,'flat'], binbags:[12,12,12,'box'], kitchenroll:[12,24,12,'box'],
   canister:[25,40,18,'box'], marker:[2,14,0,'flat'], ipad:[25,18,0,'card'], fridge:[48,50,45,'box'], table:[40,30,0,'card'], board:[40,30,0,'card']
 };
 // background-free product photos (img/cut/<id>.png): height / width
 const CUT = {binbags:.855,canister:1.21,cashbox:.854,deco:15.515,cleaning:1.022,coolbox:1.019,cups250:1.041,cups500:1.324,gloves:.684,hairties:1.056,ice:1.484,ipad:1.129,jugs:1.515,marker:.687,matcha:1.407,milk:2.585,mjug:.989,napkins:1.095,papercups:2.695,protein:1.579,saleslist:1.445,sanitiser:2.331,shaker:1.9,spoons:.926,straws:1.184,sugar:1.429,tape:.918,tea:1.08,water:1.214};
+// how each cut-out becomes a 3D model: 'round' = turned from its outline (cups, jars, tubs), otherwise 'solid' = outline pushed out to its real depth
+const FORM = {cups250:'round', cups500:'round', papercups:'round', jugs:'round', protein:'round', deco:'round', shaker:'round', sanitiser:'round', mjug:'round', tape:'round', kitchenroll:'round', marker:'round'};
+const GLASS = new Set(['jugs', 'cups250', 'cups500', 'mjug', 'shaker']);
 const WALL_W = 400, WALL_H = 235; // hall photo (img/hall.jpg) at real size, measured from the 150 cm display case
-const DEF = {tw:160, td:80, th:75, bw:150, bh:100, bz:80, gap:45, cloth:'grey', clothOn:true, boardOn:true, person:false, hq:true};
-const CLOTHS = {grey:'#a59d92', cream:'#efe4d0', matcha:'#a9c98a', pink:'#f0bccb', white:'#f7f5f0', brown:'#8a5a33'};
+const DEF = {tw:160, td:80, th:75, bw:150, bh:100, bz:80, gap:45, cloth:'xmas', clothOn:true, boardOn:true, boardPaper:true, person:false, hq:true};
+const CLOTHS = {xmas:'url(img/xmas.jpg) center/60px', red:'#a3222d', green:'#2f5a3a', grey:'#a59d92', cream:'#efe4d0', matcha:'#a9c98a', pink:'#f0bccb', white:'#f7f5f0', brown:'#8a5a33'};
 const VIEWS = ['free','front','team','top','side'];
 
 const A = () => window.SIP;
 const t = (k, v) => A().t(k, v), esc = s => A().esc(s);
-let T, OrbitControls, loading = null;
+let T, OrbitControls, C, loading = null; // C = cannon-es physics
+let world = null, staticBodies = [], settle = 0, envMap = null;
 let el, cv, renderer, scene, camera, controls, envG, objG, personG, raf = 0, visible = false, ready = false;
 let cfg = {...DEF}, cfgKey = '', sel = null, drag = null, panel = null, delArm = false, clearArm = false, zoomTo = null, tween = null, view = 'free', down = null;
 const meshes = new Map(); // id -> {mesh, key}
@@ -34,10 +38,17 @@ const boardZ = () => -cfg.td / 2 - cfg.gap;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const round = v => Math.round(v * 10) / 10;
 function nameOf(o) { const it = o.item && A().S.items[o.item]; return it ? A().tr(it, 'name') : (o.name || t('st_photo')); }
-function cutOf(o) { const it = !o.img && o.item && A().S.items[o.item]; return it && CUT[it.img] ? it.img : null; }
-// 'real' = standing cut-out photo of the actual product (old 'box' objects become one too)
-function shapeOf(o) { if (o.surf === 'board') return 'board'; const s = o.shape || 'card'; return s === 'box' || s === 'real' ? (cutOf(o) ? 'real' : 'card') : s; }
-function srcOf(o) { if (shapeOf(o) === 'real') return `img/cut/${cutOf(o)}.png`; const it = o.item && A().S.items[o.item]; return o.img || (it ? A().imgSrc(it) : o.src) || ''; }
+// cut-out of the real product: a photo the team uploaded (cuts/<item>, background removed on the iPad) wins over the built-in one
+function cutOf(o) {
+  if (o.img || !o.item) return null; const c = (A().S.cuts || {})[o.item]; if (c && c.src) return {src: c.src, a: c.a, form: c.form};
+  const it = A().S.items[o.item]; return it && CUT[it.img] ? {src: `img/cut/${it.img}.png`, a: CUT[it.img], form: FORM[it.img] || 'solid'} : null;
+}
+// 'round' / 'solid' = real 3D model made from the cut-out (old 'box' / 'real' objects become one too)
+function shapeOf(o) { if (o.surf === 'board') return 'board'; const s = o.shape || 'card', c = cutOf(o); if (s === 'box' || s === 'real') return c ? c.form : 'card'; if (s === 'round' || s === 'solid') return c ? s : 'card'; return s; }
+const is3d = o => { const s = shapeOf(o); return s === 'round' || s === 'solid'; };
+function srcOf(o) { if (is3d(o)) return cutOf(o).src; const it = o.item && A().S.items[o.item]; return o.img || (it ? A().imgSrc(it) : o.src) || ''; }
+// real depth: from the size table, scaled with the width the team set
+function depthOf(o) { const it = o.item && A().S.items[o.item], d = it && DIMS[it.img]; return Math.max(.8, round(d && d[0] ? d[2] * (o.w / d[0]) : (o.w || 10) * .6)); }
 function save(id, v) { A().DB.update('stand/obj/' + id, v); }
 
 /* ---------- boot ---------- */
@@ -45,12 +56,12 @@ function mount() {
   if (el) return;
   el = document.getElementById('stage');
   el.innerHTML = `<div class="sp-load">${esc(t('st_loading'))}</div>`;
-  loading = loading || Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
-    .then(([three, oc]) => { T = three; OrbitControls = oc.OrbitControls; build(); })
+  loading = loading || Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'), import('three/addons/environments/RoomEnvironment.js'), import('cannon-es')])
+    .then(([three, oc, re, cannon]) => { T = three; OrbitControls = oc.OrbitControls; C = cannon; build(re.RoomEnvironment); })
     .catch(e => { console.error(e); loading = null; const l = el.querySelector('.sp-load'); if (l) l.textContent = t('st_fail'); });
 }
 
-function build() {
+function build(RoomEnvironment) {
   el.innerHTML = `<canvas class="sp-cv"></canvas>
     <div class="sp-views">${VIEWS.map(v => `<button data-sv="${v}">${esc(t('sv_' + v))}</button>`).join('')}</div>
     <div class="sp-tools"><button class="sp-round" data-sa="set" aria-label="${esc(t('st_set'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button><button class="btn" data-sa="lib">${esc(t('st_add'))}</button></div>
@@ -62,6 +73,8 @@ function build() {
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   scene = new T.Scene();
+  // soft studio reflections so plastic, glass and tin look like the real thing
+  const pm = new T.PMREMGenerator(renderer); envMap = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environment = envMap; scene.environmentIntensity = .45;
   scene.background = new T.Color('#cfcabe');
   scene.fog = new T.Fog('#cfcabe', 900, 2200);
   camera = new T.PerspectiveCamera(45, 1, 5, 4000);
@@ -75,6 +88,10 @@ function build() {
   scene.add(sun);
   const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshStandardMaterial({map: tileTex(), roughness: .6}));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  world = new C.World({gravity: new C.Vec3(0, -981, 0), allowSleep: true}); // cm/s²
+  world.broadphase = new C.SAPBroadphase(world); world.solver.iterations = 14;
+  world.defaultContactMaterial.friction = .55; world.defaultContactMaterial.restitution = .08;
+  const ground = new C.Body({mass: 0, shape: new C.Plane()}); ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0); world.addBody(ground);
   envG = new T.Group(); objG = new T.Group(); personG = new T.Group(); scene.add(envG, objG, personG);
 
   // capture phase so object drags win over orbiting, and wheel zoom is ours (smooth)
@@ -104,6 +121,12 @@ function tileTex(band) {
   const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
   if (!band) tx.repeat.set(30, 30); return tx;
 }
+let paperImg = null;
+// the team's real wrapping paper (unrolled from Lucas's photo); one tile = 50 x 70 cm
+function paperTex(w, h) {
+  if (!paperImg) { paperImg = new T.TextureLoader().load('img/xmas.jpg'); paperImg.colorSpace = T.SRGBColorSpace; paperImg.anisotropy = 8; }
+  const t = paperImg.clone(); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 50, h / 70); t.needsUpdate = true; return t;
+}
 const mat = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .7, ...o});
 function box(w, h, d, m, x, y, z) { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; envG.add(b); return b; }
 function cyl(r, h, m, x, y, z) { const b = new T.Mesh(new T.CylinderGeometry(r, r, h, 16), m); b.position.set(x, y, z); b.castShadow = true; envG.add(b); return b; }
@@ -129,14 +152,15 @@ function buildEnv() {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(1.8, th - 3.5, red, sx * (tw / 2 - 5), (th - 3.5) / 2, sz * (td / 2 - 5));
   box(tw - 10, 3, 2, red, 0, th - 8, td / 2 - 5); box(tw - 10, 3, 2, red, 0, th - 8, -td / 2 + 5);
   if (cfg.clothOn) {
-    const cm = mat(CLOTHS[cfg.cloth] || CLOTHS.grey, {roughness: .95, side: T.DoubleSide}), drop = Math.min(th - 8, 55);
+    const cm = cfg.cloth === 'xmas' ? new T.MeshStandardMaterial({map: paperTex(tw + 2, td + 2), roughness: .55, side: T.DoubleSide}) : mat(CLOTHS[cfg.cloth] || CLOTHS.grey, {roughness: .95, side: T.DoubleSide}), drop = Math.min(th - 8, 55);
     box(tw + 2, .6, td + 2, cm, 0, th + .3, 0);
     box(tw + 2, drop, .4, cm, 0, th - drop / 2, td / 2 + 1.2);
     box(.4, drop, td + 2, cm, tw / 2 + 1.2, th - drop / 2, 0); box(.4, drop, td + 2, cm, -tw / 2 - 1.2, th - drop / 2, 0);
   }
   if (cfg.boardOn) {
     const z = boardZ(), H = bz + bh + 4;
-    box(bw, bh, 2, mat('#c8c3ba', {roughness: .95}), 0, bz + bh / 2, z);
+    const face = cfg.boardPaper ? new T.MeshStandardMaterial({map: paperTex(bw, bh), roughness: .55}) : mat('#c8c3ba', {roughness: .95}), grey = mat('#c8c3ba', {roughness: .95});
+    box(bw, bh, 2, [grey, grey, grey, grey, face, grey], 0, bz + bh / 2, z);
     for (const s of [-1, 1]) { cyl(2.2, H, red, s * (bw / 2 + 3), H / 2, z); box(6, 3, 55, red, s * (bw / 2 + 3), 1.5, z); }
     cyl(2.2, bw + 6, red, 0, bz + bh + 2, z).rotation.z = Math.PI / 2;
     cyl(2.2, bw + 6, red, 0, bz - 2, z).rotation.z = Math.PI / 2;
@@ -147,6 +171,14 @@ function buildEnv() {
     const body = new T.Mesh(new T.CapsuleGeometry(17, 100, 6, 16), pm); body.position.set(px, 17 + 50 + 10, pz); body.scale.z = .6;
     const head = new T.Mesh(new T.SphereGeometry(11, 20, 16), pm); head.position.set(px, 165 - 11, pz);
     body.castShadow = head.castShadow = true; personG.add(body, head);
+  }
+  // physics: the table top and the board are solid, everything else falls to the floor
+  if (world) {
+    staticBodies.forEach(b => world.removeBody(b)); staticBodies = [];
+    const add = (hx, hy, hz, x, y, z) => { const b = new C.Body({mass: 0, shape: new C.Box(new C.Vec3(hx, hy, hz))}); b.position.set(x, y, z); world.addBody(b); staticBodies.push(b); };
+    add(tw / 2 + (cfg.clothOn ? 1 : 0), 2, td / 2 + (cfg.clothOn ? 1 : 0), 0, top() - 2, 0);
+    if (cfg.boardOn) add(bw / 2, bh / 2, 1, 0, bz + bh / 2, boardZ());
+    world.bodies.forEach(b => b.mass && b.wakeUp());
   }
   const hq = Math.min(screen.width, screen.height) >= 700;
   renderer.shadowMap.enabled = hq;
@@ -179,23 +211,88 @@ function texFor(src) {
   texCache.set(src, p); return p;
 }
 
+/* ---------- 3D models from cut-out photos ---------- */
+// reads the outline of a cut-out: for each of N rows, the left/right edge of the main part (handles and gaps are ignored)
+const modelCache = new Map();
+function modelFor(src) {
+  if (modelCache.has(src)) return modelCache.get(src);
+  const p = new Promise(ok => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
+      let d; try { d = x.getImageData(0, 0, W, H).data; } catch { return ok(null); }
+      const N = 96, rows = [], A_ = (k, y) => d[(y * W + k) * 4 + 3] > 128;
+      let rs = 0, gs = 0, bs = 0, n = 0;
+      for (let y = 0; y < H; y += 3) for (let k = 0; k < W; k += 3) { const i = (y * W + k) * 4; if (d[i + 3] > 200) { rs += d[i]; gs += d[i + 1]; bs += d[i + 2]; n++; } }
+      for (let j = 0; j < N; j++) {
+        const y = Math.min(H - 1, Math.floor((j + .5) / N * H)); let best = null, l = -1;
+        for (let k = 0; k <= W; k++) { const on = k < W && A_(k, y); if (on && l < 0) l = k; if (!on && l >= 0) { const r = k - 1; if (!best || r - l > best.r - best.l) best = {l, r}; l = -1; } }
+        rows.push(best);
+      }
+      // fill gaps so the outline has no holes
+      for (let j = 0; j < N; j++) if (!rows[j]) { const a = rows.slice(0, j).reverse().find(Boolean), b = rows.slice(j + 1).find(Boolean); rows[j] = a && b ? {l: (a.l + b.l) / 2, r: (a.r + b.r) / 2} : null; }
+      // colour texture with the edges smeared outwards, so the sides of the model pick up the product's own edge colours
+      const f = document.createElement('canvas'); f.width = W; f.height = H; const fx = f.getContext('2d');
+      fx.fillStyle = n ? `rgb(${rs / n | 0},${gs / n | 0},${bs / n | 0})` : '#ddd'; fx.fillRect(0, 0, W, H);
+      const sp = Math.max(2, Math.round(W / 120));
+      for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0], [0, -1], [0, 1]]) fx.drawImage(im, ox * sp, oy * sp);
+      fx.drawImage(im, 0, 0);
+      const tex = new T.CanvasTexture(f); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      ok({W, H, N, rows, tex});
+    };
+    im.onerror = () => ok(null); im.src = src;
+  });
+  modelCache.set(src, p); return p;
+}
+const rad = (m, j, w) => { const r = m.rows[Math.max(0, Math.min(m.N - 1, j))]; return r ? (r.r - r.l + 1) / 2 * w / m.W : 0; };
+// round things (cups, jars, tubs, rolls): turned from the outline, the photo wraps around the front and mirrors on the back
+function roundGeo(m, w, h) {
+  const pts = [new T.Vector2(0, -h / 2)];
+  for (let j = m.N - 1; j >= 0; j--) pts.push(new T.Vector2(Math.max(.05, rad(m, j, w)), h / 2 - (j + .5) / m.N * h));
+  pts.push(new T.Vector2(0, h / 2));
+  const g = new T.LatheGeometry(pts, 72), P = g.attributes.position, U = g.attributes.uv;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), j = clamp(Math.floor((h / 2 - y) / h * m.N), 0, m.N - 1), r = m.rows[j], rr = Math.hypot(x, z), sn = rr > 1e-4 ? x / rr : 0;
+    U.setXY(i, r ? ((r.l + r.r) / 2 + sn * (r.r - r.l) / 2) / m.W : .5, clamp((y + h / 2) / h, .002, .998));
+  }
+  return g;
+}
+// everything else (boxes, bags, cartons, tins): the outline pushed out to the real depth with soft edges
+function solidGeo(m, w, h, d) {
+  const L = [], Rr = [];
+  for (let j = 0; j < m.N; j++) { const r = m.rows[j]; if (!r) continue; const y = h / 2 - (j + .5) / m.N * h; L.push(new T.Vector2((r.l / m.W - .5) * w, y)); Rr.push(new T.Vector2(((r.r + 1) / m.W - .5) * w, y)); }
+  const bev = Math.min(.5, d / 5, w / 12), uv = (v, i) => new T.Vector2(clamp(v[i * 3] / w + .5, .002, .998), clamp(v[i * 3 + 1] / h + .5, .002, .998));
+  const gen = {generateTopUV: (g, v, a, b, c) => [uv(v, a), uv(v, b), uv(v, c)], generateSideWallUV: (g, v, a, b, c, e) => [uv(v, a), uv(v, b), uv(v, c), uv(v, e)]};
+  const g = new T.ExtrudeGeometry(new T.Shape([...L, ...Rr.reverse()]), {depth: Math.max(.1, d - 2 * bev), bevelEnabled: bev > .05, bevelThickness: bev, bevelSize: bev * .5, bevelOffset: -bev * .5, bevelSegments: 2, curveSegments: 1, UVGenerator: gen});
+  g.translate(0, 0, -(d - 2 * bev) / 2); g.computeVertexNormals(); return g;
+}
+
 /* ---------- objects ---------- */
-function keyOf(o) { return [o.surf, shapeOf(o), o.w, o.h, srcOf(o), cfgKey].join('|'); }
+function keyOf(o) { return [o.surf, shapeOf(o), o.w, o.h, is3d(o) ? depthOf(o) : '', srcOf(o).slice(0, 80), srcOf(o).length, cfgKey].join('|'); }
+function restPose(o) { // where a 3D item sits: its saved physics pose, or standing upright on the table
+  const p = new T.Vector3(o.x || 0, o.fy != null ? o.fy : top() + (o.h || 10) / 2, o.y || 0), q = new T.Quaternion();
+  if (Array.isArray(o.q) && o.q.length === 4) q.set(...o.q); else q.setFromEuler(new T.Euler(0, -(o.rot || 0) * Math.PI / 180, 0));
+  return {p, q};
+}
 function place(mesh, o) {
   const s = o.surf === 'board' ? 'board' : 'table';
+  if (mesh.userData.body) { const {p, q} = restPose(o), b = mesh.userData.body; b.position.set(p.x, p.y, p.z); b.quaternion.set(q.x, q.y, q.z, q.w); b.velocity.setZero(); b.angularVelocity.setZero(); b.sleep(); mesh.position.copy(p); mesh.quaternion.copy(q); return; }
   if (s === 'board') { mesh.position.set(o.x || 0, cfg.bz + (o.y || 0), boardZ() + 1.2 + ((o.at || 0) % 997) / 997 * .6); mesh.rotation.set(0, 0, -(o.rot || 0) * Math.PI / 180); }
   else { const lift = shapeOf(o) === 'flat' ? .2 : (o.h || 10) / 2; mesh.position.set(o.x || 0, top() + lift, o.y || 0); mesh.rotation.set(0, -(o.rot || 0) * Math.PI / 180, 0); }
 }
 async function makeMesh(id, o) {
   const w = o.w || 10, h = o.h || 10, shape = shapeOf(o);
-  if (shape === 'real') {
-    const m = new T.MeshStandardMaterial({color: '#ffffff', roughness: .7, alphaTest: .45, side: T.DoubleSide});
-    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), m); mesh.castShadow = true; mesh.userData = {id, bill: true};
-    mesh.customDepthMaterial = new T.MeshDepthMaterial({depthPacking: T.RGBADepthPacking, alphaTest: .45});
-    place(mesh, o);
-    const r = await texFor(srcOf(o));
-    if (r) { m.map = r.tex; m.needsUpdate = true; mesh.customDepthMaterial.map = r.tex; mesh.customDepthMaterial.needsUpdate = true; }
-    return mesh;
+  if (shape === 'round' || shape === 'solid') {
+    const md = await modelFor(srcOf(o));
+    if (md) {
+      const it = A().S.items[o.item] || {}, glass = GLASS.has(it.img) && !(A().S.cuts || {})[o.item], d = shape === 'round' ? w : depthOf(o);
+      const geo = shape === 'round' ? roundGeo(md, w, h) : solidGeo(md, w, h, d);
+      const m = new T.MeshPhysicalMaterial({map: md.tex, roughness: glass ? .12 : shape === 'round' ? .38 : .5, metalness: 0, clearcoat: glass ? 1 : .35, clearcoatRoughness: .25, transparent: glass, opacity: glass ? .88 : 1});
+      const mesh = new T.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.id = id;
+      if (world && o.surf !== 'board') mesh.userData.body = bodyFor(md, shape, w, h, d);
+      place(mesh, o); return mesh;
+    }
   }
   const plain = mat('#f6f1e8', {roughness: .8});
   const ph = new T.MeshStandardMaterial({color: '#ffffff', roughness: .6});
@@ -209,12 +306,20 @@ async function makeMesh(id, o) {
   if (r) { ph.map = r.tex; ph.needsUpdate = true; const side = new T.MeshStandardMaterial({color: avg(r.tex), roughness: .8}); mesh.material = mesh.material.map(m => m === plain ? side : m); }
   return mesh;
 }
+// physics body matching the model: a cylinder (wider end where the photo is wider) or a box
+function bodyFor(md, shape, w, h, d) {
+  const sh = shape === 'round' ? new C.Cylinder(Math.max(.5, rad(md, 4, w)), Math.max(.5, rad(md, md.N - 5, w)), h, 18) : new C.Box(new C.Vec3(w / 2, h / 2, d / 2));
+  const vol = shape === 'round' ? Math.PI * Math.pow(w / 2, 2) * h : w * h * d;
+  const b = new C.Body({mass: clamp(vol * .0006, .05, 25), shape: sh, linearDamping: .08, angularDamping: .2, allowSleep: true, sleepSpeedLimit: 2, sleepTimeLimit: .5});
+  world.addBody(b); return b;
+}
 function avg(tex) { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(tex.image, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return new T.Color(`rgb(${d[0]},${d[1]},${d[2]})`).lerp(new T.Color('#f6f1e8'), .45); } catch { return new T.Color('#f6f1e8'); } }
 function outline(mesh, on) {
   const old = mesh.getObjectByName('sel'); if (old) { mesh.remove(old); old.geometry.dispose(); }
-  if (on) { const l = new T.LineSegments(new T.EdgesGeometry(mesh.geometry), new T.LineBasicMaterial({color: '#e0679f'})); l.name = 'sel'; l.scale.setScalar(1.03); mesh.add(l); }
+  if (on) { const l = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 35), new T.LineBasicMaterial({color: '#e0679f'})); l.name = 'sel'; l.scale.setScalar(1.03); mesh.add(l); }
 }
-function dropMesh(id) { const m = meshes.get(id); if (!m) return; objG.remove(m.mesh); m.mesh.geometry.dispose(); meshes.delete(id); }
+function disposeMesh(mesh) { if (!mesh) return; objG.remove(mesh); mesh.geometry.dispose(); if (mesh.userData.body && world) world.removeBody(mesh.userData.body); }
+function dropMesh(id) { const m = meshes.get(id); if (!m) return; disposeMesh(m.mesh); meshes.delete(id); }
 
 function sync(force) {
   if (!ready) return;
@@ -225,11 +330,11 @@ function sync(force) {
   for (const [id, o] of Object.entries(O)) {
     if (drag && drag.id === id) continue;
     const k = keyOf(o), m = meshes.get(id);
-    if (m && m.key === k) { if (m.mesh) place(m.mesh, o); continue; }
+    if (m && m.key === k) { if (m.mesh && !(settle && m.mesh.userData.body)) place(m.mesh, o); continue; }
     const entry = {key: k, mesh: null}; meshes.set(id, entry);
-    makeMesh(id, o).then(mesh => { if (meshes.get(id) !== entry) { mesh.geometry.dispose(); return; } if (entry.mesh) objG.remove(entry.mesh); entry.mesh = mesh; objG.add(mesh); if (sel === id) outline(mesh, true); });
+    makeMesh(id, o).then(mesh => { if (meshes.get(id) !== entry) { disposeMesh(mesh); return; } if (entry.mesh) disposeMesh(entry.mesh); entry.mesh = mesh; objG.add(mesh); if (sel === id) outline(mesh, true); });
     // keep the old mesh visible until the new one is ready
-    if (m && m.mesh) { const old = m.mesh; setTimeout(() => { objG.remove(old); old.geometry.dispose(); }, 400); entry.mesh = null; }
+    if (m && m.mesh) { const old = m.mesh; if (old.userData.body) { world.removeBody(old.userData.body); old.userData.body = null; } setTimeout(() => disposeMesh(old), 400); entry.mesh = null; }
   }
   if (panel === 'sel' && sel && !busy()) drawSel();
   if (panel === 'set' && !busy()) drawSet();
@@ -272,10 +377,31 @@ function loop() {
     if (tween) { const k = clamp((now - tween.t0) / tween.dur, 0, 1), e = ease(k); camera.position.lerpVectors(tween.a, tween.b, e); controls.target.lerpVectors(tween.ta, tween.tb, e); if (k >= 1) tween = null; }
     if (zoomTo != null) { const off = camera.position.clone().sub(controls.target), d = off.length(), nd = d + (zoomTo - d) * .16; off.setLength(nd); camera.position.copy(controls.target).add(off); if (Math.abs(nd - zoomTo) < .3) zoomTo = null; }
     controls.update();
-    for (const m of objG.children) if (m.userData.bill) m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0);
+    physics(now);
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(f);
+}
+/* ---------- physics ---------- */
+let lastT = 0;
+function physics(now) {
+  if (!world) return;
+  const dt = Math.min(.05, lastT ? (now - lastT) / 1000 : 1 / 60); lastT = now;
+  if (drag && drag.body) { // the held item follows the finger and shoves whatever is in the way
+    const b = drag.body, k = 14; b.velocity.set((drag.tx - b.position.x) * k, (drag.ty - b.position.y) * k, (drag.tz - b.position.z) * k); b.angularVelocity.setZero();
+  }
+  world.step(1 / 60, dt, 4);
+  for (const m of objG.children) { const b = m.userData.body; if (b && b.sleepState !== C.Body.SLEEPING) { m.position.copy(b.position); m.quaternion.copy(b.quaternion); } }
+  // once everything has come to rest after a move, save where things ended up (only on the iPad that moved them)
+  if (settle && !drag && (now > settle + 6000 || world.bodies.every(b => !b.mass || b.sleepState === C.Body.SLEEPING || b.type !== C.Body.DYNAMIC))) { settle = 0; saveRest(); }
+}
+function saveRest() {
+  const O = objs();
+  for (const [id, e] of meshes) {
+    const b = e.mesh && e.mesh.userData.body, o = O[id]; if (!b || !o) continue;
+    const {p, q} = restPose(o), moved = p.distanceTo(b.position) > .3 || Math.abs(Math.abs(q.dot(new T.Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w))) - 1) > 1e-4;
+    if (moved) save(id, {x: round(b.position.x), y: round(b.position.z), fy: round(b.position.y), q: [b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w].map(v => Math.round(v * 1e4) / 1e4)});
+  }
 }
 function resize() { if (!renderer) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; frame(); }
 // with a side panel open, shift the picture left so the stand stays visible
@@ -299,8 +425,13 @@ function onDown(e) {
   const p = planeHit(e, o); if (!p) return;
   e.stopPropagation();
   select(id);
-  const bx = o.surf === 'board' ? p.y - cfg.bz : p.z;
-  drag = {id, pid: e.pointerId, mesh: m, o: {...o}, dx: (o.x || 0) - p.x, dy: (o.y || 0) - bx, moved: false};
+  const bx = o.surf === 'board' ? p.y - cfg.bz : p.z, body = m.userData.body;
+  drag = {id, pid: e.pointerId, mesh: m, o: {...o}, dx: (o.x || 0) - p.x, dy: (o.y || 0) - bx, moved: false, body};
+  if (body) { // pick it up: stand it upright, lift it 4 cm, and let it push the others around
+    const yaw = new C.Quaternion(); yaw.setFromEuler(0, -(o.rot || 0) * Math.PI / 180, 0);
+    body.type = C.Body.KINEMATIC; body.wakeUp(); body.quaternion.copy(yaw); world.bodies.forEach(x => x.mass && x.wakeUp());
+    drag.dx = body.position.x - p.x; drag.dy = body.position.z - p.z; drag.tx = body.position.x; drag.tz = body.position.z; drag.ty = body.position.y; drag.lift = top() + (o.h || 10) / 2 + 4;
+  }
   cv.style.cursor = 'grabbing';
 }
 function onMove(e) {
@@ -309,10 +440,19 @@ function onMove(e) {
   const o = drag.o, p = planeHit(e, o); if (!p) return;
   if (o.surf === 'board') { o.x = round(clamp(p.x + drag.dx, -cfg.bw / 2, cfg.bw / 2)); o.y = round(clamp(p.y - cfg.bz + drag.dy, 0, cfg.bh)); }
   else { o.x = round(clamp(p.x + drag.dx, -cfg.tw / 2, cfg.tw / 2)); o.y = round(clamp(p.z + drag.dy, -cfg.td / 2, cfg.td / 2)); }
-  drag.moved = true; place(drag.mesh, o);
+  drag.moved = true;
+  if (drag.body) { drag.tx = o.x; drag.tz = o.y; drag.ty = drag.lift; } else place(drag.mesh, o);
 }
 function onUp(e) {
-  if (drag && e.pointerId === drag.pid) { const d = drag; drag = null; cv.style.cursor = ''; if (d.moved) save(d.id, {x: d.o.x, y: d.o.y}); return; }
+  if (drag && e.pointerId === drag.pid) {
+    const d = drag; drag = null; cv.style.cursor = '';
+    if (d.body) { // let go: it drops and keeps a bit of the swing, then physics takes over
+      const b = d.body; if (!d.moved) { b.type = C.Body.DYNAMIC; b.updateMassProperties(); place(d.mesh, objs()[d.id] || d.o); return; }
+      const v = b.velocity, sp = Math.hypot(v.x, v.z), cap = 120; if (sp > cap) { v.x *= cap / sp; v.z *= cap / sp; }
+      v.y = Math.min(v.y, 0); b.type = C.Body.DYNAMIC; b.updateMassProperties(); b.wakeUp(); settle = performance.now(); return;
+    }
+    if (d.moved) save(d.id, {x: d.o.x, y: d.o.y}); return;
+  }
   if (down && e.pointerId === down.id && e.target === cv && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && !hit(e)) { select(null); }
   down = null;
 }
@@ -329,12 +469,12 @@ function openPanel(html, kind) { const was = panel; panel = kind; if (!was) fram
 const slider = (k, label, v, min, max, step = .5) => `<label class="sp-row"><span>${esc(label)}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input type="number" inputmode="decimal" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><i>cm</i></label>`;
 function drawSel() {
   const o = objs()[sel]; if (!o) return closePanel();
-  const board = o.surf === 'board', shape = shapeOf(o), shapes = (o.item && !o.img && CUT[(A().S.items[o.item] || {}).img] ? ['real'] : []).concat(['card', 'flat']);
+  const board = o.surf === 'board', shape = shapeOf(o), shapes = (cutOf(o) ? ['round', 'solid'] : []).concat(['card', 'flat']);
   openPanel(`<div class="sp-head"><img src="${esc(srcOf(o))}" alt=""><div><b>${esc(nameOf(o))}</b><small>${esc(t(board ? 'st_onBoard' : 'st_onTable'))} · <span id="spDim">${o.w} × ${o.h}</span> cm</small></div></div>
     ${board ? '' : `<div class="sp-seg">${shapes.map(s => `<button data-sa="shape" data-v="${s}" class="${shape === s ? 'on' : ''}">${esc(t('sh_' + s))}</button>`).join('')}</div>`}
     ${slider('w', t('st_w'), o.w, 1, board ? cfg.bw : cfg.tw)}
     ${slider('h', t(shape === 'flat' ? 'st_len' : 'st_h'), o.h, 1, board ? cfg.bh : shape === 'flat' ? cfg.td : 150)}
-    ${shape === 'real' ? '' : `<div class="sp-rot"><span>${esc(t('st_rot'))}</span><button data-sa="rot" data-v="-15">⟲</button><b>${o.rot || 0}°</b><button data-sa="rot" data-v="15">⟳</button></div>`}
+    ${`<div class="sp-rot"><span>${esc(t('st_rot'))}</span><button data-sa="rot" data-v="-15">⟲</button><b>${o.rot || 0}°</b><button data-sa="rot" data-v="15">⟳</button></div>`}${is3d(o) && o.q ? `<div class="sp-acts"><button class="btn ghost" data-sa="upright">${esc(t('st_upright'))}</button></div>` : ''}
     <div class="sp-acts"><button class="btn ghost" data-sa="surf">${esc(t(board ? 'st_toTable' : 'st_toBoard'))}</button><button class="btn ${delArm ? 'pink' : 'ghost'}" data-sa="del">${esc(t(delArm ? 'st_delSure' : 'st_del'))}</button></div>`, 'sel');
 }
 function drawLib() {
@@ -349,7 +489,7 @@ function drawSet() {
     <p class="sp-sub">${esc(t('st_table'))}</p>${slider('tw', t('st_w'), c.tw, 60, 400, 1)}${slider('td', t('st_d'), c.td, 40, 160, 1)}${slider('th', t('st_h'), c.th, 50, 110, 1)}
     ${sw('clothOn', c.clothOn, t('st_cloth'))}
     ${c.clothOn ? `<div class="sp-dots">${Object.entries(CLOTHS).map(([k, v]) => `<button data-sa="cloth" data-v="${k}" class="${c.cloth === k ? 'on' : ''}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>` : ''}
-    <p class="sp-sub">${esc(t('st_board'))}</p>${sw('boardOn', c.boardOn, t('st_board'))}
+    <p class="sp-sub">${esc(t('st_board'))}</p>${sw('boardOn', c.boardOn, t('st_board'))}${c.boardOn ? sw('boardPaper', c.boardPaper, t('st_paper')) : ''}
     ${c.boardOn ? slider('bw', t('st_w'), c.bw, 40, 300, 1) + slider('bh', t('st_h'), c.bh, 30, 200, 1) + slider('bz', t('st_raise'), c.bz, 0, 150, 1) : ''}
     <div class="sp-acts"><button class="btn ${clearArm ? 'pink' : 'ghost'}" data-sa="clear">${esc(t(clearArm ? 'st_clearSure' : 'st_clear'))}</button></div>`, 'set');
 }
@@ -357,11 +497,11 @@ function drawSet() {
 /* ---------- actions ---------- */
 function addItem(itemId) {
   const it = A().S.items[itemId]; if (!it) return;
-  const d = DIMS[it.img] || DIMS[itemId] || [15, 15, 10, 'card'], surf = d[4] || 'table', a = !String(it.img).startsWith('data:') && CUT[it.img];
+  const c = cutOf({item: itemId}), d = DIMS[it.img] || DIMS[itemId] || [15, 15, 10, c ? 'box' : 'card'], surf = d[4] || 'table', a = c && c.a;
   // cut-out photos keep the photo's proportions: the longer real side decides the size
   const real = a && surf === 'table', w = real ? (d[0] >= d[1] ? d[0] : round(d[1] / a)) : d[0], h = real ? (d[0] >= d[1] ? round(d[0] * a) : d[1]) : d[1];
   const n = Object.keys(objs()).length;
-  const o = {item: itemId, src: A().imgSrc(it).startsWith('data:') ? '' : A().imgSrc(it), name: it.name, surf, shape: real ? 'real' : d[3] === 'box' ? 'card' : d[3], w, h, d: 1, rot: 0,
+  const o = {item: itemId, src: A().imgSrc(it).startsWith('data:') ? '' : A().imgSrc(it), name: it.name, surf, shape: real ? c.form : d[3] === 'box' ? 'card' : d[3], w, h, d: 1, rot: 0,
     x: surf === 'board' ? ((n % 5) - 2) * 20 : ((n % 7) - 3) * 12, y: surf === 'board' ? cfg.bh / 2 : -cfg.td / 4 + (n % 3) * 12, lock: true, at: Date.now(), by: A().me};
   const id = A().DB.push('stand/obj', o); afterAdd(id);
 }
@@ -386,11 +526,11 @@ function liveSel(k, v, commit) {
   const m = meshes.get(sel);
   if (!commit && m && m.mesh) {
     { const sh = shapeOf(o);
-      m.mesh.scale.set(n.w / o.w, sh === 'flat' ? 1 : n.h / o.h, sh === 'flat' ? n.h / o.h : 1); place(m.mesh, n); }
+      const f = n.w / o.w; m.mesh.scale.set(f, sh === 'flat' ? 1 : n.h / o.h, sh === 'flat' ? n.h / o.h : is3d(o) ? f : 1); if (!m.mesh.userData.body) place(m.mesh, n); }
     el.querySelectorAll('#spPanel [data-k]').forEach(i => { if (i.type !== 'checkbox' && n[i.dataset.k] != null && i !== document.activeElement) i.value = n[i.dataset.k]; });
   }
   const dim = el.querySelector('#spDim'); if (dim) dim.textContent = `${n.w} × ${n.h}`;
-  if (commit) save(sel, {w: n.w, h: n.h, d: n.d, rot: n.rot});
+  if (commit) save(sel, is3d(o) ? {w: n.w, h: n.h, d: n.d, rot: n.rot, fy: null, q: null} : {w: n.w, h: n.h, d: n.d, rot: n.rot});
 }
 function setCfg(k, v) { A().DB.update('stand/cfg', {[k]: v}); }
 
@@ -404,10 +544,11 @@ function onClick(e) {
     case 'lib': if (sel) select(null); drawLib(); break;
     case 'set': if (sel) select(null); panel === 'set' ? closePanel() : drawSet(); break;
     case 'add': addItem(val); break;
-    case 'shape': if (o) { const it = A().S.items[o.item] || {}, a = CUT[it.img]; save(sel, val === 'real' && a ? {shape: val, h: round(o.w * a)} : {shape: val}); } break;
-    case 'rot': if (o) save(sel, {rot: ((((o.rot || 0) + Number(val)) + 540) % 360) - 180}); break;
+    case 'shape': if (o) { const c = cutOf(o); save(sel, (val === 'round' || val === 'solid') && c && c.a ? {shape: val, h: round(o.w * c.a), q: null, fy: null} : {shape: val, q: null, fy: null}); } break;
+    case 'rot': if (o) save(sel, {rot: ((((o.rot || 0) + Number(val)) + 540) % 360) - 180, q: null, fy: null}); break;
+    case 'upright': if (o) save(sel, {q: null, fy: null, x: clamp(o.x || 0, -cfg.tw / 2, cfg.tw / 2), y: clamp(o.y || 0, -cfg.td / 2, cfg.td / 2)}); break;
     case 'dup': if (o) { const id = A().DB.push('stand/obj', {...o, x: (o.x || 0) + 6, y: (o.y || 0) + (o.surf === 'board' ? -6 : 6), at: Date.now(), by: A().me}); setTimeout(() => select(id), 300); } break;
-    case 'surf': if (o) { const toB = o.surf !== 'board'; save(sel, toB ? {surf: 'board', x: 0, y: cfg.bh / 2, rot: 0} : {surf: 'table', x: 0, y: 0, rot: 0, shape: 'card'}); } break;
+    case 'surf': if (o) { const toB = o.surf !== 'board'; save(sel, toB ? {surf: 'board', x: 0, y: cfg.bh / 2, rot: 0, q: null, fy: null} : {surf: 'table', x: 0, y: 0, rot: 0, shape: cutOf(o) ? 'real' : 'card', q: null, fy: null}); } break;
     case 'del': if (!o) break; if (delArm) { A().DB.remove('stand/obj/' + sel); select(null); A().toast(t('st_removed')); } else { delArm = true; drawSel(); setTimeout(() => { if (delArm && panel === 'sel') { delArm = false; drawSel(); } }, 3000); } break;
     case 'tog': setCfg(val, !cfg[val]); break;
     case 'cloth': setCfg('cloth', val); break;
@@ -430,7 +571,34 @@ function onChange(e) {
   e.target.blur && e.target.type === 'number' && e.target.blur();
 }
 
+/* ---------- team photo -> cut-out -> 3D model ---------- */
+// runs on the iPad that uploaded the photo: AI background removal (model downloads once, ~55 MB, then cached), then saved to cuts/<item>
+const BGR = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+async function cutFromFile(file, itemId) {
+  const S = A();
+  try {
+    S.toast(t('st_making3d'));
+    const {removeBackground} = await import(BGR);
+    const blob = await removeBackground(file, {model: 'isnet_quint8', output: {format: 'image/png'}});
+    const url = URL.createObjectURL(blob), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0); URL.revokeObjectURL(url);
+    const d = x.getImageData(0, 0, W, H).data; let l = W, r = -1, tp = H, b = -1;
+    for (let y = 0; y < H; y += 2) for (let k = 0; k < W; k += 2) if (d[(y * W + k) * 4 + 3] > 128) { if (k < l) l = k; if (k > r) r = k; if (y < tp) tp = y; if (y > b) b = y; }
+    if (r <= l || b <= tp) throw new Error('nothing found');
+    const cw = r - l + 2, ch = b - tp + 2, k = Math.min(1, 420 / Math.max(cw, ch)), o = document.createElement('canvas');
+    o.width = Math.round(cw * k); o.height = Math.round(ch * k); o.getContext('2d').drawImage(c, l, tp, cw, ch, 0, 0, o.width, o.height);
+    const it = S.S.items[itemId] || {};
+    let src = o.toDataURL('image/webp', .85); if (!src.startsWith('data:image/webp')) src = o.toDataURL('image/png'); // webp keeps it small where the iPad supports it
+    S.DB.set('cuts/' + itemId, {src, a: Math.round(ch / cw * 1000) / 1000, form: FORM[it.img] || 'solid', at: Date.now(), by: S.me});
+    // items already on the stand switch to the new model
+    for (const [id, ob] of Object.entries(objs())) if (ob.item === itemId && ob.surf !== 'board') save(id, {shape: 'real', h: round((ob.w || 10) * ch / cw), q: null, fy: null});
+    S.toast(t('st_ready3d'));
+  } catch (e) { console.error(e); S.toast(t('st_fail3d')); }
+}
+
 window.SipStand = {
+  cutFromFile,
   show() { visible = true; document.body.classList.add('stand-on'); mount(); if (ready) { resize(); sync(); loop(); } },
   hide() { visible = false; document.body.classList.remove('stand-on'); cancelAnimationFrame(raf); },
   sync() { if (ready) sync(); },

@@ -102,7 +102,10 @@ window.SIP_CATS = [
     ['fri','08:05','all','Report',false]
   ];
   const now = Date.now(), items = {}, tasks = {};
-  I.forEach((r,i)=>{ items[r[0]] = {name:r[1],qty:r[2],cat:r[3],status:r[4],plan:r[5],paid:r[6],who:r[7],note:r[8],img:r[0],order:i,at:now}; });
-  T.forEach((r,i)=>{ tasks['t'+String(i).padStart(3,'0')] = {day:r[0],time:r[1],who:r[2],text:r[3],done:r[4],order:i,at:now}; });
+  const TI = window.SIP_TR_ITEMS || {}, TT = window.SIP_TR_TASKS || {};
+  I.forEach((r,i)=>{ const tr = {}; ['fr','de'].forEach(l => { const x = (TI[l]||{})[r[0]]; if (x) tr[l] = {name:x[0], note:x[1]}; });
+    items[r[0]] = {name:r[1],qty:r[2],cat:r[3],status:r[4],plan:r[5],paid:r[6],who:r[7],note:r[8],img:r[0],order:i,at:now,tr}; });
+  T.forEach((r,i)=>{ const tr = {}; ['fr','de'].forEach(l => { if (TT[l] && TT[l][i]) tr[l] = TT[l][i]; });
+    tasks['t'+String(i).padStart(3,'0')] = {day:r[0],time:r[1],who:r[2],text:r[3],done:r[4],order:i,at:now,tr}; });
   window.SIP_SEED = {items, tasks};
 })();

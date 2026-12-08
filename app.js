@@ -252,10 +252,10 @@ function money() {
     <div class="card"><div class="sec"><h2>${esc(t('bought'))}</h2></div><table><thead><tr><th>${esc(t('item'))}</th><th>${esc(t('by'))}</th><th class="n">${esc(t('paid'))}</th></tr></thead><tbody>${bought.map(i => row(i, eur(i.paid))).join('') || `<tr><td colspan="3" class="muted">${esc(t('nothingBought'))}</td></tr>`}</tbody><tfoot><tr><td>${esc(t('total'))}</td><td></td><td class="n">${eur(T.spent)}</td></tr></tfoot></table></div>
     <div class="card"><div class="sec"><h2>${esc(t('stillBuy'))}</h2></div><table><thead><tr><th>${esc(t('item'))}</th><th>${esc(t('who'))}</th><th class="n">${esc(t('planned'))}</th></tr></thead><tbody>${buy.map(i => row(i, i.plan ? eur(i.plan) : '–')).join('') || `<tr><td colspan="3" class="muted">${esc(t('allBought'))}</td></tr>`}</tbody><tfoot><tr><td>${esc(t('total'))}</td><td></td><td class="n">${eur(T.toBuy)}</td></tr></tfoot></table></div>
   </div>
-  <div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('saleDay'))}</h2><span class="sp muted small">${esc(t('drinks', {n: T.sales.length}))}</span></div>
+  <div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('saleDay'))}</h2><span class="sp muted small">${esc(t('drinks', {n: T.sales.length}))}</span>${T.sales.length ? `<button class="btn ghost" data-act="sreset" data-id="all" style="margin-left:10px">↺ ${esc(t('resetAll'))}</button>` : ''}</div>
     <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(FLOAT + T.cash)}</b></div></div>
     <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: FLOAT}))}</p>
-    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td></tr>`).join('')}</tbody></table></div>`;
+    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- desk: Lucas's finance terminal (only shown to the RF profile) ---------- */
@@ -609,6 +609,12 @@ document.addEventListener('click', ev => {
     case 'sell': { const m = MENU.find(x => x.id === id); DB.push('sales', {m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()});
       const f = document.createElement('span'); f.className = 'float'; f.textContent = '+' + eur(m.price); f.style.left = '16px'; f.style.top = '40px'; b.appendChild(f); setTimeout(() => f.remove(), 900);
       if (mode === 'local') sale(true); break; }
+    // reset all sales (plus display orders and their numbering) or one drink's sales; second tap within 3 s confirms
+    case 'sreset': { if (!b.dataset.arm) { b.dataset.arm = 1; b.style.color = '#b4655c'; toast(t('t_tapR')); setTimeout(() => { delete b.dataset.arm; b.style.color = ''; }, 3000); break; }
+      const m = MENU.find(x => x.id === id), x = m ? m.name + ' ' + m.size : t('allSales'), ids = list(S.sales).filter(s => id === 'all' || s.m === id).map(s => s.id);
+      if (mode === 'fb') { const up = {}; ids.forEach(i => { up['sales/' + i] = null; }); if (id === 'all') { up.orders = null; up['display/seq'] = null; } root.update(up); }
+      else { ids.forEach(i => delete S.sales[i]); localSave(); }
+      log('salesReset', {x}); toast(t('t_reset', {x})); break; }
     case 'undo': { const l = list(S.sales).sort((a, c) => c.at - a.at)[0]; if (l) { DB.remove('sales/' + l.id); toast(t('t_undo')); if (mode === 'local') sale(true); } break; }
     case 'copy': { const T = totals(), txt = `${t('sum_title')} (${new Date().toLocaleString(t('locale'))})\n${t('spent')}: ${eur(T.spent)}\n${t('toBuy')}: ${eur(T.toBuy)}\n${t('leftOf', {c: CAP})}: ${eur(CAP - T.spent - T.toBuy)}\n\n${t('bought')}:\n${T.items.filter(i => i.paid > 0).map(i => `- ${tr(i, 'name')}: ${eur(i.paid)}${i.who ? ' (' + pname(i.who) + ')' : ''}`).join('\n')}\n\n${t('sum_sales', {n: T.sales.length, t: eur(T.take), c: eur(T.cash), w: eur(T.wero)})}\n${t('sum_profit')}: ${eur(T.take - T.spent)}`;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(t('t_copied')), () => toast(t('t_copyNo'))); else toast(t('t_copyNo')); break; }

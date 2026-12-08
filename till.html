@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="google" content="notranslate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sip Till">
+<meta name="theme-color" content="#f8f1e6">
+<title>Sip Society · Till</title>
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f8f1e6;--milk:#fffaf2;--line:#e7d8c2;--ink:#1d3524;--mute:#7c6a58;--matcha:#5e8c31;--matcha-d:#2b4a32;--matcha-xl:#e4f0d3;
+  --tea:#5a3305;--tea-l:#c9a27e;--berry:#c7372f;--blush:#fbe9e5;--wero:#fff48d;--r:22px;--sh:0 1px 0 rgba(107,68,40,.06),0 10px 26px -14px rgba(107,68,40,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 420px at 110% -10%,var(--blush),transparent 60%),radial-gradient(800px 420px at -20% 0%,var(--matcha-xl),transparent 60%),var(--cream);min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:1240px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px;position:relative;z-index:10}
+header img{width:52px;height:52px;border-radius:15px;box-shadow:var(--sh)}
+header h1{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1}
+header small{display:block;color:var(--mute);font-weight:600;font-size:14px}
+.sp{flex:1}
+.dot{width:12px;height:12px;border-radius:50%;background:#bbb;box-shadow:0 0 0 4px #bbb3}.dot.on{background:#5fae3a;box-shadow:0 0 0 4px #5fae3a33}.dot.off{background:var(--berry);box-shadow:0 0 0 4px #c7372f33}
+.pill{height:46px;padding:0 18px;border-radius:99px;background:var(--milk);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.pill.dark{background:var(--matcha-d);color:#fff;box-shadow:none}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--milk);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card h2 .n{background:var(--berry);color:#fff;border-radius:99px;padding:2px 10px;font-size:15px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--cream);border-radius:16px;padding:10px 12px}
+.kpi small{display:block;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.kpi b{font-size:28px;letter-spacing:-.02em}
+.kpi.big{grid-column:span 3;background:var(--matcha-d);color:#fff}.kpi.big small{color:#cfe3b9}.kpi.big b{font-size:44px}
+.ord{border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;animation:in .4s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes in{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.ord.wero{background:#fffbd6;box-shadow:inset 0 0 0 2px #eadf6a}
+.ord .no{font-size:34px;font-weight:800;letter-spacing:-.03em;grid-row:span 2}
+.ord .it{font-weight:700;font-size:17px}
+.ord .am{font-size:26px;font-weight:800;text-align:right}
+.ord .sub{grid-column:2/4;font-size:14px;color:var(--mute);font-weight:600}
+.ord .acts{grid-column:1/4;display:flex;gap:10px}
+.b{min-height:58px;border-radius:16px;font-weight:800;font-size:19px;padding:0 18px;flex:1;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.b.ok{background:#6f9a2e;color:#fff}.b.no{font-size:17px;background:var(--milk);box-shadow:inset 0 0 0 1.5px var(--line),0 4px 0 rgba(0,0,0,.08);flex:0 0 auto;color:var(--berry)}
+.b.arm{background:var(--berry);color:#fff}
+.tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.tag.cash{background:var(--matcha-xl);color:var(--matcha-d)}.tag.wero{background:var(--wero);color:#333}.tag.void{background:#eee;color:#777}.tag.paid{background:var(--matcha-d);color:#fff}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qd{border-radius:18px;padding:12px 8px;text-align:center;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15);min-height:96px;color:#fff}
+.qd.tea{background:linear-gradient(160deg,#d98b3a,#8a4413)}.qd.matcha{background:linear-gradient(160deg,#8fb64c,#3f6a1f)}
+.qd span{display:block;font-size:14px;opacity:.85}.qd b{font-size:22px}
+.qd:active{transform:translateY(3px)}
+.seg{display:flex;background:var(--cream);border-radius:99px;padding:4px;gap:4px;margin-bottom:10px;width:max-content}
+.seg button{height:42px;padding:0 18px;border-radius:99px;font-weight:800;color:var(--mute)}
+.seg button.on{background:var(--milk);color:var(--ink);box-shadow:var(--sh)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-bottom:0}
+.log{max-height:360px;overflow:auto;-webkit-overflow-scrolling:touch}
+.x{width:40px;height:40px;border-radius:12px;color:var(--mute);font-size:20px}
+.x.arm{background:var(--berry);color:#fff;width:auto;padding:0 10px;font-size:14px;font-weight:800}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:var(--cream);box-shadow:inset 0 0 0 2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:15px;border:2px dashed var(--tea-l)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .lb{position:absolute;left:6px;right:6px;bottom:6px;background:#fffd;border-radius:10px;padding:4px;font-size:13px}
+.slot input{position:absolute;inset:0;opacity:0}
+.slot .rm{position:absolute;right:6px;top:6px;z-index:2;width:34px;height:34px;border-radius:50%;background:#fffd;font-weight:800}
+.empty{color:var(--mute);font-weight:700;padding:18px 0;text-align:center}
+.mv-on{outline:2.5px dashed #c9a27e;outline-offset:4px;cursor:move;touch-action:none;position:relative}
+.mv-on *{pointer-events:none}.mv-on .mv-h{pointer-events:auto}
+.mv-h{position:absolute;right:-14px;bottom:-14px;width:34px;height:34px;border-radius:50%;background:#2b4a32;box-shadow:0 0 0 4px #fff;z-index:5;cursor:nwse-resize;touch-action:none}
+.mv-h::after{content:"⤡";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.link{word-break:break-all;font-size:13px;background:var(--cream);border-radius:12px;padding:8px 10px;margin-top:8px;-webkit-user-select:all;user-select:all}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.quick,.photos{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Loading…</p></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<script src="config.js"></script>
+<script src="seed.js"></script>
+<script src="movable.js"></script>
+<script>
+{
+'use strict';
+const MENU = window.SIP_MENU, PEOPLE = window.SIP_PEOPLE, FLOAT = 20;
+const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg, same as the team app
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const list = o => Object.entries(o || {}).map(([id, v]) => ({id, ...v}));
+const mById = id => MENU.find(m => m.id === id) || {name: id, size: '', price: 0, kind: ''};
+const r2 = n => Math.round(n * 100) / 100;
+
+/* ---------- words (EN / FR; the Excel follows the chosen language) ---------- */
+const W = {
+  en: {till:'Till', sub:'Sale day · Thu 10 Dec · 08:55–13:25', wait:'Waiting for payment', none:'No open orders. New orders from the display appear here.',
+    paid:'Paid', cancel:'Cancel', sure:'Sure?', weroChk:'Check the Wero notification on the phone first', cashChk:'Take the cash, then tap Paid', ago:'{n} min ago', now:'just now',
+    quick:'Quick sale (no display)', cash:'Cash', wero:'Wero', takings:'Takings', drinks:'Drinks', box:'Cash box should hold', boxS:'€{f} float + cash sales',
+    profit:'Profit so far', profitS:'takings − spent on materials', spent:'Spent', perDrink:'Per drink', drink:'Drink', size:'Size', qty:'Qty', rev:'Revenue',
+    log:'Sales', del:'Delete', done:'Done orders', reopen:'Reopen', export:'Excel', price:'Price', arrange:'✥ Arrange', arranged:'✓ Done', resetL:'Reset layout', resetAll:'↺ Reset all sales', resetOne:'Reset {x}', tapAgain:'Tap again to reset', t_reset:'Sales reset: {x}', allSales:'all sales', photos:'Display photos', photosS:'Tap a slot to add a photo. They show on the customer display right away.',
+    remove:'Remove', small:'small', large:'large', setup:'Customer display link (open it on the other iPad, then Share → Add to Home Screen)',
+    noKey:'Open this page with the team link (#k=…).', t_paid:'Order #{n} counted', t_void:'Order #{n} cancelled', t_sale:'{d} sold', t_del:'Sale deleted', t_reopen:'Order #{n} is waiting again', t_photo:'Photo saved', t_xlsx:'Excel needs internet once to load. Try again in a few seconds.',
+    // Excel
+    xSum:'Summary', xSales:'Sales log', xDrink:'Per drink', xTime:'Per 15 min', xBuy:'Purchases', xOrd:'Orders', date:'Date', time:'Time', payM:'Payment', order:'Order #', by:'By',
+    item:'Item', cat:'Category', paidE:'Paid', plan:'Planned (not bought)', total:'Total', status:'Status', confirmed:'Confirmed at', items:'Items', share:'Share of takings',
+    s_sale:'Sale window', s_drinks:'Drinks sold', s_take:'Takings', s_cash:'of which cash', s_wero:'of which Wero', s_float:'Float (coins at start)', s_box:'Cash box should hold', s_count:'Cash counted (Desk)', s_diff:'Difference counted − expected',
+    s_spent:'Spent on materials', s_toBuy:'Still planned, not bought', s_profit:'Profit (takings − spent)', s_profit2:'Profit if planned items are bought too', s_avg:'Average per drink', s_open:'Orders still unpaid', s_void:'Orders cancelled', s_gen:'Exported'},
+  fr: {till:'Caisse', sub:'Jour de vente · jeu. 10 déc. · 08:55–13:25', wait:'En attente de paiement', none:'Aucune commande ouverte. Les commandes de l’écran client arrivent ici.',
+    paid:'Payé', cancel:'Annuler', sure:'Sûr ?', weroChk:'Vérifie d’abord la notification Wero sur le téléphone', cashChk:'Prends l’argent, puis touche Payé', ago:'il y a {n} min', now:'à l’instant',
+    quick:'Vente rapide (sans écran)', cash:'Espèces', wero:'Wero', takings:'Recettes', drinks:'Boissons', box:'La caisse doit contenir', boxS:'{f} € de fond + ventes en espèces',
+    profit:'Bénéfice actuel', profitS:'recettes − dépenses matériel', spent:'Dépensé', perDrink:'Par boisson', drink:'Boisson', size:'Taille', qty:'Qté', rev:'Recette',
+    log:'Ventes', del:'Supprimer', done:'Commandes terminées', reopen:'Rouvrir', export:'Excel', price:'Prix', arrange:'✥ Arranger', arranged:'✓ Terminé', resetL:'Disposition par défaut', resetAll:'↺ Tout remettre à zéro', resetOne:'Remettre {x} à zéro', tapAgain:'Touche encore pour remettre à zéro', t_reset:'Ventes remises à zéro : {x}', allSales:'toutes les ventes', photos:'Photos de l’écran', photosS:'Touche une case pour ajouter une photo. Elle apparaît tout de suite sur l’écran client.',
+    remove:'Retirer', small:'petit', large:'grand', setup:'Lien de l’écran client (ouvre-le sur l’autre iPad, puis Partager → Sur l’écran d’accueil)',
+    noKey:'Ouvre cette page avec le lien de l’équipe (#k=…).', t_paid:'Commande #{n} comptée', t_void:'Commande #{n} annulée', t_sale:'{d} vendu', t_del:'Vente supprimée', t_reopen:'Commande #{n} de nouveau en attente', t_photo:'Photo enregistrée', t_xlsx:'Excel doit charger une fois avec internet. Réessaie dans quelques secondes.',
+    xSum:'Résumé', xSales:'Journal des ventes', xDrink:'Par boisson', xTime:'Par 15 min', xBuy:'Achats', xOrd:'Commandes', date:'Date', time:'Heure', payM:'Paiement', order:'Commande n°', by:'Par',
+    item:'Article', cat:'Catégorie', paidE:'Payé', plan:'Prévu (pas acheté)', total:'Total', status:'Statut', confirmed:'Confirmé à', items:'Articles', share:'Part des recettes',
+    s_sale:'Période de vente', s_drinks:'Boissons vendues', s_take:'Recettes', s_cash:'dont espèces', s_wero:'dont Wero', s_float:'Fond de caisse (pièces au départ)', s_box:'La caisse doit contenir', s_count:'Espèces comptées (Desk)', s_diff:'Écart compté − attendu',
+    s_spent:'Dépenses matériel', s_toBuy:'Encore prévu, pas acheté', s_profit:'Bénéfice (recettes − dépenses)', s_profit2:'Bénéfice si les achats prévus sont faits', s_avg:'Moyenne par boisson', s_open:'Commandes encore impayées', s_void:'Commandes annulées', s_gen:'Exporté le'}
+};
+let lang = ls.get('sip-tlang', ls.get('sip-lang', 'en') === 'fr' ? 'fr' : 'en');
+const t = (k, v = {}) => String(W[lang][k] ?? W.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+const eur = n => { n = +n || 0; const a = Math.abs(n).toFixed(2), sg = n < 0 ? '−' : ''; return lang === 'en' ? sg + '€' + a : sg + a.replace('.', ',') + ' €'; };
+const hm = ts => new Date(ts).toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+const dn = m => `${m.name} ${m.size}`;
+
+/* ---------- data ---------- */
+const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
+if (hashKey) ls.set('sip-key', hashKey);
+const KEY = hashKey || ls.get('sip-key', null);
+const me = ls.get('sip-me', null) || 'till';
+const S = {sales: {}, orders: {}, items: {}, recon: null, photos: {}, loaded: 0};
+let root = null, ui = {pay: ls.get('sip-pay', 'cash'), arm: null};
+// layout is saved on this iPad only
+const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-tlayout', {}), save: l => ls.set('sip-tlayout', l)});
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+
+let known = null;
+function chime() { // soft two-note ding when a new order arrives
+  try { const a = chime.ctx || (chime.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    [880, 1320].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0, a.currentTime + i * .14); g.gain.linearRampToValueAtTime(.25, a.currentTime + i * .14 + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .14 + .5);
+      o.connect(g).connect(a.destination); o.start(a.currentTime + i * .14); o.stop(a.currentTime + i * .14 + .6); }); } catch {}
+}
+document.addEventListener('pointerdown', () => { if (chime.ctx && chime.ctx.state === 'suspended') chime.ctx.resume(); else if (!chime.ctx) try { chime.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }, {once: false, passive: true});
+
+if (KEY && window.SIP_FIREBASE) {
+  firebase.initializeApp(window.SIP_FIREBASE);
+  const db = firebase.database(); root = db.ref('t/' + KEY);
+  db.ref('.info/connected').on('value', s => { S.conn = s.val(); render(); });
+  const sub = (p, k) => root.child(p).on('value', s => { S[k] = s.val() || (k === 'recon' ? null : {}); S.loaded++;
+    if (k === 'orders') { const open = list(S.orders).filter(o => o.st === 'new').map(o => o.id); if (known && open.some(id => !known.includes(id))) chime(); known = open; }
+    render(); });
+  sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('display/photos', 'photos');
+  setInterval(render, 30000); // refresh the "x min ago" labels
+}
+
+function totals() {
+  const sales = list(S.sales).sort((a, b) => a.at - b.at), items = list(S.items);
+  const take = sales.reduce((s, x) => s + (+x.price || 0), 0), cash = sales.filter(x => x.pay === 'cash').reduce((s, x) => s + (+x.price || 0), 0);
+  const spent = items.reduce((s, i) => s + (+i.paid || 0), 0);
+  const toBuy = items.filter(i => i.status === 'buy' && i.paid == null).reduce((s, i) => s + (+i.plan || 0), 0);
+  const per = MENU.map(m => { const ss = sales.filter(s => s.m === m.id); return {...m, n: ss.length, cash: ss.filter(s => s.pay === 'cash').length, rev: ss.reduce((s, x) => s + (+x.price || 0), 0)}; });
+  return {sales, items, take: r2(take), cash: r2(cash), wero: r2(take - cash), spent: r2(spent), toBuy: r2(toBuy), per};
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!KEY) { $('#app').innerHTML = `<header><img src="img/logo-mark.jpg" alt=""><div><h1>Sip Society</h1></div></header><div class="card">${esc(t('noKey'))}</div>`; return; }
+  const T = totals(), orders = list(S.orders), open = orders.filter(o => o.st === 'new').sort((a, b) => a.at - b.at);
+  const closed = orders.filter(o => o.st !== 'new').sort((a, b) => (b.paidAt || b.at) - (a.paidAt || a.at)).slice(0, 12);
+  const mins = ts => { const m = Math.floor((Date.now() - ts) / 60000); return m < 1 ? t('now') : t('ago', {n: m}); };
+  const itemsTxt = its => (its || []).map(c => `${c.q}× ${dn(mById(c.m))}`).join(', ');
+  const ordHtml = o => `<div class="ord ${o.pay}"><div class="no">#${esc(o.n)}</div><div class="it">${esc(itemsTxt(o.items))}</div><div class="am">${esc(eur(o.total))}</div>
+    <div class="sub"><span class="tag ${o.pay}">${esc(t(o.pay))}</span> · ${esc(mins(o.at))} · ${esc(t(o.pay === 'wero' ? 'weroChk' : 'cashChk'))}</div>
+    <div class="acts"><button class="b ok" data-act="paid" data-id="${o.id}">✓ ${esc(t('paid'))} ${esc(eur(o.total))}</button>
+      <button class="b ${ui.arm === 'v' + o.id ? 'arm' : 'no'}" data-act="void" data-id="${o.id}">${esc(ui.arm === 'v' + o.id ? t('sure') : t('cancel'))}</button></div></div>`;
+  const recent = T.sales.slice().reverse().slice(0, 40);
+  const url = location.href.replace(/till\.html.*$/, 'display.html') + '#k=' + KEY;
+  $('#app').innerHTML = `
+  <header><img src="img/logo-mark.jpg" alt=""><div><h1>${esc(t('till'))}</h1><small>${esc(t('sub'))}</small></div><span class="dot ${S.conn ? 'on' : S.conn === false ? 'off' : ''}"></span><div class="sp"></div>
+    ${mv && mv.on ? `<button class="pill" data-act="resetl">${esc(t('resetL'))}</button>` : ''}<button class="pill ${mv && mv.on ? 'dark' : ''}" data-act="arrange">${esc(t(mv && mv.on ? 'arranged' : 'arrange'))}</button><button class="pill" data-act="lang">${lang === 'en' ? 'FR' : 'EN'}</button><button class="pill dark" data-act="xlsx">⬇ ${esc(t('export'))}</button></header>
+  <div class="grid"><div>
+    <section class="card" data-move="wait"><h2>${esc(t('wait'))} ${open.length ? `<span class="n">${open.length}</span>` : ''}</h2>${open.length ? open.map(ordHtml).join('') : `<div class="empty">${esc(t('none'))}</div>`}</section>
+    <section class="card" data-move="quick"><h2>${esc(t('quick'))}</h2>
+      <div class="seg">${['cash', 'wero'].map(p => `<button class="${ui.pay === p ? 'on' : ''}" data-act="pay" data-id="${p}">${esc(t(p))}</button>`).join('')}</div>
+      <div class="quick">${MENU.map(m => `<button class="qd ${m.kind}" data-act="sell" data-id="${m.id}"><span>${esc(m.name)}</span><b>${esc(m.size)}</b><span>${esc(eur(m.price))}</span></button>`).join('')}</div></section>
+    <section class="card" data-move="log"><h2>${esc(t('log'))} <span class="muted small">${T.sales.length}</span></h2><div class="log"><table><tbody>
+      ${recent.map(s => { const m = mById(s.m); return `<tr><td class="muted">${esc(hm(s.at).slice(0, 5))}</td><td><b>${esc(dn(m))}</b>${s.n ? ` <span class="muted small">#${esc(s.n)}</span>` : ''}</td><td><span class="tag ${s.pay}">${esc(t(s.pay))}</span></td><td class="n">${esc(eur(s.price))}</td>
+        <td class="n"><button class="x ${ui.arm === 'd' + s.id ? 'arm' : ''}" data-act="del" data-id="${s.id}" aria-label="${esc(t('del'))}">${ui.arm === 'd' + s.id ? esc(t('del')) : '✕'}</button></td></tr>`; }).join('') || `<tr><td class="empty">—</td></tr>`}
+    </tbody></table></div></section>
+  </div><div>
+    <section class="card" data-move="kpis"><div class="kpis">
+      <div class="kpi big"><small>${esc(t('takings'))}</small><b>${esc(eur(T.take))}</b></div>
+      <div class="kpi"><small>${esc(t('drinks'))}</small><b>${T.sales.length}</b></div><div class="kpi"><small>${esc(t('cash'))}</small><b>${esc(eur(T.cash))}</b></div><div class="kpi"><small>${esc(t('wero'))}</small><b>${esc(eur(T.wero))}</b></div>
+      <div class="kpi" style="grid-column:span 3"><small>${esc(t('box'))}</small><b>${esc(eur(FLOAT + T.cash))}</b> <span class="muted small">${esc(t('boxS', {f: FLOAT}))}</span></div>
+      <div class="kpi" style="grid-column:span 3"><small>${esc(t('profit'))}</small><b style="color:${T.take - T.spent >= 0 ? 'var(--matcha)' : 'var(--berry)'}">${esc(eur(T.take - T.spent))}</b> <span class="muted small">${esc(t('profitS'))} (${esc(eur(T.spent))})</span></div>
+    </div></section>
+    <section class="card" data-move="per"><h2>${esc(t('perDrink'))}<span class="sp"></span>${T.sales.length ? `<button class="pill ${ui.arm === 'rall' ? 'dark' : ''}" style="height:40px;font-size:14px" data-act="reset" data-id="all">${esc(ui.arm === 'rall' ? t('tapAgain') : t('resetAll'))}</button>` : ''}</h2><table><thead><tr><th>${esc(t('drink'))}</th><th class="n">${esc(t('qty'))}</th><th class="n">${esc(t('cash'))}</th><th class="n">${esc(t('wero'))}</th><th class="n">${esc(t('rev'))}</th><th></th></tr></thead><tbody>
+      ${T.per.map(p => `<tr><td><b>${esc(p.name)}</b> ${esc(p.size)}</td><td class="n">${p.n}</td><td class="n">${p.cash}</td><td class="n">${p.n - p.cash}</td><td class="n">${esc(eur(p.rev))}</td><td class="n">${p.n ? `<button class="x ${ui.arm === 'r' + p.id ? 'arm' : ''}" data-act="reset" data-id="${p.id}" aria-label="${esc(t('resetOne', {x: dn(p)}))}">${ui.arm === 'r' + p.id ? '↺ ?' : '↺'}</button>` : ''}</td></tr>`).join('')}
+      <tr class="tot"><td>${esc(t('total'))}</td><td class="n">${T.sales.length}</td><td class="n">${T.per.reduce((s, p) => s + p.cash, 0)}</td><td class="n">${T.per.reduce((s, p) => s + p.n - p.cash, 0)}</td><td class="n">${esc(eur(T.take))}</td><td></td></tr></tbody></table></section>
+    <section class="card" data-move="done"><h2>${esc(t('done'))}</h2>${closed.length ? `<table><tbody>${closed.map(o => `<tr><td><b>#${esc(o.n)}</b></td><td class="small">${esc(itemsTxt(o.items))}</td><td><span class="tag ${o.st === 'paid' ? 'paid' : 'void'}">${esc(o.st === 'paid' ? t('paid') : t('cancel'))}</span></td><td class="n">${esc(eur(o.total))}</td>
+      <td class="n"><button class="pill" style="height:38px;padding:0 12px;font-size:14px" data-act="reopen" data-id="${o.id}">${esc(t('reopen'))}</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty">—</div>`}</section>
+    <section class="card" data-move="photos"><h2>${esc(t('photos'))}</h2><p class="muted small" style="margin:-4px 0 12px">${esc(t('photosS'))}</p>
+      <div class="photos">${MENU.map(m => `<label class="slot">${S.photos[m.id] ? `<img src="${esc(S.photos[m.id])}" alt=""><button class="rm" data-act="rmph" data-id="${m.id}" aria-label="${esc(t('remove'))}">✕</button>` : '<span style="font-size:30px">＋</span>'}
+        <span class="lb">${esc(dn(m))}<br><span class="muted">${esc(t(m.price === Math.min(...MENU.filter(x => x.kind === m.kind).map(x => x.price)) ? 'small' : 'large'))}</span></span>
+        <input type="file" accept="image/*" data-ph="${m.id}"></label>`).join('')}</div>
+      <p class="muted small" style="margin:14px 0 0">${esc(t('setup'))}</p><div class="link">${esc(url)}</div></section>
+  </div></div>`;
+  mv && mv.apply();
+}
+
+/* ---------- actions ---------- */
+function confirmOrder(id) {
+  const o = S.orders[id]; if (!o || o.st !== 'new') return;
+  const now = Date.now(), up = {[`orders/${id}/st`]: 'paid', [`orders/${id}/paidAt`]: now, [`orders/${id}/by`]: me};
+  // one sales entry per drink, same shape the team app and the Desk already read
+  (o.items || []).forEach(c => { const m = mById(c.m); for (let i = 0; i < c.q; i++) up['sales/' + root.child('sales').push().key] = {m: c.m, price: m.price, pay: o.pay, by: me, at: now, o: id, n: o.n}; });
+  root.update(up); toast(t('t_paid', {n: o.n}));
+}
+function reopen(id) {
+  const o = S.orders[id]; if (!o) return;
+  const up = {[`orders/${id}/st`]: 'new', [`orders/${id}/paidAt`]: null};
+  list(S.sales).filter(s => s.o === id).forEach(s => { up['sales/' + s.id] = null; });
+  root.update(up); toast(t('t_reopen', {n: o.n}));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) { if (ui.arm) { ui.arm = null; render(); } return; }
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'rmph') e.preventDefault();
+  // destructive taps need a second tap on the same button
+  const arm = k => { if (ui.arm === k) { ui.arm = null; return true; } ui.arm = k; render(); return false; };
+  if (!['void', 'del', 'reset'].includes(act)) ui.arm = null;
+  switch (act) {
+    case 'lang': lang = lang === 'en' ? 'fr' : 'en'; ls.set('sip-tlang', lang); document.documentElement.lang = lang; render(); break;
+    case 'paid': b.disabled = true; confirmOrder(id); break;
+    case 'void': if (arm('v' + id)) { root.child('orders/' + id).update({st: 'void', by: me, paidAt: Date.now()}); toast(t('t_void', {n: S.orders[id].n})); } break;
+    case 'reopen': reopen(id); break;
+    case 'pay': ui.pay = id; ls.set('sip-pay', id); render(); break;
+    case 'sell': { const m = mById(id); root.child('sales').push({m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()}); toast(t('t_sale', {d: dn(m)})); break; }
+    case 'del': if (arm('d' + id)) { root.child('sales/' + id).remove(); toast(t('t_del')); } break;
+    case 'rmph': root.child('display/photos/' + id).remove(); break;
+    case 'xlsx': exportXlsx(); break;
+    case 'arrange': mv.toggle(); render(); break;
+    case 'resetl': mv.reset(); render(); break;
+    // all sales (plus display orders and their numbering) or one drink's sales
+    case 'reset': if (arm('r' + id)) { const m = MENU.find(x => x.id === id), x = m ? dn(m) : t('allSales'), up = {};
+      list(S.sales).filter(s => id === 'all' || s.m === id).forEach(s => { up['sales/' + s.id] = null; });
+      if (id === 'all') { up.orders = null; up['display/seq'] = null; }
+      root.update(up); root.child('log').push({k: 'salesReset', v: {x}, by: me, at: Date.now()}); toast(t('t_reset', {x})); } break;
+  }
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset.ph, f = e.target.files && e.target.files[0]; if (!id || !f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { // shrink to 1000 px so the display loads fast on school wifi
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    root.child('display/photos/' + id).set(c.toDataURL('image/jpeg', .84)); URL.revokeObjectURL(u); toast(t('t_photo')); };
+  img.src = u;
+});
+
+/* ---------- Excel export ---------- */
+function exportXlsx() {
+  if (!window.XLSX) { toast(t('t_xlsx')); return; }
+  const T = totals(), orders = list(S.orders).sort((a, b) => a.at - b.at), M = '#,##0.00 €', P = '0%';
+  const day = ts => new Date(ts).toLocaleDateString('en-CA', {timeZone: 'Europe/Luxembourg'});
+  const counted = S.recon && S.recon.counted != null ? +S.recon.counted : null, box = r2(FLOAT + T.cash);
+  const itemName = i => (lang === 'fr' && i.tr && i.tr.fr && i.tr.fr.name) || i.name || i.id;
+  const sheet = (rows, money = [], widths = [], pct = []) => {
+    const ws = XLSX.utils.aoa_to_sheet(rows), rg = XLSX.utils.decode_range(ws['!ref']);
+    for (let r = 1; r <= rg.e.r; r++) { money.forEach(c => { const a = XLSX.utils.encode_cell({r, c}); if (ws[a] && ws[a].t === 'n') ws[a].z = M; });
+      pct.forEach(c => { const a = XLSX.utils.encode_cell({r, c}); if (ws[a] && ws[a].t === 'n') ws[a].z = P; }); }
+    ws['!cols'] = widths.map(w => ({wch: w})); return ws; };
+  const sum = [[t('xSum'), ''],
+    [t('s_sale'), '10/12/2026 08:55–13:25'], [t('s_drinks'), T.sales.length], [t('s_take'), T.take], [t('s_cash'), T.cash], [t('s_wero'), T.wero],
+    [t('s_avg'), T.sales.length ? r2(T.take / T.sales.length) : 0], ['', ''],
+    [t('s_float'), FLOAT], [t('s_box'), box], [t('s_count'), counted == null ? '—' : counted], [t('s_diff'), counted == null ? '—' : r2(counted - box)], ['', ''],
+    [t('s_spent'), T.spent], [t('s_toBuy'), T.toBuy], [t('s_profit'), r2(T.take - T.spent)], [t('s_profit2'), r2(T.take - T.spent - T.toBuy)], ['', ''],
+    [t('s_open'), orders.filter(o => o.st === 'new').length], [t('s_void'), orders.filter(o => o.st === 'void').length],
+    [t('s_gen'), new Date().toLocaleString('en-GB', {timeZone: 'Europe/Luxembourg'})]];
+  // money rows in the summary (column B)
+  const sumWs = XLSX.utils.aoa_to_sheet(sum);
+  [3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16].forEach(r => { const a = 'B' + (r + 1); if (sumWs[a] && sumWs[a].t === 'n') sumWs[a].z = M; });
+  sumWs['!cols'] = [{wch: 40}, {wch: 24}];
+  const sales = [['#', t('date'), t('time'), t('drink'), t('size'), t('payM'), t('price'), t('order'), t('by')],
+    ...T.sales.map((s, i) => { const m = mById(s.m); return [i + 1, day(s.at), hm(s.at), m.name, m.size, t(s.pay), +s.price || 0, s.n || '', s.by || '']; }),
+    ['', '', '', '', '', t('total'), T.take, '', '']];
+  const per = [[t('drink'), t('size'), t('price'), t('qty'), t('cash'), t('wero'), t('rev'), t('share')],
+    ...T.per.map(p => [p.name, p.size, p.price, p.n, p.cash, p.n - p.cash, p.rev, T.take ? p.rev / T.take : 0]),
+    [t('total'), '', '', T.sales.length, T.per.reduce((s, p) => s + p.cash, 0), T.per.reduce((s, p) => s + p.n - p.cash, 0), T.take, T.take ? 1 : 0]];
+  const slots = [], B = 15 * 60000;
+  for (let a = SALE_START; a < SALE_END; a += B) { const ss = T.sales.filter(s => s.at >= a && s.at < a + B);
+    slots.push([`${hm(a).slice(0, 5)}–${hm(a + B).slice(0, 5)}`, ss.length, r2(ss.reduce((s, x) => s + (+x.price || 0), 0))]); }
+  const outside = T.sales.filter(s => s.at < SALE_START || s.at >= SALE_END);
+  if (outside.length) slots.push([lang === 'fr' ? 'Hors horaires' : 'Outside sale hours', outside.length, r2(outside.reduce((s, x) => s + (+x.price || 0), 0))]);
+  const buys = T.items.filter(i => +i.paid > 0 || (i.status === 'buy' && i.paid == null && +i.plan > 0)).sort((a, b) => (+b.paid || 0) - (+a.paid || 0));
+  const buy = [[t('item'), t('cat'), t('paidE'), t('plan')], ...buys.map(i => [itemName(i), i.cat || '', i.paid == null ? '' : +i.paid, i.paid == null ? (+i.plan || 0) : '']), [t('total'), '', T.spent, T.toBuy]];
+  const ords = [[t('order'), t('date'), t('time'), t('items'), t('payM'), t('total'), t('status'), t('confirmed')],
+    ...orders.map(o => [o.n, day(o.at), hm(o.at), (o.items || []).map(c => `${c.q}× ${dn(mById(c.m))}`).join(', '), t(o.pay), +o.total || 0, o.st === 'paid' ? t('paid') : o.st === 'void' ? t('cancel') : t('wait'), o.paidAt && o.st === 'paid' ? hm(o.paidAt) : ''])];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sumWs, t('xSum'));
+  XLSX.utils.book_append_sheet(wb, sheet(sales, [6], [6, 12, 10, 10, 9, 10, 12, 12, 10]), t('xSales'));
+  XLSX.utils.book_append_sheet(wb, sheet(per, [2, 6], [12, 9, 12, 6, 8, 8, 12, 14], [7]), t('xDrink'));
+  XLSX.utils.book_append_sheet(wb, sheet([[t('time'), t('drinks'), t('rev')], ...slots], [2], [18, 10, 12]), t('xTime'));
+  XLSX.utils.book_append_sheet(wb, sheet(buy, [2, 3], [34, 10, 12, 18]), t('xBuy'));
+  XLSX.utils.book_append_sheet(wb, sheet(ords, [5], [12, 12, 10, 44, 10, 10, 14, 12]), t('xOrd'));
+  XLSX.writeFile(wb, `Sip-Society-${lang === 'fr' ? 'ventes' : 'sales'}-${day(Date.now())}.xlsx`);
+}
+
+render();
+}
+</script>
+</body>
+</html>

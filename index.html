@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f8f1e6">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="apple-touch-icon" href="img/icon.png">
-<link rel="icon" href="img/cup.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.png" type="image/png">
 <title>Sip Society</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light+Two&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -51,7 +51,8 @@ h1,h2,h3,.hand{font-family:"Shadows Into Light Two",Nunito,cursive;font-weight:4
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg,.brand img{width:40px;height:40px;border-radius:50%}
 .brandmark{display:inline-flex;align-items:center;gap:8px}
-.cuplogo{width:38px;height:43px;flex:none;filter:drop-shadow(0 3px 4px rgba(107,68,40,.18));transform-origin:50% 90%;animation:sway 6s ease-in-out infinite}
+.cuplogo{width:42px;height:42px;flex:none;border-radius:11px;object-fit:cover;box-shadow:0 3px 8px rgba(107,68,40,.22),0 0 0 2px #fff;transform-origin:50% 90%;animation:sway 6s ease-in-out infinite}
+.biglogo{display:block;width:clamp(200px,40vw,300px);aspect-ratio:1;margin:0 auto 22px;border-radius:28px;box-shadow:0 14px 34px rgba(107,68,40,.28),0 0 0 4px #fff;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 .brandmark.xl{flex-direction:column;gap:6px}
 .brandmark.xl .cuplogo{width:clamp(92px,14vw,128px);height:auto}

@@ -12,6 +12,9 @@ const DIMS = {
   sanitiser:[7,20,7,'box'], cleaning:[10,28,8,'box'], hairties:[8,8,0,'flat'], binbags:[12,12,12,'box'], kitchenroll:[12,24,12,'box'],
   canister:[25,40,18,'box'], marker:[2,14,0,'flat'], ipad:[25,18,0,'card'], fridge:[48,50,45,'box'], table:[40,30,0,'card'], board:[40,30,0,'card']
 };
+// background-free product photos (img/cut/<id>.png): height / width
+const CUT = {binbags:.855,canister:1.21,cashbox:.987,cleaning:1.022,coolbox:1.019,cups250:1.041,cups500:1.324,gloves:.684,hairties:1.056,ice:1.484,ipad:1.129,jugs:1.467,marker:.687,matcha:1.407,milk:2.585,mjug:.989,napkins:1.095,papercups:1.128,saleslist:1.445,sanitiser:2.331,shaker:1.9,spoons:.926,straws:1.184,sugar:1.429,tape:.918,tea:1.08,water:1.214};
+const WALL_W = 400, WALL_H = 235; // hall photo (img/hall.jpg) at real size, measured from the 150 cm display case
 const DEF = {tw:160, td:80, th:75, bw:150, bh:100, bz:80, gap:45, cloth:'grey', clothOn:true, boardOn:true, person:false, hq:true};
 const CLOTHS = {grey:'#a59d92', cream:'#efe4d0', matcha:'#a9c98a', pink:'#f0bccb', white:'#f7f5f0', brown:'#8a5a33'};
 const VIEWS = ['free','front','team','top','side'];
@@ -31,7 +34,10 @@ const boardZ = () => -cfg.td / 2 - cfg.gap;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const round = v => Math.round(v * 10) / 10;
 function nameOf(o) { const it = o.item && A().S.items[o.item]; return it ? A().tr(it, 'name') : (o.name || t('st_photo')); }
-function srcOf(o) { const it = o.item && A().S.items[o.item]; return o.img || (it ? A().imgSrc(it) : o.src) || ''; }
+function cutOf(o) { const it = !o.img && o.item && A().S.items[o.item]; return it && CUT[it.img] ? it.img : null; }
+// 'real' = standing cut-out photo of the actual product (old 'box' objects become one too)
+function shapeOf(o) { if (o.surf === 'board') return 'board'; const s = o.shape || 'card'; return s === 'box' || s === 'real' ? (cutOf(o) ? 'real' : 'card') : s; }
+function srcOf(o) { if (shapeOf(o) === 'real') return `img/cut/${cutOf(o)}.png`; const it = o.item && A().S.items[o.item]; return o.img || (it ? A().imgSrc(it) : o.src) || ''; }
 function save(id, v) { A().DB.update('stand/obj/' + id, v); }
 
 /* ---------- boot ---------- */
@@ -56,18 +62,18 @@ function build() {
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   scene = new T.Scene();
-  scene.background = new T.Color('#f3ebdf');
-  scene.fog = new T.Fog('#f3ebdf', 700, 1600);
+  scene.background = new T.Color('#cfcabe');
+  scene.fog = new T.Fog('#cfcabe', 900, 2200);
   camera = new T.PerspectiveCamera(45, 1, 5, 4000);
   controls = new OrbitControls(camera, cv);
   Object.assign(controls, {enableDamping: true, dampingFactor: .08, rotateSpeed: .7, panSpeed: .8, zoomSpeed: .9, minDistance: 40, maxDistance: 900, maxPolarAngle: Math.PI / 2 - .03, screenSpacePanning: true});
   controls.addEventListener('start', () => { zoomTo = null; tween = null; });
 
-  const hemi = new T.HemisphereLight('#fff7ea', '#b89a7a', 1.25); scene.add(hemi);
-  const sun = new T.DirectionalLight('#fff3e0', 1.6); sun.position.set(160, 340, 260); sun.castShadow = true;
+  const hemi = new T.HemisphereLight('#fbfaf6', '#a8957d', 1.35); scene.add(hemi);
+  const sun = new T.DirectionalLight('#fffaf0', 1.45); sun.position.set(120, 380, 300); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -260, right: 260, top: 260, bottom: -260, near: 50, far: 900}); sun.shadow.bias = -0.0006; sun.shadow.normalBias = .6; sun.shadow.radius = 4;
   scene.add(sun);
-  const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshStandardMaterial({map: tileTex(), roughness: .85}));
+  const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.MeshStandardMaterial({map: tileTex(), roughness: .6}));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   envG = new T.Group(); objG = new T.Group(); personG = new T.Group(); scene.add(envG, objG, personG);
 
@@ -83,24 +89,41 @@ function build() {
   ready = true;
   sync(true);
   resize();
-  go('free', true);
+  go('front', true);
   if (visible) loop();
 }
 
 /* ---------- scene pieces ---------- */
-function tileTex() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#d9c6a6'; x.fillRect(0, 0, 256, 256);
-  const tones = ['#d5c09d', '#dccaa9', '#cfb894', '#e0d0b2'];
-  for (let r = 0; r < 8; r++) for (let k = -1; k < 4; k++) { x.fillStyle = tones[(r * 3 + k + 4) % 4]; x.fillRect(k * 64 + (r % 2 ? 32 : 0), r * 32, 62, 30); }
-  const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(3000 / 120, 3000 / 120); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return tx;
+function tileTex(band) {
+  // 1 canvas = 100 x 100 cm; hall floor: beige 12.5 x 25 cm tiles, brown band of 25 x 12.5 cm tiles along the wall
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), u = 512 / 100;
+  x.fillStyle = band ? '#7d6450' : '#8e7a62'; x.fillRect(0, 0, 512, 512);
+  const tones = band ? ['#a98564', '#a07c5b', '#b18d6b', '#9c7958'] : ['#e4cfa5', '#dcc59a', '#e8d6b0', '#d9c196', '#e1caa0'];
+  const tw = (band ? 25 : 12.5) * u, th = (band ? 12.5 : 25) * u;
+  for (let r = 0; r * th < 512; r++) for (let k = 0; k * tw < 512; k++) { x.fillStyle = tones[(r * 7 + k * 3) % tones.length]; x.fillRect(k * tw + 1.6, r * th + 1.6, tw - 3.2, th - 3.2); }
+  const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
+  if (!band) tx.repeat.set(30, 30); return tx;
 }
 const mat = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .7, ...o});
 function box(w, h, d, m, x, y, z) { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; envG.add(b); return b; }
 function cyl(r, h, m, x, y, z) { const b = new T.Mesh(new T.CylinderGeometry(r, r, h, 16), m); b.position.set(x, y, z); b.castShadow = true; envG.add(b); return b; }
 
+let hallTex = null;
+function hall() {
+  // the real hall wall from Lucas's photo, behind the board, with mirrored copies on the sides
+  const z = boardZ() - 70;
+  if (!hallTex) { hallTex = new T.TextureLoader().load('img/hall.jpg'); hallTex.colorSpace = T.SRGBColorSpace; hallTex.wrapS = T.MirroredRepeatWrapping; hallTex.repeat.set(3, 1); hallTex.offset.set(-1, 0); hallTex.anisotropy = 8; }
+  const wall = new T.Mesh(new T.PlaneGeometry(WALL_W * 3, WALL_H), new T.MeshBasicMaterial({map: hallTex, toneMapped: false}));
+  wall.position.set(0, WALL_H / 2, z); envG.add(wall);
+  const upper = new T.Mesh(new T.PlaneGeometry(WALL_W * 3, 260), new T.MeshBasicMaterial({color: '#bfc3b8', toneMapped: false}));
+  upper.position.set(0, WALL_H + 130, z); envG.add(upper);
+  const bt = tileTex(true); bt.repeat.set(WALL_W * 3 / 100, .6);
+  const band = new T.Mesh(new T.PlaneGeometry(WALL_W * 3, 60), new T.MeshStandardMaterial({map: bt, roughness: .6}));
+  band.rotation.x = -Math.PI / 2; band.position.set(0, .05, z + 30); band.receiveShadow = true; envG.add(band);
+}
 function buildEnv() {
   envG.children.forEach(o => { o.geometry && o.geometry.dispose(); }); envG.clear(); personG.clear();
+  hall();
   const {tw, td, th, bw, bh, bz} = cfg, red = mat('#8f2232', {metalness: .3, roughness: .45}), wood = mat('#e2d2b8', {roughness: .55});
   box(tw, 3.5, td, wood, 0, th - 1.75, 0);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(1.8, th - 3.5, red, sx * (tw / 2 - 5), (th - 3.5) / 2, sz * (td / 2 - 5));
@@ -138,6 +161,7 @@ function texFor(src) {
   const p = new Promise(ok => {
     const im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = () => {
+      if (src.includes('/cut/')) { const tex = new T.Texture(im); tex.needsUpdate = true; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); return ok({tex, aspect: im.naturalHeight / im.naturalWidth}); }
       const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0);
       let l = W, r = 0, tp = H, b = 0;
@@ -156,21 +180,29 @@ function texFor(src) {
 }
 
 /* ---------- objects ---------- */
-function keyOf(o) { return [o.surf, o.shape, o.w, o.h, o.d, srcOf(o), cfgKey].join('|'); }
+function keyOf(o) { return [o.surf, shapeOf(o), o.w, o.h, srcOf(o), cfgKey].join('|'); }
 function place(mesh, o) {
   const s = o.surf === 'board' ? 'board' : 'table';
   if (s === 'board') { mesh.position.set(o.x || 0, cfg.bz + (o.y || 0), boardZ() + 1.2 + ((o.at || 0) % 997) / 997 * .6); mesh.rotation.set(0, 0, -(o.rot || 0) * Math.PI / 180); }
-  else { const lift = o.shape === 'flat' ? .2 : (o.h || 10) / 2; mesh.position.set(o.x || 0, top() + lift, o.y || 0); mesh.rotation.set(0, -(o.rot || 0) * Math.PI / 180, 0); }
+  else { const lift = shapeOf(o) === 'flat' ? .2 : (o.h || 10) / 2; mesh.position.set(o.x || 0, top() + lift, o.y || 0); mesh.rotation.set(0, -(o.rot || 0) * Math.PI / 180, 0); }
 }
 async function makeMesh(id, o) {
-  const w = o.w || 10, h = o.h || 10, d = o.d || 1, shape = o.surf === 'board' ? 'board' : (o.shape || 'box');
+  const w = o.w || 10, h = o.h || 10, shape = shapeOf(o);
+  if (shape === 'real') {
+    const m = new T.MeshStandardMaterial({color: '#ffffff', roughness: .7, alphaTest: .45, side: T.DoubleSide});
+    const mesh = new T.Mesh(new T.PlaneGeometry(w, h), m); mesh.castShadow = true; mesh.userData = {id, bill: true};
+    mesh.customDepthMaterial = new T.MeshDepthMaterial({depthPacking: T.RGBADepthPacking, alphaTest: .45});
+    place(mesh, o);
+    const r = await texFor(srcOf(o));
+    if (r) { m.map = r.tex; m.needsUpdate = true; mesh.customDepthMaterial.map = r.tex; mesh.customDepthMaterial.needsUpdate = true; }
+    return mesh;
+  }
   const plain = mat('#f6f1e8', {roughness: .8});
   const ph = new T.MeshStandardMaterial({color: '#ffffff', roughness: .6});
   let geo, mats;
   if (shape === 'board') { geo = new T.BoxGeometry(w, h, .4); mats = [plain, plain, plain, plain, ph, plain]; }
   else if (shape === 'flat') { geo = new T.BoxGeometry(w, .4, h); mats = [plain, plain, ph, plain, plain, plain]; }
-  else if (shape === 'card') { geo = new T.BoxGeometry(w, h, .6); mats = [plain, plain, plain, plain, ph, ph]; }
-  else { geo = new T.BoxGeometry(w, h, Math.max(d, .5)); mats = [plain, plain, plain, plain, ph, ph]; }
+  else { geo = new T.BoxGeometry(w, h, .6); mats = [plain, plain, plain, plain, ph, ph]; }
   const mesh = new T.Mesh(geo, mats); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.id = id;
   place(mesh, o);
   const r = await texFor(srcOf(o));
@@ -240,6 +272,7 @@ function loop() {
     if (tween) { const k = clamp((now - tween.t0) / tween.dur, 0, 1), e = ease(k); camera.position.lerpVectors(tween.a, tween.b, e); controls.target.lerpVectors(tween.ta, tween.tb, e); if (k >= 1) tween = null; }
     if (zoomTo != null) { const off = camera.position.clone().sub(controls.target), d = off.length(), nd = d + (zoomTo - d) * .16; off.setLength(nd); camera.position.copy(controls.target).add(off); if (Math.abs(nd - zoomTo) < .3) zoomTo = null; }
     controls.update();
+    for (const m of objG.children) if (m.userData.bill) m.rotation.set(0, Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z), 0);
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(f);
@@ -296,13 +329,12 @@ function openPanel(html, kind) { const was = panel; panel = kind; if (!was) fram
 const slider = (k, label, v, min, max, step = .5) => `<label class="sp-row"><span>${esc(label)}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input type="number" inputmode="decimal" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><i>cm</i></label>`;
 function drawSel() {
   const o = objs()[sel]; if (!o) return closePanel();
-  const board = o.surf === 'board', shape = board ? 'board' : (o.shape || 'box');
-  openPanel(`<div class="sp-head"><img src="${esc(srcOf(o))}" alt=""><div><b>${esc(nameOf(o))}</b><small>${esc(t(board ? 'st_onBoard' : 'st_onTable'))} · ${o.w}×${o.h}${shape === 'box' ? '×' + o.d : ''} cm</small></div></div>
-    ${board ? '' : `<div class="sp-seg">${['box', 'card', 'flat'].map(s => `<button data-sa="shape" data-v="${s}" class="${shape === s ? 'on' : ''}">${esc(t('sh_' + s))}</button>`).join('')}</div>`}
+  const board = o.surf === 'board', shape = shapeOf(o), shapes = (o.item && !o.img && CUT[(A().S.items[o.item] || {}).img] ? ['real'] : []).concat(['card', 'flat']);
+  openPanel(`<div class="sp-head"><img src="${esc(srcOf(o))}" alt=""><div><b>${esc(nameOf(o))}</b><small>${esc(t(board ? 'st_onBoard' : 'st_onTable'))} · <span id="spDim">${o.w} × ${o.h}</span> cm</small></div></div>
+    ${board ? '' : `<div class="sp-seg">${shapes.map(s => `<button data-sa="shape" data-v="${s}" class="${shape === s ? 'on' : ''}">${esc(t('sh_' + s))}</button>`).join('')}</div>`}
     ${slider('w', t('st_w'), o.w, 1, board ? cfg.bw : cfg.tw)}
     ${slider('h', t(shape === 'flat' ? 'st_len' : 'st_h'), o.h, 1, board ? cfg.bh : shape === 'flat' ? cfg.td : 150)}
-    ${shape === 'box' ? slider('d', t('st_d'), o.d, 1, cfg.td) : ''}
-    <div class="sp-rot"><span>${esc(t('st_rot'))}</span><button data-sa="rot" data-v="-15">⟲</button><b>${o.rot || 0}°</b><button data-sa="rot" data-v="15">⟳</button></div>
+    ${shape === 'real' ? '' : `<div class="sp-rot"><span>${esc(t('st_rot'))}</span><button data-sa="rot" data-v="-15">⟲</button><b>${o.rot || 0}°</b><button data-sa="rot" data-v="15">⟳</button></div>`}
     <div class="sp-acts"><button class="btn ghost" data-sa="surf">${esc(t(board ? 'st_toTable' : 'st_toBoard'))}</button><button class="btn ${delArm ? 'pink' : 'ghost'}" data-sa="del">${esc(t(delArm ? 'st_delSure' : 'st_del'))}</button></div>`, 'sel');
 }
 function drawLib() {
@@ -325,9 +357,11 @@ function drawSet() {
 /* ---------- actions ---------- */
 function addItem(itemId) {
   const it = A().S.items[itemId]; if (!it) return;
-  const d = DIMS[it.img] || DIMS[itemId] || [15, 15, 10, 'box'], surf = d[4] || 'table';
+  const d = DIMS[it.img] || DIMS[itemId] || [15, 15, 10, 'card'], surf = d[4] || 'table', a = !String(it.img).startsWith('data:') && CUT[it.img];
+  // cut-out photos keep the photo's proportions: the longer real side decides the size
+  const real = a && surf === 'table', w = real ? (d[0] >= d[1] ? d[0] : round(d[1] / a)) : d[0], h = real ? (d[0] >= d[1] ? round(d[0] * a) : d[1]) : d[1];
   const n = Object.keys(objs()).length;
-  const o = {item: itemId, src: A().imgSrc(it).startsWith('data:') ? '' : A().imgSrc(it), name: it.name, surf, shape: d[3], w: d[0], h: d[1], d: d[2] || 1, rot: 0,
+  const o = {item: itemId, src: A().imgSrc(it).startsWith('data:') ? '' : A().imgSrc(it), name: it.name, surf, shape: real ? 'real' : d[3] === 'box' ? 'card' : d[3], w, h, d: 1, rot: 0,
     x: surf === 'board' ? ((n % 5) - 2) * 20 : ((n % 7) - 3) * 12, y: surf === 'board' ? cfg.bh / 2 : -cfg.td / 4 + (n % 3) * 12, lock: true, at: Date.now(), by: A().me};
   const id = A().DB.push('stand/obj', o); afterAdd(id);
 }
@@ -351,10 +385,11 @@ function liveSel(k, v, commit) {
   }
   const m = meshes.get(sel);
   if (!commit && m && m.mesh) {
-    { const sh = o.surf === 'board' ? 'board' : (o.shape || 'box');
-      m.mesh.scale.set(n.w / o.w, sh === 'flat' ? 1 : n.h / o.h, sh === 'flat' ? n.h / o.h : sh === 'box' ? n.d / o.d : 1); place(m.mesh, n); }
+    { const sh = shapeOf(o);
+      m.mesh.scale.set(n.w / o.w, sh === 'flat' ? 1 : n.h / o.h, sh === 'flat' ? n.h / o.h : 1); place(m.mesh, n); }
     el.querySelectorAll('#spPanel [data-k]').forEach(i => { if (i.type !== 'checkbox' && n[i.dataset.k] != null && i !== document.activeElement) i.value = n[i.dataset.k]; });
   }
+  const dim = el.querySelector('#spDim'); if (dim) dim.textContent = `${n.w} × ${n.h}`;
   if (commit) save(sel, {w: n.w, h: n.h, d: n.d, rot: n.rot});
 }
 function setCfg(k, v) { A().DB.update('stand/cfg', {[k]: v}); }
@@ -369,7 +404,7 @@ function onClick(e) {
     case 'lib': if (sel) select(null); drawLib(); break;
     case 'set': if (sel) select(null); panel === 'set' ? closePanel() : drawSet(); break;
     case 'add': addItem(val); break;
-    case 'shape': if (o) { const d = val === 'box' ? Math.max(o.d || 1, 5) : o.d; save(sel, {shape: val, d}); } break;
+    case 'shape': if (o) { const it = A().S.items[o.item] || {}, a = CUT[it.img]; save(sel, val === 'real' && a ? {shape: val, h: round(o.w * a)} : {shape: val}); } break;
     case 'rot': if (o) save(sel, {rot: ((((o.rot || 0) + Number(val)) + 540) % 360) - 180}); break;
     case 'dup': if (o) { const id = A().DB.push('stand/obj', {...o, x: (o.x || 0) + 6, y: (o.y || 0) + (o.surf === 'board' ? -6 : 6), at: Date.now(), by: A().me}); setTimeout(() => select(id), 300); } break;
     case 'surf': if (o) { const toB = o.surf !== 'board'; save(sel, toB ? {surf: 'board', x: 0, y: cfg.bh / 2, rot: 0} : {surf: 'table', x: 0, y: 0, rot: 0, shape: 'card'}); } break;

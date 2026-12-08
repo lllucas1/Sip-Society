@@ -104,7 +104,7 @@ const logText = n => { if (n.t) return n.t; const v = n.v || {}, it = v.id && S.
 
 /* ---------- top bar ---------- */
 const sparkle = (x, y, s, pink) => `<svg class="spark${pink ? ' p' : ''}" style="left:${x};top:${y};width:${s}px;height:${s}px" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="currentColor"/></svg>`;
-const logo = big => `<span class="brandmark${big ? ' xl' : ''}"><img class="cuplogo" src="img/cup.svg" alt=""><span class="logo${big ? ' xl' : ''}"><span class="lw">Sip S<span class="o">o</span>ciety</span>${sparkle('-10px', '-9px', big ? 18 : 11)}${sparkle('calc(100% + 2px)', '58%', big ? 14 : 9, true)}</span></span>`;
+const logo = big => `<span class="brandmark${big ? ' xl' : ''}"><img class="cuplogo" src="img/logo-mark.jpg" alt="Sip Society logo"><span class="logo${big ? ' xl' : ''}"><span class="lw">Sip S<span class="o">o</span>ciety</span>${sparkle('-10px', '-9px', big ? 18 : 11)}${sparkle('calc(100% + 2px)', '58%', big ? 14 : 9, true)}</span></span>`;
 $('#brand').innerHTML = logo(false);
 function topbar() {
   const p = PBY[me];
@@ -422,7 +422,7 @@ document.addEventListener('change', ev => {
 function pick() {
   $('#app').innerHTML = '';
   let el = document.querySelector('.pick'); if (!el) { el = document.createElement('div'); el.className = 'pick'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="in2">${logo(true)}<p class="slogan">Your daily dose of good sips.</p><h1>${esc(t('pickTitle'))}</h1><p>${esc(t('pickSub'))}</p>
+  el.innerHTML = `<div class="in2"><img class="biglogo" src="img/logo-mark.jpg" alt="Sip Society · your daily dose of good sips."><h1>${esc(t('pickTitle'))}</h1><p>${esc(t('pickSub'))}</p>
     <div class="people stag">${P.map((p, i) => `<button class="person" style="--i:${i}" data-act="iam" data-id="${p.id}">${av(p.id, 'lg')}<b>${esc(p.name)}</b><small>${esc(role(p.id))}</small></button>`).join('')}</div>
     <div class="seg" style="margin-top:26px">${Object.keys(I18N).map(l => `<button class="${l === lang ? 'on' : ''}" data-act="lang" data-id="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
 }

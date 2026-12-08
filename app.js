@@ -263,14 +263,13 @@ const SKU = {'tea-s': 'TEA-S', 'tea-l': 'TEA-L', 'matcha-s': 'MTC-S', 'matcha-l'
 // Recipe (bill of materials). pack = units in what was bought (from the material list), use = per drink.
 // null = not known yet: shown as a gap, never guessed. Lucas overrides any cell; overrides live in finance/bom.
 const BOM = {
-  // cups: 200 ml for the small matcha, 350 ml paper cups (40 bought) for small tea + big matcha, 500 ml for big tea.
-  // cups200 has no price until it is added in Materials (item id cups200), so it shows as a gap
-  unit: {matcha: 'g', milk: 'ml', sugar: 'g', tea: 'sach', cups200: 'pc', papercups: 'pc', cups250: 'pc', cups500: 'pc', straws: 'pc'},
-  pack: {matcha: 80, milk: 10000, sugar: 2000, tea: null, cups200: null, papercups: 40, cups250: 50, cups500: 50, straws: 100},
+  // cups: 350 ml paper cups (40 bought) for every size except the 500 ml tea. No 200 ml cups yet: add them here once bought
+  unit: {matcha: 'g', milk: 'ml', sugar: 'g', tea: 'sach', papercups: 'pc', cups250: 'pc', cups500: 'pc', straws: 'pc'},
+  pack: {matcha: 80, milk: 10000, sugar: 2000, tea: null, papercups: 40, cups250: 50, cups500: 50, straws: 100},
   use: {
     'tea-s':    {tea: .5, sugar: null, papercups: 1, straws: 1},
     'tea-l':    {tea: 1, sugar: null, cups500: 1, straws: 1},
-    'matcha-s': {matcha: 1.1, milk: null, sugar: null, cups200: 1, straws: 1},
+    'matcha-s': {matcha: 1.1, milk: null, sugar: null, papercups: 1, straws: 1},
     'matcha-l': {matcha: 2, milk: null, sugar: null, papercups: 1, straws: 1}
   }
 };

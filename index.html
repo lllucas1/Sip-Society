@@ -1,14 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="google" content="notranslate">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sip Society">
 <meta name="theme-color" content="#f8f1e6">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="img/cup.svg" type="image/svg+xml">
 <title>Sip Society</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light+Two&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -47,6 +50,11 @@ h1,h2,h3,.hand{font-family:"Shadows Into Light Two",Nunito,cursive;font-weight:4
 .top .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand svg,.brand img{width:40px;height:40px;border-radius:50%}
+.brandmark{display:inline-flex;align-items:center;gap:8px}
+.cuplogo{width:38px;height:43px;flex:none;filter:drop-shadow(0 3px 4px rgba(107,68,40,.18));transform-origin:50% 90%;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.brandmark.xl{flex-direction:column;gap:6px}
+.brandmark.xl .cuplogo{width:clamp(92px,14vw,128px);height:auto}
 .logo{position:relative;display:inline-block;padding:0 14px 2px;border:1.5px solid var(--pink);border-radius:5px;background:#fff8}
 .lw{font-family:"Shadows Into Light Two",cursive;font-weight:400;font-size:25px;color:var(--lime);letter-spacing:.05em;white-space:nowrap}
 .lw .o{position:relative}
@@ -266,6 +274,67 @@ tfoot td{font-weight:800;border-bottom:0}
 .gate{max-width:520px;margin:12vh auto;text-align:center}
 .gate h1{font-size:46px;color:var(--tea)}
 @media(max-width:560px){.tab span{display:none}.tab{padding:0 20px}.hello{grid-template-columns:minmax(0,1fr)}}
+
+/* 3D stand */
+.stage{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top));bottom:0;z-index:5;overflow:hidden;background:#f3ebdf;touch-action:none}
+body.stand-on{overflow:hidden}
+.sp-cv{display:block;width:100%;height:100%;outline:0}
+.sp-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:800}
+.sp-views{position:absolute;left:clamp(10px,2vw,24px);top:12px;display:flex;gap:4px;padding:5px;background:color-mix(in srgb,var(--milk) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;box-shadow:var(--sh);max-width:calc(100% - 190px);overflow-x:auto;scrollbar-width:none}
+.sp-views button{height:40px;padding:0 15px;border-radius:99px;font-weight:800;font-size:15px;color:var(--tea-m);white-space:nowrap;transition:background .3s,color .3s}
+.sp-views button.on{background:var(--tea);color:var(--cream)}
+.sp-tools{position:absolute;right:clamp(10px,2vw,24px);top:12px;display:flex;gap:8px;align-items:center}
+.sp-tools .btn{height:50px}
+.sp-round{width:50px;height:50px;border-radius:50%;background:var(--milk);box-shadow:var(--sh);display:grid;place-items:center;color:var(--tea)}
+.sp-round svg{width:24px;height:24px}
+.sp-hint{position:absolute;left:clamp(10px,2vw,24px);bottom:calc(92px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute);background:color-mix(in srgb,var(--milk) 80%,transparent);padding:6px 12px;border-radius:99px;pointer-events:none;max-width:60%}
+.sp-panel{position:absolute;right:clamp(10px,2vw,24px);top:74px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 180px);overflow:auto;background:var(--milk);border-radius:var(--r);box-shadow:0 20px 50px -20px rgba(107,68,40,.55),0 0 0 1px var(--line);padding:16px 16px 14px;transform:translateX(30px) scale(.97);opacity:0;pointer-events:none;transition:transform .4s var(--ease),opacity .25s;overscroll-behavior:contain;touch-action:pan-y}
+.sp-panel.open{transform:none;opacity:1;pointer-events:auto}
+.sp-panel h3{font-size:28px;color:var(--tea);margin:0 30px 8px 0}
+.sp-x{position:absolute;right:8px;top:6px;width:38px;height:38px;border-radius:50%;font-size:26px;line-height:1;color:var(--mute)}
+.sp-head{display:flex;gap:12px;align-items:center;margin:0 34px 12px 0}
+.sp-head img{width:54px;height:54px;border-radius:14px;object-fit:contain;background:#fff;box-shadow:var(--sh)}
+.sp-head b{display:block;line-height:1.2}.sp-head small{color:var(--mute);font-size:13px}
+.sp-row{display:grid;grid-template-columns:70px minmax(0,1fr) 62px 18px;gap:8px;align-items:center;margin:8px 0;font-size:14px;font-weight:800;color:var(--tea-m)}
+.sp-row input[type=number]{height:36px;border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:0 6px;text-align:right;font-variant-numeric:tabular-nums}
+.sp-row i{font-style:normal;color:var(--mute);font-size:12px}
+.sp-panel input[type=range]{width:100%;accent-color:var(--matcha);height:28px}
+.sp-check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.sp-check input{width:20px;height:20px;accent-color:var(--matcha)}
+.sp-rot{display:grid;grid-template-columns:70px 52px 64px 52px;gap:6px;align-items:center;font-size:14px;font-weight:800;color:var(--tea-m)}
+.sp-rot button{height:38px;border-radius:12px;background:var(--latte);color:var(--tea);font-size:20px}
+.sp-rot b{text-align:center;font-variant-numeric:tabular-nums}
+.sp-seg{display:flex;gap:4px;padding:4px;background:var(--latte);border-radius:14px;margin-bottom:6px}
+.sp-seg button{flex:1;height:38px;border-radius:11px;font-weight:800;font-size:14px;color:var(--tea-m)}
+.sp-seg button.on{background:var(--milk);color:var(--tea);box-shadow:var(--sh)}
+.sp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sp-acts .btn{height:44px;padding:0 14px;font-size:15px;flex:1 1 auto}
+.sp-sub{margin:14px 0 2px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:800}
+.sp-sw{display:flex;align-items:center;gap:10px;width:100%;height:44px;font-weight:700;font-size:15px;text-align:left}
+.sp-sw i{flex:none;width:44px;height:26px;border-radius:99px;background:var(--latte);position:relative;transition:background .3s}
+.sp-sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .35s var(--ease)}
+.sp-sw.on i{background:var(--matcha)}.sp-sw.on i:after{transform:translateX(18px)}
+.sp-dots{display:flex;gap:10px;margin:2px 0 6px 54px}
+.sp-dots button{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .3s var(--ease)}
+.sp-dots button.on{box-shadow:0 0 0 3px var(--milk),0 0 0 5px var(--pink);transform:scale(1.08)}
+.sp-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.sp-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:16px;background:#fff;box-shadow:var(--sh);font-size:12px;line-height:1.2;text-align:center;cursor:pointer;transition:transform .25s var(--ease)}
+.sp-tile:active{transform:scale(.94)}
+.sp-tile img{width:64px;height:64px;object-fit:contain}
+.sp-tile small{color:var(--mute);font-size:11px}
+.sp-up{background:var(--matcha-xl);justify-content:center}.sp-up span{font-size:30px}
+@media(max-width:640px){.sp-views{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));left:10px;max-width:calc(100% - 20px)}.sp-hint{display:none}.sp-panel{top:70px;max-height:calc(100% - 230px)}}
+@media(max-width:640px),(max-height:500px){.tab[data-v=stand],.fab,.stage{display:none!important}}
+@media(max-width:640px){
+  .mats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mat .bd{padding:8px 10px 10px;gap:4px}.mat .nm{font-size:15px}
+  .mat .ft .st{height:22px;padding:0 8px;font-size:11.5px}
+  .add .in:first-child{flex:1 1 100%}
+  .add select.in{flex:1 1 auto}
+  .add .btn{flex:0 0 auto}
+  .tabs{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .tab{height:50px;padding:0 26px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -276,6 +345,7 @@ tfoot td{font-weight:800;border-bottom:0}
   <button class="me lang" id="langBtn" aria-label="Language">EN</button>
   <button class="me" id="meBtn" aria-label="Switch person"></button>
 </div></header>
+<div class="stage" id="stage" hidden></div>
 <main><div class="wrap" id="app"><p class="muted" style="padding:40px 0">Loading Sip Society…</p></div></main>
 
 <nav class="tabs" id="tabs" aria-label="Sections">
@@ -283,6 +353,7 @@ tfoot td{font-weight:800;border-bottom:0}
   <button class="tab" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 9"/><rect x="3.5" y="3.5" width="17" height="17" rx="5"/></svg><span data-t="tabToday">Today</span></button>
   <button class="tab" data-v="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.3 11.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8z"/><path d="M5 8h14M9 8l1-5h5"/></svg><span data-t="materials">Materials</span></button>
   <button class="tab" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h9"/></svg><span data-t="money">Money</span></button>
+  <button class="tab" data-v="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11v9M19 11v9"/><path d="M6 11V4h12v7"/></svg><span data-t="tabStand">Stand</span></button>
 </nav>
 <button class="fab" id="fab" aria-label="Open sale counter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.2 12.2a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8z"/><path d="M6 7h12M12 7l1.5-4"/><path d="M9.5 12h5"/></svg></button>
 
@@ -295,6 +366,7 @@ tfoot td{font-weight:800;border-bottom:0}
 <script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="seed.js"></script>
+<script src="stand.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ const P = window.SIP_PEOPLE, DAYS = window.SIP_DAYS, MENU = window.SIP_MENU, CAT
 const PBY = Object.fromEntries(P.map(p => [p.id, p]));
 const CAP = 100, FLOAT = 20;
 const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg
-const PHOTOS = new Set(['matcha','protein','tea','milk','sugar','water','ice','papercups','cups250','cups500','straws','napkins','scoop','spoons','jugs','shaker','whisk','scale','mjug','coolbox','wero','cashbox','float','saleslist','poster','deco','table','fridge','cloth','sign','tape','gloves','sanitiser','cleaning','hairties']);
+const PHOTOS = new Set(['matcha','protein','tea','milk','sugar','water','ice','papercups','cups250','cups500','straws','napkins','scoop','spoons','jugs','shaker','whisk','scale','mjug','coolbox','wero','cashbox','float','saleslist','poster','deco','table','fridge','cloth','sign','tape','gloves','sanitiser','cleaning','hairties','binbags','kitchenroll','canister','marker','ipad','board']);
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -45,7 +45,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}}; }
+function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -90,6 +90,9 @@ const role = id => t('r_' + id);
 const imgSrc = it => (it.img && String(it.img).startsWith('data:image/')) ? it.img : PHOTOS.has(it.img) ? `img/${it.img}.jpg` : CUP;
 const CUP = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fffaf2"/><path d="M38 34h44l-5 56a6 6 0 0 1-6 5H49a6 6 0 0 1-6-5z" fill="#c9a27e"/><path d="M38 34h22v61h-11a6 6 0 0 1-6-5z" fill="#86ad3e"/><path d="M34 34h52" stroke="#5a3305" stroke-width="4" stroke-linecap="round"/><path d="M62 34l6-16" stroke="#5a3305" stroke-width="4" stroke-linecap="round"/></svg>`);
 const STATS = ['buy', 'home', 'ready'];
+// phones get no 3D stand and no sale counter (iPad-only tools); keep in sync with the CSS media query
+const PHONE = matchMedia('(max-width: 640px), (max-height: 500px)');
+PHONE.addEventListener?.('change', () => { if (PHONE.matches && sheetOpen === 'sale') closeSheet(); render(); });
 const timeLabel = k => k === 'evening' ? t('after') : k === 'any' ? t('any') : k === '08:55' ? '08:55 · ' + t('saleTag') : k;
 const timeKey = k => k === 'evening' ? '18:00' : k === 'any' ? '23:59' : k;
 const dayName = id => t('D_' + id);
@@ -101,7 +104,7 @@ const logText = n => { if (n.t) return n.t; const v = n.v || {}, it = v.id && S.
 
 /* ---------- top bar ---------- */
 const sparkle = (x, y, s, pink) => `<svg class="spark${pink ? ' p' : ''}" style="left:${x};top:${y};width:${s}px;height:${s}px" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="currentColor"/></svg>`;
-const logo = big => `<span class="logo${big ? ' xl' : ''}"><span class="lw">Sip S<span class="o">o</span>ciety</span>${sparkle('-10px', '-9px', big ? 18 : 11)}${sparkle('calc(100% + 2px)', '58%', big ? 14 : 9, true)}</span>`;
+const logo = big => `<span class="brandmark${big ? ' xl' : ''}"><img class="cuplogo" src="img/cup.svg" alt=""><span class="logo${big ? ' xl' : ''}"><span class="lw">Sip S<span class="o">o</span>ciety</span>${sparkle('-10px', '-9px', big ? 18 : 11)}${sparkle('calc(100% + 2px)', '58%', big ? 14 : 9, true)}</span></span>`;
 $('#brand').innerHTML = logo(false);
 function topbar() {
   const p = PBY[me];
@@ -118,6 +121,11 @@ function render() {
   if (!ui.loaded) return;
   if (!me) return pick();
   document.querySelector('.pick')?.remove();
+  if (view === 'stand' && PHONE.matches) view = 'today';
+  const st = view === 'stand';
+  $('#app').hidden = st; $('#stage').hidden = !st;
+  if (st) { window.SipStand.show(); window.SipStand.sync(); document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.v === view)); movePill(); if (sheetOpen === 'sale') sale(true); ui.anim = view; return; }
+  window.SipStand.hide();
   const a = document.activeElement, fid = a && a.id, sel = a && a.selectionStart;
   const html = view === 'today' ? today() : view === 'materials' ? materials() : money();
   $('#app').innerHTML = `<div class="view">${html}</div>`;
@@ -144,7 +152,7 @@ function taskRow(x, i) {
     <button class="chk" data-act="toggle" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="${esc(tr(x))}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <div class="tx">${esc(tr(x))}<div class="small muted">${esc(pname(x.who))}${x.done && x.doneBy && x.doneBy !== x.who ? ' · ' + esc(t('tickedBy')) + ' ' + esc(pname(x.doneBy)) : ''}</div></div>
     ${x.who === 'all' ? '' : av(x.who, 'sm')}
-    <button class="x" data-act="deltask" data-id="${esc(x.id)}" aria-label="${esc(t('del'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    ${x.by ? `<button class="x" data-act="deltask" data-id="${esc(x.id)}" aria-label="${esc(t('del'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : '<span class="x"></span>'}
   </div>`;
 }
 function groupTasks(ts) {
@@ -167,7 +175,8 @@ function today() {
     const who = ui.teamSel;
     body = `<div class="team">${strip}</div>` + groupTasks(dayT.filter(x => !who || x.who === who || x.who === 'all'));
   }
-  const feed = [...list(S.notes).map(n => ({...n, kind: 'note', txt: n.t})), ...list(S.log).map(n => ({...n, kind: 'auto', txt: logText(n)}))].sort((a, b) => b.at - a.at).slice(0, 30);
+  // messages + useful auto lines (bought, prices, new tasks); "ticked off" lines were just noise
+  const feed = [...list(S.notes).map(n => ({...n, kind: 'note', txt: n.t})), ...list(S.log).filter(n => n.k !== 'ticked').map(n => ({...n, kind: 'auto', txt: logText(n)}))].sort((a, b) => b.at - a.at).slice(0, 30);
   return `
   <section class="hello"><div><h1>${esc(t('hi'))} <em>${esc(p.name)}</em></h1><p>${esc(role(me))} · ${esc(left ? t('left', {n: left, day: dn}) : t('allDone', {day: dn}))}</p></div>${countdown()}</section>
   <div class="grid2">
@@ -199,7 +208,8 @@ function matCard(it, i) {
 }
 function materials() {
   const all = list(S.items).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.at || 0) - (b.at || 0));
-  const F = {all: () => true, buy: i => i.status === 'buy', home: i => i.status === 'home', ready: i => i.status === 'ready', mine: i => i.who === me};
+  const F = {all: () => true, mine: i => i.who === me, buy: i => i.status === 'buy'};
+  if (!F[ui.filter]) ui.filter = 'all';
   const items = all.filter(F[ui.filter]);
   const chips = Object.keys(F).map(k => `<button class="chip${ui.filter === k ? ' on' : ''}" data-act="filter" data-id="${k}">${esc(t('f_' + k))} <i>${all.filter(F[k]).length}</i></button>`).join('');
   const ready = all.filter(i => i.status === 'ready').length;
@@ -281,8 +291,8 @@ function drawItem() {
       ${e.status !== 'buy' && e.plan ? `<span class="muted small">${esc(t('plannedX', {x: eur(e.plan)}))}</span>` : ''}</div>` : ''}
     <span class="lbl">${esc(t('who'))}</span>
     <div class="who">${P.map(p => `<button class="${e.who === p.id ? 'on' : ''}" data-act="ewho" data-id="${p.id}">${av(p.id, 'sm')}${esc(p.name)}</button>`).join('')}<button class="${!e.who ? 'on' : ''}" data-act="ewho" data-id="" style="padding:0 16px">${esc(t('nobody'))}</button></div>
-    <span class="lbl">${esc(t('cat'))}</span>
-    <div class="who">${CATS.map(k => `<button class="${e.cat === k ? 'on' : ''}" data-act="ecat" data-id="${k}" style="padding:0 16px">${esc(t('c_' + k))}</button>`).join('')}</div>
+    ${e.id ? '' : `<span class="lbl">${esc(t('cat'))}</span>
+    <div class="who">${CATS.map(k => `<button class="${e.cat === k ? 'on' : ''}" data-act="ecat" data-id="${k}" style="padding:0 16px">${esc(t('c_' + k))}</button>`).join('')}</div>`}
     <span class="lbl">${esc(t('note'))}</span><textarea class="in" id="eNote" style="width:100%" placeholder="${esc(t('notePh2'))}">${esc(e.note || '')}</textarea>
     <div class="acts">${e.id ? `<button class="del" data-act="edel">${esc(t(ui.delArm ? 'delAgain' : 'del'))}</button>` : ''}<span class="sp"></span><button class="btn ghost" data-act="close">${esc(t('cancel'))}</button><button class="btn" data-act="esave">${esc(t('save'))}</button></div>`, 'item');
 }
@@ -334,12 +344,12 @@ document.addEventListener('click', ev => {
   if (act !== 'edel') ui.delArm = false;
   switch (act) {
     case 'iam': me = id; ls.set('sip-me', me); ui.anim = null; render(); break;
-    case 'lang': lang = id; ls.set('sip-lang', lang); ui.anim = view; render(); break;
+    case 'lang': lang = id; ls.set('sip-lang', lang); ui.anim = view; render(); window.SipStand.relabel(); break;
     case 'day': ui.day = id; render(); break;
     case 'mode': ui.mode = id; render(); break;
     case 'teamsel': ui.teamSel = ui.teamSel === id ? null : id; render(); break;
     case 'toggle': { const x = S.tasks[id]; if (!x) break; const done = !x.done; DB.update('tasks/' + id, {done, doneBy: done ? me : null, doneAt: done ? Date.now() : null});
-      if (done) { const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); if (x.who !== me) log('ticked', {id, x: x.text}); } break; }
+      if (done) { const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); } break; }
     case 'deltask': { if (!S.tasks[id]) break; if (b.dataset.arm) { DB.remove('tasks/' + id); toast(t('t_taskDel')); } else { b.dataset.arm = 1; b.style.color = '#b4655c'; toast(t('t_tapX')); setTimeout(() => delete b.dataset.arm, 3000); } break; }
     case 'filter': ui.filter = id; render(); break;
     case 'item': itemSheet(id); break;
@@ -372,9 +382,11 @@ document.addEventListener('change', async ev => { if (ev.target.id === 'newWho')
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 $('#tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (!x) return; view = x.dataset.v; render(); scrollTo({top: 0, behavior: 'smooth'}); });
 $('#meBtn').addEventListener('click', () => { if (!ui.loaded) return; me = null; render(); });
-$('#langBtn').addEventListener('click', () => { const ks = Object.keys(I18N); lang = ks[(ks.indexOf(lang) + 1) % ks.length]; ls.set('sip-lang', lang); render(); if (sheetOpen === 'item') { grabEdit(); drawItem(); } });
-$('#fab').addEventListener('click', () => { if (me) sale(false); });
+$('#langBtn').addEventListener('click', () => { const ks = Object.keys(I18N); lang = ks[(ks.indexOf(lang) + 1) % ks.length]; ls.set('sip-lang', lang); render(); window.SipStand.relabel(); if (sheetOpen === 'item') { grabEdit(); drawItem(); } });
+$('#fab').addEventListener('click', () => { if (me && !PHONE.matches) sale(false); });
 setInterval(() => { if (view === 'today' && !sheetOpen && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);
 
+// the 3D stand (stand.js) reads state and writes through this
+window.SIP = {get S() { return S; }, get me() { return me; }, DB, t, tr, esc, toast, imgSrc};
 start();
 }

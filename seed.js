@@ -58,7 +58,13 @@ window.SIP_CATS = [
     ['gloves','Gloves','1 box','hyg','home',0,null,'mathilde',''],
     ['sanitiser','Hand sanitiser','1','hyg','home',0,null,'mathilde',''],
     ['cleaning','Cleaning spray + cloths','1','hyg','home',0,null,'mathilde',''],
-    ['hairties','Hair ties','a few','hyg','home',0,null,'mathilde','']
+    ['hairties','Hair ties','a few','hyg','home',0,null,'mathilde',''],
+    ['binbags','Bin bags','2','hyg','home',0,null,'mathilde','One for recycling, one for the rest. We tell the jury we sort waste at the stand.'],
+    ['kitchenroll','Kitchen roll','1','hyg','home',0,null,'mathilde','For spills on the table.'],
+    ['canister','Water canister or big bottles','~10 L','prep','home',0,null,'trevinia','To carry the tea water to the stand.'],
+    ['marker','Marker pen','1','serve','home',0,null,'lila','Write S / L on the cups so nobody mixes up the sizes.'],
+    ['ipad','iPad + charger','1','money','home',0,null,'lucas','For this app and the sale counter.'],
+    ['board','Back board','1','stand','ready',0,null,'','From the school, free. Poster and menu go on it.']
   ];
   // [day, time, who ('all' = everyone), text, done]
   const T = [

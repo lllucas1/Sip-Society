@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 154">
+  <defs>
+    <clipPath id="cb"><path d="M24 42 L108 42 L98 134 Q97 140 90 140 L42 140 Q35 140 34 134 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#cb)">
+    <rect x="0" y="30" width="66" height="120" fill="#86c24a"/>
+    <rect x="66" y="30" width="70" height="120" fill="#cfa57f"/>
+    <g stroke="#6aa834" stroke-width="3.2" stroke-linecap="round" opacity=".75" fill="none">
+      <path d="M26 66 Q46 62 66 67"/><path d="M28 86 Q48 82 66 87"/><path d="M30 106 Q48 102 66 107"/><path d="M32 124 Q50 121 66 125"/>
+    </g>
+    <g stroke="#b88a63" stroke-width="2.6" stroke-linecap="round" opacity=".55" fill="none">
+      <path d="M68 74 L104 70"/><path d="M68 96 L101 92"/><path d="M68 117 L98 114"/>
+    </g>
+    <g fill="#efe3d4" stroke="#b88a63" stroke-width="1.2" opacity=".9">
+      <rect x="72" y="44" width="15" height="14" rx="3" transform="rotate(-8 79 51)"/>
+      <rect x="88" y="50" width="13" height="13" rx="3" transform="rotate(10 94 56)"/>
+      <rect x="75" y="60" width="12" height="11" rx="3" transform="rotate(4 81 65)"/>
+    </g>
+    <path d="M26 42 Q32 54 30 62 Q36 50 40 58 Q44 46 50 54 Q54 44 60 50 L60 42 Z" fill="#86c24a"/>
+  </g>
+  <path d="M24 42 L108 42 L98 134 Q97 140 90 140 L42 140 Q35 140 34 134 Z" fill="none" stroke="#8b8b86" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M60 30 L80 2" stroke="#8b8b86" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M60 30 L80 2" stroke="#fbfaf7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M30 41 Q30 22 66 21 Q102 22 102 41" fill="#ffffff" fill-opacity=".55" stroke="#8b8b86" stroke-width="1.6"/>
+  <rect x="18" y="38" width="96" height="7" rx="3.5" fill="#ffffff" fill-opacity=".8" stroke="#8b8b86" stroke-width="1.6"/>
+  <g transform="translate(103 121)">
+    <circle r="15" fill="#e9f3c8" stroke="#6aa834" stroke-width="3.4"/>
+    <g stroke="#e0503a" stroke-width="1.6" stroke-linecap="round"><path d="M-7 0H7M0 -7V7M-5 -5L5 5M-5 5L5 -5"/></g>
+  </g>
+  <g transform="translate(118 137)">
+    <circle r="12.5" fill="#e9f3c8" stroke="#6aa834" stroke-width="3.2"/>
+    <g stroke="#e0503a" stroke-width="1.5" stroke-linecap="round"><path d="M-6 0H6M0 -6V6M-4 -4L4 4M-4 4L4 -4"/></g>
+  </g>
+</svg>

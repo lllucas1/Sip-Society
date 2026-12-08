@@ -3,17 +3,17 @@
 'use strict';
 // real-ish sizes in cm: [width, height, depth, shape, surface]
 const DIMS = {
-  matcha:[9,13,4,'box'], protein:[14,20,5,'box'], tea:[12,16,7,'box'], milk:[7,20,7,'box'], sugar:[12,18,8,'box'],
-  water:[25,40,18,'box'], ice:[30,8,20,'box'], papercups:[8,35,8,'box'], cups250:[8,30,8,'box'], cups500:[9,35,9,'box'],
-  straws:[8,22,8,'box'], napkins:[17,8,17,'box'], scoop:[10,25,0,'flat'], spoons:[4,20,0,'flat'], jugs:[22,42,22,'box'],
+  matcha:[9,13,4,'box'], protein:[12,16,12,'box'], tea:[12,16,7,'box'], milk:[7,20,7,'box'], sugar:[12,18,8,'box'],
+  water:[25,40,18,'box'], ice:[30,8,20,'box'], papercups:[9,25,9,'box'], cups250:[8,30,8,'box'], cups500:[9,35,9,'box'],
+  straws:[8,22,8,'box'], napkins:[17,8,17,'box'], scoop:[10,25,0,'flat'], spoons:[4,20,0,'flat'], jugs:[20,30,20,'box'],
   shaker:[9,18,9,'box'], whisk:[6,28,0,'flat'], scale:[15,3,20,'box'], mjug:[12,15,12,'box'], coolbox:[45,30,30,'box'],
-  wero:[15,21,0,'card'], cashbox:[25,9,20,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
-  deco:[20,20,0,'card'], cloth:[40,40,0,'flat'], sign:[30,42,0,'card','board'], tape:[10,5,10,'box'], gloves:[24,9,12,'box'],
+  wero:[15,21,0,'card'], cashbox:[22,17,9,'box'], float:[10,3,10,'box'], saleslist:[21,30,0,'flat'], poster:[42,59,0,'card','board'],
+  deco:[7,70,7,'box'], cloth:[40,40,0,'flat'], sign:[30,42,0,'card','board'], tape:[10,5,10,'box'], gloves:[24,9,12,'box'],
   sanitiser:[7,20,7,'box'], cleaning:[10,28,8,'box'], hairties:[8,8,0,'flat'], binbags:[12,12,12,'box'], kitchenroll:[12,24,12,'box'],
   canister:[25,40,18,'box'], marker:[2,14,0,'flat'], ipad:[25,18,0,'card'], fridge:[48,50,45,'box'], table:[40,30,0,'card'], board:[40,30,0,'card']
 };
 // background-free product photos (img/cut/<id>.png): height / width
-const CUT = {binbags:.855,canister:1.21,cashbox:.987,cleaning:1.022,coolbox:1.019,cups250:1.041,cups500:1.324,gloves:.684,hairties:1.056,ice:1.484,ipad:1.129,jugs:1.467,marker:.687,matcha:1.407,milk:2.585,mjug:.989,napkins:1.095,papercups:1.128,saleslist:1.445,sanitiser:2.331,shaker:1.9,spoons:.926,straws:1.184,sugar:1.429,tape:.918,tea:1.08,water:1.214};
+const CUT = {binbags:.855,canister:1.21,cashbox:.854,deco:15.515,cleaning:1.022,coolbox:1.019,cups250:1.041,cups500:1.324,gloves:.684,hairties:1.056,ice:1.484,ipad:1.129,jugs:1.515,marker:.687,matcha:1.407,milk:2.585,mjug:.989,napkins:1.095,papercups:2.695,protein:1.579,saleslist:1.445,sanitiser:2.331,shaker:1.9,spoons:.926,straws:1.184,sugar:1.429,tape:.918,tea:1.08,water:1.214};
 const WALL_W = 400, WALL_H = 235; // hall photo (img/hall.jpg) at real size, measured from the 150 cm display case
 const DEF = {tw:160, td:80, th:75, bw:150, bh:100, bz:80, gap:45, cloth:'grey', clothOn:true, boardOn:true, person:false, hq:true};
 const CLOTHS = {grey:'#a59d92', cream:'#efe4d0', matcha:'#a9c98a', pink:'#f0bccb', white:'#f7f5f0', brown:'#8a5a33'};

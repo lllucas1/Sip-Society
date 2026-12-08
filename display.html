@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="google" content="notranslate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sip Society">
+<meta name="theme-color" content="#2a170d">
+<title>Sip Society</title>
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#2a170d;--bg2:#3a2417;--check:rgba(140,96,62,.34);
+  --cream:#f1e7d3;--cream2:#fff8ea;--mute:#cdb99a;
+  --matcha:#86ad3e;--matcha-d:#4f7a26;--tea:#e08a2e;--tea-d:#9a4512;
+  --sage:#a8c49a;--berry:#c7372f;--gold:#f6c867;--wero:#fff48d;
+  --px:0;--py:0;
+  --ease:cubic-bezier(.2,.9,.25,1.15);--soft:cubic-bezier(.25,.8,.25,1);
+  --head:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;--hand:"Caveat",cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--cream);font-family:var(--head);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+img{-webkit-user-drag:none;pointer-events:none}
+
+/* ---------- scene + parallax layers ---------- */
+#scene{position:fixed;inset:0;perspective:1300px;perspective-origin:50% 40%}
+.layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.ging{inset:-70px;background-color:var(--bg2);
+  background-image:linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);
+  background-size:64px 64px;transform:translate3d(calc(var(--px)*-22px),calc(var(--py)*-16px),0)}
+.vign{background:radial-gradient(120% 90% at 50% 45%,transparent 35%,rgba(20,9,3,.55) 75%,rgba(12,5,2,.92) 100%)}
+.glow{background:radial-gradient(60% 50% at 25% 60%,rgba(134,173,62,.16),transparent 70%),radial-gradient(55% 45% at 78% 58%,rgba(224,138,46,.17),transparent 70%)}
+.bokeh{transform:translate3d(calc(var(--px)*-40px),calc(var(--py)*-26px),0)}
+.bokeh i{position:absolute;border-radius:50%;opacity:.0;animation:bk 9s ease-in-out infinite}
+@keyframes bk{0%,100%{opacity:.0;transform:scale(.8)}50%{opacity:.55;transform:scale(1)}}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lights{height:120px;transform:translate3d(calc(var(--px)*14px),calc(var(--py)*8px),0)}
+.lights svg{width:100%;height:100%;overflow:visible}
+.bulb{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}45%{opacity:.35}}
+.bow{position:absolute;width:96px;top:-16px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transform:translate3d(calc(var(--px)*30px),calc(var(--py)*20px),0)}
+.bow.l{left:-26px;rotate:-22deg}.bow.r{right:-26px;rotate:18deg;scale:-1 1}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(26px,env(safe-area-inset-top)) 34px max(24px,env(safe-area-inset-bottom));
+  opacity:0;pointer-events:none;transform:translateZ(-260px) rotateX(6deg);transition:opacity .55s var(--soft),transform .75s var(--ease);transform-style:preserve-3d}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen.out{opacity:0;transform:translateZ(220px);transition:opacity .35s ease,transform .45s ease}
+.top{pointer-events:none;display:flex;align-items:center;gap:18px;width:100%;max-width:1180px;padding:0 84px;transform:translate3d(calc(var(--px)*10px),calc(var(--py)*6px),40px)}
+.logo{width:92px;height:92px;border-radius:24px;overflow:hidden;flex:none;box-shadow:0 0 0 3px rgba(241,231,211,.9),0 18px 30px -8px rgba(0,0,0,.6);transform:rotate(-4deg)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.brand span{font-family:var(--hand);font-size:26px;color:var(--sage)}
+.sp{flex:1}
+.langs{pointer-events:auto;display:flex;gap:6px;background:rgba(0,0,0,.25);padding:5px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(241,231,211,.18)}
+.langs button{min-width:52px;height:44px;border-radius:99px;font-weight:800;font-size:16px;color:var(--mute)}
+.langs button.on{background:var(--cream);color:var(--bg)}
+h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;letter-spacing:-.035em;line-height:.95;margin:2.2vh 0 0;text-align:center;text-shadow:0 6px 0 rgba(0,0,0,.25);transform:translateZ(60px)}
+.sub{font-family:var(--hand);font-size:clamp(24px,3vw,34px);color:var(--sage);margin:6px 0 0;text-align:center;transform:translateZ(40px)}
+
+/* ---------- 3D drink cards ---------- */
+.row{flex:1;display:flex;gap:3.2vw;align-items:center;justify-content:center;width:100%;max-width:1180px;min-height:0;transform-style:preserve-3d;padding:2vh 0}
+.card{position:relative;flex:1;max-width:470px;height:min(62vh,600px);transform-style:preserve-3d;
+  transform:rotateY(calc(var(--px)*11deg)) rotateX(calc(var(--py)*-8deg));transition:scale .25s var(--ease)}
+.card:active{scale:.965}
+.card .face{position:absolute;inset:0;border-radius:38px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,248,234,.16),rgba(255,248,234,.04) 40%,rgba(0,0,0,.12)),var(--tint);
+  box-shadow:inset 0 0 0 1.5px rgba(255,248,234,.28),inset 0 -40px 80px -30px rgba(0,0,0,.45),0 40px 70px -30px rgba(0,0,0,.8)}
+.card .face::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 22px,transparent 22px 44px);mask:linear-gradient(transparent 40%,#000)}
+.card .glare{position:absolute;inset:0;border-radius:38px;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(60% 45% at calc(50% + var(--px)*40%) calc(30% + var(--py)*30%),rgba(255,255,255,.75),transparent 70%)}
+.card.tea{--tint:radial-gradient(90% 70% at 50% 35%,#c86a1e,#7b3410 70%,#4a1e08)}
+.card.matcha{--tint:radial-gradient(90% 70% at 50% 35%,#7fa53a,#3e6420 70%,#1f3a12)}
+.card .halo{position:absolute;left:50%;top:40%;width:80%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;transform:translateZ(20px);
+  background:radial-gradient(closest-side,rgba(255,236,190,.55),transparent);animation:halo 5s ease-in-out infinite}
+@keyframes halo{50%{scale:1.12;opacity:.7}}
+.card .hero{position:absolute;left:50%;top:4%;height:64%;translate:-50% 0;transform:translateZ(110px);display:flex;align-items:flex-end;gap:2%;filter:drop-shadow(0 30px 26px rgba(0,0,0,.5))}
+.card .hero .c{height:100%;animation:floaty 6s ease-in-out infinite}
+.card .hero .c.s{height:76%;animation-delay:-2s}
+@keyframes floaty{50%{translate:0 -10px}}
+.card .meta{position:absolute;left:0;right:0;bottom:0;padding:0 30px 28px;transform:translateZ(70px)}
+.card .nm{font-size:clamp(36px,4.6vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.card .ds{font-family:var(--hand);font-size:clamp(22px,2.5vw,30px);color:var(--cream2);opacity:.9;margin-top:2px}
+.card .sizes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:99px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,248,234,.22);font-weight:700;font-size:17px;white-space:nowrap}
+.price{position:absolute;right:-14px;top:22px;transform:translateZ(150px) rotate(8deg);background:var(--cream);color:var(--bg);border-radius:20px;padding:10px 18px 12px;text-align:center;
+  box-shadow:0 16px 26px -10px rgba(0,0,0,.6)}
+.price small{display:block;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8a5a33}
+.price b{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.price::after{content:"";position:absolute;left:12px;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--berry);box-shadow:10px -4px 0 -2px #2f6a2a,18px 2px 0 -3px #2f6a2a}
+.ribbon{position:absolute;left:-12px;top:30px;transform:translateZ(90px) rotate(-7deg);background:var(--berry);color:#fff;font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;padding:8px 16px;border-radius:8px;box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
+.tapme{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;color:var(--mute);transform:translateZ(30px)}
+.tapme i{width:12px;height:12px;border-radius:50%;background:var(--sage);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,196,154,.7)}100%{box-shadow:0 0 0 18px rgba(168,196,154,0)}}
+.pays{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px}
+
+/* photos (sent by the team) replace the drawn cups */
+.ph{height:100%;aspect-ratio:3/4;border-radius:26px;overflow:hidden;box-shadow:0 0 0 4px rgba(255,248,234,.92),0 24px 40px -14px rgba(0,0,0,.7);background:#0003;transform:rotate(-3deg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.s .ph,.ph.s{transform:rotate(4deg)}
+
+/* ---------- drink screen ---------- */
+.dgrid{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:3vw;width:100%;max-width:1180px;min-height:0;align-items:center;transform-style:preserve-3d;padding-top:1vh}
+.stagebig{position:relative;height:100%;max-height:640px;transform-style:preserve-3d;transform:rotateY(calc(var(--px)*16deg)) rotateX(calc(var(--py)*-9deg))}
+.stagebig .plate{position:absolute;left:8%;right:8%;bottom:6%;height:16%;border-radius:50%;transform:rotateX(70deg) translateZ(-10px);
+  background:radial-gradient(closest-side,rgba(255,236,190,.45),rgba(255,236,190,.08) 70%,transparent)}
+.stagebig .hero{position:absolute;inset:4% 0 10%;display:flex;align-items:flex-end;justify-content:center;gap:4%;transform:translateZ(120px);filter:drop-shadow(0 34px 30px rgba(0,0,0,.55))}
+.stagebig .hero .c{height:100%;animation:floaty 6s ease-in-out infinite}
+.stagebig .hero .c.s{height:76%;animation-delay:-2.5s}
+.stagebig .tag{position:absolute;left:0;bottom:0;transform:translateZ(160px)}
+.stagebig .tag b{display:block;font-size:clamp(46px,6vw,78px);font-weight:800;letter-spacing:-.035em;line-height:.9;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.stagebig .tag span{font-family:var(--hand);font-size:30px;color:var(--sage)}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0;max-height:100%;transform:translateZ(50px)}
+.side h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sizes2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.size{position:relative;border-radius:28px;padding:16px 14px 14px;text-align:center;background:linear-gradient(170deg,rgba(255,248,234,.17),rgba(255,248,234,.05));
+  box-shadow:inset 0 0 0 1.5px rgba(255,248,234,.25),0 24px 40px -22px rgba(0,0,0,.8);transform-style:preserve-3d;
+  transform:rotateY(calc(var(--px)*8deg)) rotateX(calc(var(--py)*-6deg));transition:scale .2s var(--ease),box-shadow .2s}
+.size:active{scale:.95}
+.size .pv{height:min(25vh,220px);display:flex;align-items:flex-end;justify-content:center;transform:translateZ(60px);filter:drop-shadow(0 18px 16px rgba(0,0,0,.5))}
+.size .pv .c{height:100%}.size .pv .c.s{height:76%}
+.size .pv .ph{height:100%}
+.size.small .pv .ph{height:80%}
+.size .lab{font-size:22px;font-weight:800;margin-top:10px;transform:translateZ(30px)}
+.size .ml{font-size:16px;color:var(--mute);font-weight:700}
+.size .pr{display:inline-block;margin-top:8px;background:var(--cream);color:var(--bg);font-weight:800;font-size:24px;padding:6px 16px;border-radius:99px;transform:translateZ(50px)}
+.size .plus{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;background:var(--sage);color:var(--bg);font-size:30px;font-weight:800;line-height:42px;transform:translateZ(70px)}
+.size .cnt{position:absolute;left:12px;top:12px;min-width:42px;height:42px;padding:0 8px;border-radius:99px;background:var(--berry);color:#fff;font-weight:800;font-size:22px;line-height:42px;transform:translateZ(70px) scale(0);transition:transform .3s var(--ease)}
+.size .cnt.on{transform:translateZ(70px) scale(1)}
+
+/* ---------- order panel ---------- */
+.cart{border-radius:26px;background:rgba(10,4,1,.38);box-shadow:inset 0 0 0 1px rgba(255,248,234,.16);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.cart .ln{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.cart .ln span{flex:1}
+.qb{width:44px;height:44px;border-radius:50%;background:rgba(255,248,234,.14);font-size:26px;font-weight:800;line-height:44px}
+.cart .tot{display:flex;justify-content:space-between;font-size:24px;font-weight:800;border-top:1px dashed rgba(255,248,234,.25);padding-top:8px;margin-top:2px}
+.empty{color:var(--mute);font-weight:700;font-size:18px}
+.btns{display:flex;gap:12px}
+.btn{flex:1;min-height:66px;border-radius:22px;font-weight:800;font-size:22px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 rgba(0,0,0,.35),0 20px 30px -14px rgba(0,0,0,.7);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.go{background:linear-gradient(180deg,#9fc75a,#6f9a2e);color:#13240a}
+.btn.ghost{background:rgba(255,248,234,.12);box-shadow:inset 0 0 0 1.5px rgba(255,248,234,.3);flex:0 0 auto}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.back{position:fixed;right:max(96px,env(safe-area-inset-right));top:max(30px,env(safe-area-inset-top));height:56px;padding:0 22px;border-radius:99px;background:rgba(255,248,234,.12);box-shadow:inset 0 0 0 1.5px rgba(255,248,234,.28);font-weight:800;font-size:19px;z-index:20;color:var(--cream);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bar{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 24px;border-radius:99px;background:var(--cream);color:var(--bg);font-weight:800;font-size:20px;
+  box-shadow:0 24px 40px -14px rgba(0,0,0,.8);transform:translateZ(120px);animation:pop .5s var(--ease)}
+.bar .btn{min-height:54px;font-size:19px;flex:none}
+@keyframes pop{from{opacity:0;translate:-50% 30px}}
+
+/* ---------- pay ---------- */
+.total{text-align:center;transform:translateZ(80px);margin-top:1vh}
+.total small{display:block;font-family:var(--hand);font-size:34px;color:var(--sage)}
+.total b{display:block;font-size:clamp(80px,12vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.9;text-shadow:0 10px 0 rgba(0,0,0,.3)}
+.total .lst{font-weight:700;font-size:19px;color:var(--mute);margin-top:8px}
+.methods{flex:1;display:flex;gap:3vw;align-items:center;justify-content:center;width:100%;max-width:1000px;transform-style:preserve-3d}
+.meth{flex:1;max-width:420px;height:min(40vh,340px);border-radius:36px;position:relative;transform-style:preserve-3d;
+  transform:rotateY(calc(var(--px)*12deg)) rotateX(calc(var(--py)*-9deg));transition:scale .2s var(--ease)}
+.meth:active{scale:.95}
+.meth .face{position:absolute;inset:0;border-radius:36px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3),0 40px 60px -26px rgba(0,0,0,.85)}
+.meth.cash .face{background:radial-gradient(90% 80% at 50% 25%,#5f8f3a,#2c4f1c)}
+.meth.wero .face{background:radial-gradient(90% 80% at 50% 25%,#fff7b0,#e8d74e);color:#1c1c1c}
+.meth .ic{position:absolute;left:50%;top:14%;translate:-50% 0;width:46%;transform:translateZ(90px);filter:drop-shadow(0 16px 14px rgba(0,0,0,.4))}
+.meth .t{position:absolute;left:0;right:0;bottom:16%;text-align:center;transform:translateZ(60px)}
+.meth .t b{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em}
+.meth .t span{font-family:var(--hand);font-size:28px}
+.meth.wero .t{color:#1c1c1c}
+
+/* ---------- result ---------- */
+.res{flex:1;display:flex;gap:4vw;align-items:center;justify-content:center;width:100%;max-width:1150px;transform-style:preserve-3d}
+.ticket{position:relative;width:min(42vw,420px);border-radius:30px;background:var(--cream);color:var(--bg);padding:28px 26px 30px;text-align:center;transform-style:preserve-3d;
+  transform:rotateY(calc(var(--px)*14deg)) rotateX(calc(var(--py)*-10deg)) rotate(-2deg);box-shadow:0 50px 70px -30px rgba(0,0,0,.9);animation:drop .9s var(--ease)}
+@keyframes drop{from{transform:translateY(-60vh) rotate(-14deg)}}
+.ticket::before,.ticket::after{content:"";position:absolute;top:58%;width:34px;height:34px;border-radius:50%;background:var(--bg2)}
+.ticket::before{left:-17px}.ticket::after{right:-17px}
+.ticket small{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:15px;color:#8a5a33}
+.ticket .no{font-size:clamp(90px,12vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.9;transform:translateZ(70px)}
+.ticket .am{font-size:30px;font-weight:800;margin-top:6px}
+.ticket .its{font-size:17px;font-weight:700;color:#6b4a30;border-top:2px dashed #d7c6a8;margin-top:16px;padding-top:12px}
+.ticket .stamp{position:absolute;right:-10px;top:-16px;rotate:12deg;background:var(--matcha-d);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;font-size:20px;transform:translateZ(110px) scale(0);transition:transform .5s var(--ease)}
+.ticket.paid .stamp{transform:translateZ(110px) scale(1)}
+.info{max-width:480px;transform:translateZ(60px)}
+.info h2{font-size:clamp(34px,4.4vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0 0 14px}
+.info p{font-size:22px;font-weight:600;color:var(--cream2);margin:0 0 10px;line-height:1.35}
+.steps{list-style:none;padding:0;margin:0 0 18px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;font-size:22px;font-weight:700;padding:7px 0}
+.steps li::before{content:counter(s);flex:none;width:40px;height:40px;border-radius:50%;background:var(--wero);color:#1c1c1c;font-weight:800;text-align:center;line-height:40px}
+.qr{position:relative;width:min(38vw,400px);aspect-ratio:624/800;border-radius:30px;padding:14px;background:var(--wero);transform-style:preserve-3d;
+  transform:rotateY(calc(var(--px)*10deg)) rotateX(calc(var(--py)*-7deg));box-shadow:0 50px 70px -30px rgba(0,0,0,.9);animation:drop .9s var(--ease)}
+.qr img{width:100%;height:100%;object-fit:contain;display:block;border-radius:18px;transform:translateZ(30px)}
+.qr .amt{position:absolute;left:50%;bottom:-26px;translate:-50% 0;transform:translateZ(90px);background:var(--bg);color:var(--wero);font-weight:800;font-size:34px;padding:10px 26px;border-radius:99px;white-space:nowrap;box-shadow:0 16px 26px -10px rgba(0,0,0,.6)}
+.qr .wait{position:absolute;inset:14px;display:grid;place-items:center;text-align:center;color:#1c1c1c;font-weight:800;font-size:22px;padding:20px}
+.paidmsg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .4s;transform:translateZ(400px);background:rgba(20,9,3,.55)}
+.paidmsg.on{opacity:1}
+.paidmsg div{background:var(--cream);color:var(--bg);border-radius:36px;padding:34px 50px;text-align:center;box-shadow:0 50px 80px -20px rgba(0,0,0,.9);transform:scale(.6);transition:transform .6s var(--ease)}
+.paidmsg.on div{transform:scale(1)}
+.paidmsg b{display:block;font-size:64px;font-weight:800;letter-spacing:-.03em}
+.paidmsg span{font-family:var(--hand);font-size:36px;color:#5a3a20}
+.fly{position:fixed;z-index:50;pointer-events:none;transition:transform .7s cubic-bezier(.5,-0.3,.6,1),opacity .7s}
+
+.mv-on{outline:3px dashed rgba(246,200,103,.9);outline-offset:6px;cursor:move;touch-action:none;pointer-events:auto!important}
+.mv-on *{pointer-events:none!important}.mv-on .mv-h{pointer-events:auto!important}
+.mv-h{position:absolute;right:-16px;bottom:-16px;width:40px;height:40px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--bg);z-index:9;cursor:nwse-resize}
+.mv-h::after{content:"⤡";position:absolute;inset:0;display:grid;place-items:center;color:var(--bg);font-weight:800;font-size:20px}
+.arr{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;z-index:30;display:flex;gap:10px;align-items:center;background:var(--cream);color:var(--bg);padding:8px 8px 8px 18px;border-radius:99px;font-weight:800;box-shadow:0 20px 40px -12px #000}
+.arr button{height:46px;padding:0 18px;border-radius:99px;font-weight:800;background:var(--bg);color:var(--cream)}
+.arr button.lite{background:transparent;color:var(--bg);box-shadow:inset 0 0 0 2px var(--bg)}
+/* cup details */
+.cup .bub{animation:bub 3.2s linear infinite}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-150px);opacity:0}}
+.cup .ice{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px) rotate(2deg)}}
+
+/* portrait iPad */
+@media (orientation:portrait){
+  .row{flex-direction:column;gap:3vh}.card{width:min(76vw,560px);max-width:none;flex:1;height:auto;max-height:36vh}
+  .card .hero{height:56%;top:5%}.card .meta{padding-bottom:22px}
+  .dgrid{grid-template-columns:1fr;grid-template-rows:minmax(0,.9fr) auto}.stagebig{height:100%}
+  .methods{flex-direction:column}.meth{width:min(70vw,460px);max-width:none;flex:none;height:26vh}
+  .res{flex-direction:column;gap:5vh}.qr{width:min(56vw,380px)}.ticket{width:min(64vw,420px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div class="layer ging"></div>
+  <div class="layer glow"></div>
+  <div class="layer bokeh" id="bokeh"></div>
+  <div class="layer lights" id="lights"></div>
+  <canvas id="snow"></canvas>
+  <div class="layer vign"></div>
+  <main id="app"></main>
+  <div class="layer" style="z-index:3" id="bows"></div>
+</div>
+<div id="ui"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="seed.js"></script>
+<script src="movable.js"></script>
+<script>
+{
+'use strict';
+const MENU = window.SIP_MENU;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- words (customers: FR / EN / DE) ---------- */
+const W = {
+  fr: {pick:'Choisis ta boisson', tap:'Touche une boisson pour commencer', from:'dès', xmas:'Édition Noël', payW:'Espèces ou Wero',
+    tea:'Thé glacé, bien frais', matcha:'Matcha au lait, glacé et crémeux', size:'Choisis ta taille', small:'Petit', large:'Grand',
+    order:'Ta commande', none:'Touche une taille pour l’ajouter', total:'Total', pay:'Payer', more:'+ Autre boisson', back:'‹ Retour', cancel:'Annuler',
+    how:'Comment veux-tu payer ?', cash:'Espèces', cashS:'au stand', wero:'Wero', weroS:'scanne et envoie',
+    no:'Commande', cashH:'Paie au stand', cashP:'Donne {t} à l’équipe et montre ce numéro.', weroH:'Scanne avec Wero',
+    steps:['Ouvre Wero ou ton app bancaire', 'Scanne le code', 'Envoie {t}', 'Montre l’écran « envoyé » à l’équipe'],
+    done:'Terminé', paid:'Payé ✓', thanks:'Merci !', merry:'Joyeux Noël', noQR:'Le code Wero arrive… demande à l’équipe.', items:'{n} boisson(s)', unset:'Écran pas encore configuré'},
+  en: {pick:'Choose your sip', tap:'Tap a drink to start', from:'from', xmas:'Christmas edition', payW:'Cash or Wero',
+    tea:'Iced tea, nice and cold', matcha:'Iced milk matcha, creamy', size:'Pick your size', small:'Small', large:'Large',
+    order:'Your order', none:'Tap a size to add it', total:'Total', pay:'Pay', more:'+ Another drink', back:'‹ Back', cancel:'Cancel',
+    how:'How do you want to pay?', cash:'Cash', cashS:'at the stand', wero:'Wero', weroS:'scan and send',
+    no:'Order', cashH:'Pay at the stand', cashP:'Give {t} to the team and show this number.', weroH:'Scan with Wero',
+    steps:['Open Wero or your banking app', 'Scan the code', 'Send {t}', 'Show the “sent” screen to the team'],
+    done:'Done', paid:'Paid ✓', thanks:'Thank you!', merry:'Merry Christmas', noQR:'Wero code is loading… ask the team.', items:'{n} drink(s)', unset:'Display not set up yet'},
+  de: {pick:'Wähl dein Getränk', tap:'Tippe auf ein Getränk', from:'ab', xmas:'Weihnachtsedition', payW:'Bar oder Wero',
+    tea:'Eistee, schön kalt', matcha:'Eis-Matcha mit Milch, cremig', size:'Wähl deine Größe', small:'Klein', large:'Groß',
+    order:'Deine Bestellung', none:'Tippe auf eine Größe', total:'Summe', pay:'Bezahlen', more:'+ Noch ein Getränk', back:'‹ Zurück', cancel:'Abbrechen',
+    how:'Wie möchtest du zahlen?', cash:'Bar', cashS:'am Stand', wero:'Wero', weroS:'scannen und senden',
+    no:'Bestellung', cashH:'Zahl am Stand', cashP:'Gib {t} dem Team und zeig diese Nummer.', weroH:'Mit Wero scannen',
+    steps:['Öffne Wero oder deine Banking-App', 'Scanne den Code', 'Sende {t}', 'Zeig dem Team den „gesendet“-Bildschirm'],
+    done:'Fertig', paid:'Bezahlt ✓', thanks:'Danke!', merry:'Frohe Weihnachten', noQR:'Wero-Code lädt… frag das Team.', items:'{n} Getränk(e)', unset:'Display noch nicht eingerichtet'}
+};
+let lang = ls.get('sip-dlang', 'fr');
+const t = (k, v = {}) => String(W[lang][k] ?? W.en[k]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+const eur = n => lang === 'en' ? '€' + n.toFixed(2) : n.toFixed(2).replace('.', ',') + ' €';
+const KIND = {tea: {name: 'Ice Tea'}, matcha: {name: 'Matcha'}};
+const byKind = k => MENU.filter(m => m.kind === k).sort((a, b) => a.price - b.price);
+const mById = id => MENU.find(m => m.id === id);
+
+/* ---------- data ---------- */
+const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
+if (hashKey) ls.set('sip-key', hashKey);
+const KEY = hashKey || ls.get('sip-key', null);
+let root = null, wero = ls.get('sip-wero', null), photos = ls.get('sip-photos', {});
+if (KEY && window.SIP_FIREBASE) {
+  firebase.initializeApp(window.SIP_FIREBASE);
+  root = firebase.database().ref('t/' + KEY);
+  // the Wero QR only lives in the team database, never in the public code
+  root.child('items/wero/img').on('value', s => { const v = s.val(); if (v && String(v).startsWith('data:image/')) { wero = v; ls.set('sip-wero', v); if (st.screen === 'wero') render(); } });
+  root.child('display/photos').on('value', s => { photos = s.val() || {}; ls.set('sip-photos', photos); if (st.screen !== 'wero' && st.screen !== 'cash') render(); });
+}
+
+/* ---------- drawn cups (placeholders until the team's photos arrive) ---------- */
+let cupN = 0;
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+function cup(kind, large) {
+  const id = 'c' + (++cupN), tea = kind === 'tea', r = rnd(tea ? 7 : 13);
+  const top = 46, bot = 304, xl = 26, xr = 194, bl = 54, br = 166;
+  const xAt = y => xl + (bl - xl) * (y - top) / (bot - top), xRt = y => xr - (xr - br) * (y - top) / (bot - top);
+  const lq = tea ? 84 : 78;
+  let drops = '';
+  for (let i = 0; i < 22; i++) { const y = 70 + r() * 220, x = xAt(y) + 8 + r() * (xRt(y) - xAt(y) - 16), s = 1.4 + r() * 3.2;
+    drops += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s * .8).toFixed(1)}" ry="${s.toFixed(1)}" fill="rgba(255,255,255,.28)"/><circle cx="${(x - s * .3).toFixed(1)}" cy="${(y - s * .4).toFixed(1)}" r="${(s * .28).toFixed(1)}" fill="rgba(255,255,255,.85)"/>`; }
+  let ice = '';
+  [[62, 92, -12], [104, 86, 9], [138, 98, -4], [84, 124, 18], [124, 130, -16], [150, 140, 6]].forEach(([x, y, a], i) => {
+    ice += `<g class="ice" style="animation-delay:${-i * .7}s;transform-origin:${x + 18}px ${y + 18}px"><rect x="${x}" y="${y}" width="36" height="34" rx="8" transform="rotate(${a} ${x + 18} ${y + 17})" fill="rgba(255,255,255,${tea ? .22 : .3})" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/>
+      <path d="M${x + 7} ${y + 9}q6-4 14-2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8" transform="rotate(${a} ${x + 18} ${y + 17})"/></g>`; });
+  let bubs = '';
+  for (let i = 0; i < 9; i++) { const x = 70 + r() * 80; bubs += `<circle class="bub" cx="${x.toFixed(1)}" cy="${290 - r() * 30}" r="${(1.5 + r() * 2.5).toFixed(1)}" fill="rgba(255,255,255,.55)" style="animation-delay:${(-r() * 3.2).toFixed(2)}s"/>`; }
+  const liquid = tea
+    ? `<rect x="0" y="${lq}" width="220" height="240" fill="url(#${id}l)"/>
+       <g transform="rotate(-18 150 196)"><circle cx="150" cy="196" r="27" fill="#f7e27a" opacity=".9"/><circle cx="150" cy="196" r="22" fill="#fbef9e"/>
+       ${[0, 45, 90, 135].map(a => `<line x1="150" y1="174" x2="150" y2="218" stroke="#f1d35c" stroke-width="2" transform="rotate(${a} 150 196)"/>`).join('')}<circle cx="150" cy="196" r="3" fill="#f1d35c"/></g>
+       <path d="M80 178c10 22-8 40 4 70" stroke="#ffcf8a" stroke-width="5" opacity=".25" fill="none"/>`
+    : `<rect x="0" y="${lq}" width="220" height="240" fill="url(#${id}l)"/>
+       <path d="M0 ${lq} H220 V176 C190 196 170 160 140 178 C110 196 90 158 60 176 C40 188 20 170 0 180Z" fill="url(#${id}m)"/>
+       <path d="M30 150c30-16 50 14 80 0s50-10 76 6" stroke="#9cc25a" stroke-width="7" opacity=".45" fill="none" stroke-linecap="round"/>
+       <path d="M40 128c26 10 44-12 70-2s52 6 70-8" stroke="#b9d77e" stroke-width="5" opacity=".35" fill="none" stroke-linecap="round"/>
+       <path d="M10 200c40 30 90-10 200 10" stroke="#5e8c31" stroke-width="10" opacity=".35" fill="none"/>`;
+  return `<svg class="cup c ${large ? 'l' : 's'}" viewBox="0 0 220 330" aria-hidden="true">
+  <defs>
+    <clipPath id="${id}c"><path d="M${xl + 3} ${top} L${xr - 3} ${top} L${br} ${bot} Q${br - 2} ${bot + 8} ${br - 10} ${bot + 8} L${bl + 10} ${bot + 8} Q${bl + 2} ${bot + 8} ${bl} ${bot}Z"/></clipPath>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1">${tea
+      ? '<stop offset="0" stop-color="#f6ad4a"/><stop offset=".45" stop-color="#d06a1c"/><stop offset="1" stop-color="#7a2a08"/>'
+      : '<stop offset="0" stop-color="#a6cb62"/><stop offset=".5" stop-color="#6f9a32"/><stop offset="1" stop-color="#3d6419"/>'}</linearGradient>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e2"/><stop offset="1" stop-color="#e9dcbf"/></linearGradient>
+    <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".16" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+    <pattern id="${id}p" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="14" height="14" fill="#fff8ec"/><rect width="7" height="14" fill="#c7372f"/></pattern>
+    <pattern id="${id}k" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#6b4428"/><rect width="6" height="12" fill="#8a5a3a" opacity=".7"/><rect width="12" height="6" fill="#8a5a3a" opacity=".7"/></pattern>
+  </defs>
+  <ellipse cx="110" cy="318" rx="78" ry="9" fill="rgba(0,0,0,.38)"/>
+  <g transform="rotate(10 128 150)"><rect x="118" y="-8" width="15" height="290" rx="5" fill="url(#${id}p)"/><rect x="118" y="-8" width="5" height="290" fill="#fff" opacity=".35"/></g>
+  <g clip-path="url(#${id}c)" opacity=".93">${liquid}${ice}${bubs}
+    <ellipse cx="110" cy="${lq}" rx="${((xRt(lq) - xAt(lq)) / 2 - 3).toFixed(1)}" ry="7" fill="${tea ? '#ffc56e' : '#fff7e6'}" opacity=".75"/>
+    <path d="M${xl + 3} ${top} L${xr - 3} ${top} L${br} ${bot} L${bl} ${bot}Z" fill="url(#${id}g)"/></g>
+  <path d="M${bl + 2} 206 L${br - 2} 206 L${br - 7} 262 L${bl + 7} 262Z" transform="translate(0 0)" fill="url(#${id}k)" opacity=".96"/>
+  <path d="M${bl + 2} 206 L${br - 2} 206" stroke="#f1e7d3" stroke-width="2" opacity=".6"/>
+  <text x="110" y="232" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="19" fill="#f1e7d3" letter-spacing="-.5">Sip Society</text>
+  <text x="110" y="252" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="16" fill="#cfe3b9">${large ? MENU.find(m => m.kind === kind && m.price === Math.max(...byKind(kind).map(x => x.price))).size : byKind(kind)[0].size}</text>
+  <g transform="translate(${br - 22} 200)"><path d="M0 6c-10-12-22-6-14 4 4 4 10 2 14-4zm0 0c10-12 22-6 14 4-4 4-10 2-14-4z" fill="#a8c49a" stroke="#6f8f62" stroke-width="1.2"/><path d="M-2 8l-6 14M2 8l6 14" stroke="#a8c49a" stroke-width="3" stroke-linecap="round"/><circle cy="6" r="3" fill="#8eb07f"/></g>
+  ${drops}
+  <path d="M${xl + 10} ${top + 10} L${bl + 8} ${bot - 10}" stroke="#fff" stroke-width="7" opacity=".28" stroke-linecap="round"/>
+  <path d="M${xr - 14} ${top + 18} L${br - 8} ${bot - 30}" stroke="#fff" stroke-width="2.5" opacity=".4" stroke-linecap="round"/>
+  <path d="M${xl} ${top} L${bl} ${bot} Q${bl + 2} ${bot + 8} ${bl + 10} ${bot + 8} L${br - 10} ${bot + 8} Q${br - 2} ${bot + 8} ${br} ${bot} L${xr} ${top}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+  <ellipse cx="110" cy="${top}" rx="${(xr - xl) / 2}" ry="9" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+  </svg>`;
+}
+// a team photo for this size if one was uploaded, otherwise the drawn cup
+const visual = (m, cls = '') => photos[m.id] ? `<div class="ph c ${cls}"><img src="${esc(photos[m.id])}" alt=""></div>` : cup(m.kind, cls !== 's').replace('class="cup c', `class="cup c ${cls}`);
+
+/* ---------- state + screens ---------- */
+const st = {screen: 'home', kind: null, cart: [], order: null, paid: false};
+const cartTotal = () => st.cart.reduce((s, c) => s + mById(c.m).price * c.q, 0);
+const cartCount = () => st.cart.reduce((s, c) => s + c.q, 0);
+const itemsText = items => items.map(c => { const m = mById(c.m); return `${c.q}× ${m.name} ${m.size}`; }).join(' · ');
+let orderOff = null, timer = null;
+
+function home() {
+  const card = k => { const [s, l] = byKind(k);
+    return `<button class="card ${k}" data-move="home-${k}" data-act="kind" data-id="${k}" aria-label="${esc(KIND[k].name)}">
+      <div class="face"></div><div class="halo"></div>
+      <div class="hero">${visual(s, 's')}${visual(l, 'l')}</div>
+      <div class="ribbon">${esc(t('xmas'))}</div>
+      <div class="price"><small>${esc(t('from'))}</small><b>${esc(eur(s.price))}</b></div>
+      <div class="meta"><div class="nm">${esc(KIND[k].name)}</div><div class="ds">${esc(t(k))}</div>
+        <div class="sizes"><span class="chip">${esc(s.size)} · ${esc(eur(s.price))}</span><span class="chip">${esc(l.size)} · ${esc(eur(l.price))}</span></div></div>
+      <div class="glare"></div></button>`; };
+  return `<div class="top" data-move="home-top"><div class="logo"><img src="img/logo-mark.jpg" alt="Sip Society"></div><div class="brand"><b>Sip Society</b><span>Your daily dose of good sips.</span></div><div class="sp"></div>
+      <div class="langs">${['fr', 'en', 'de'].map(l => `<button class="${l === lang ? 'on' : ''}" data-act="lang" data-id="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+    <h1 data-move="home-h1">${esc(t('pick'))}</h1><div class="sub" data-move="home-sub">${esc(t('merry'))} ✦ ${esc(t('payW'))}</div>
+    <div class="row">${card('tea')}${card('matcha')}</div>
+    ${st.cart.length ? `<div class="bar"><span>${esc(t('items', {n: cartCount()}))} · ${esc(eur(cartTotal()))}</span><button class="btn go" data-act="topay">${esc(t('pay'))} ›</button></div>`
+      : `<div class="tapme"><i></i>${esc(t('tap'))}</div>`}`;
+}
+function cartBox() {
+  return `<div class="cart"><div style="font-weight:800;font-size:20px">${esc(t('order'))}</div>
+    ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m); return `<div class="ln"><span>${c.q}× ${esc(m.name)} <small style="color:var(--mute)">${esc(m.size)}</small></span>
+      <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><b style="min-width:84px;text-align:right">${esc(eur(m.price * c.q))}</b></div>`; }).join('')
+      : `<div class="empty">${esc(t('none'))}</div>`}
+    <div class="tot"><span>${esc(t('total'))}</span><span>${esc(eur(cartTotal()))}</span></div></div>`;
+}
+function drink() {
+  const k = st.kind, [s, l] = byKind(k), q = id => st.cart.filter(c => c.m === id).reduce((a, c) => a + c.q, 0);
+  const size = (m, cls, lab) => `<button class="size ${cls}" data-act="add" data-id="${m.id}"><span class="cnt ${q(m.id) ? 'on' : ''}">${q(m.id) || ''}</span><span class="plus">+</span>
+    <div class="pv">${visual(m, cls === 'small' ? 's' : 'l')}</div><div class="lab">${esc(lab)}</div><div class="ml">${esc(m.size)}</div><div class="pr">${esc(eur(m.price))}</div></button>`;
+  return `<div class="top"><div class="logo" style="width:64px;height:64px;border-radius:18px"><img src="img/logo-mark.jpg" alt=""></div><div class="sp"></div></div>
+    <div class="dgrid"><div class="stagebig" data-move="drink-hero"><div class="plate"></div><div class="hero">${visual(s, 's')}${visual(l, 'l')}</div>
+      <div class="tag"><b>${esc(KIND[k].name)}</b><span>${esc(t(k))}</span></div></div>
+    <div class="side" data-move="drink-side"><h2>${esc(t('size'))}</h2><div class="sizes2">${size(s, 'small', t('small'))}${size(l, 'large', t('large'))}</div>${cartBox()}
+      <div class="btns"><button class="btn ghost" data-act="home">${esc(t('more'))}</button><button class="btn go" data-act="topay" ${st.cart.length ? '' : 'disabled'}>${esc(t('pay'))} ${esc(eur(cartTotal()))} ›</button></div></div></div>`;
+}
+const coin = `<svg viewBox="0 0 120 100"><ellipse cx="62" cy="70" rx="44" ry="16" fill="#b78a2a"/><rect x="18" y="52" width="88" height="18" fill="#c99a30"/><ellipse cx="62" cy="52" rx="44" ry="16" fill="#f3cf63"/><ellipse cx="62" cy="52" rx="32" ry="11" fill="none" stroke="#c99a30" stroke-width="3"/>
+  <rect x="8" y="14" width="80" height="44" rx="6" fill="#7fb069" transform="rotate(-12 48 36)"/><rect x="14" y="20" width="68" height="32" rx="4" fill="none" stroke="#e8f3dc" stroke-width="2" transform="rotate(-12 48 36)"/><text x="40" y="44" font-family="system-ui" font-weight="800" font-size="18" fill="#e8f3dc" transform="rotate(-12 48 36)">€</text></svg>`;
+const phone = `<svg viewBox="0 0 100 110"><rect x="26" y="4" width="50" height="100" rx="10" fill="#1c1c1c"/><rect x="31" y="12" width="40" height="80" rx="4" fill="#fff"/>
+  ${[[35, 18], [53, 18], [35, 36], [44, 27], [58, 40], [39, 52], [53, 56], [62, 62], [35, 70], [48, 74], [60, 76]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="9" rx="1.5" fill="#1c1c1c"/>`).join('')}
+  <path d="M8 50c0-14 6-22 14-26M2 54c0-20 9-32 20-38M92 50c0-14-6-22-14-26M98 54c0-20-9-32-20-38" stroke="#1c1c1c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+function pay() {
+  return `<div class="top"><div class="logo" style="width:64px;height:64px;border-radius:18px"><img src="img/logo-mark.jpg" alt=""></div><div class="sp"></div></div>
+    <div class="total" data-move="pay-total"><small>${esc(t('how'))}</small><b>${esc(eur(cartTotal()))}</b><div class="lst">${esc(itemsText(st.cart))}</div></div>
+    <div class="methods"><button class="meth cash" data-move="pay-cash" data-act="method" data-id="cash"><div class="face"></div><div class="ic">${coin}</div><div class="t"><b>${esc(t('cash'))}</b><span>${esc(t('cashS'))}</span></div></button>
+      <button class="meth wero" data-move="pay-wero" data-act="method" data-id="wero"><div class="face"></div><div class="ic">${phone}</div><div class="t"><b>${esc(t('wero'))}</b><span>${esc(t('weroS'))}</span></div></button></div>`;
+}
+function ticket() {
+  const o = st.order;
+  return `<div data-move="${st.screen}-ticket" class="ticket ${st.paid ? 'paid' : ''}"><span class="stamp">${esc(t('paid'))}</span><small>${esc(t('no'))}</small><div class="no">#${o.n}</div><div class="am">${esc(eur(o.total))}</div><div class="its">${esc(itemsText(o.items))}</div></div>`;
+}
+function cash() {
+  return `<div class="top"><div class="logo" style="width:64px;height:64px;border-radius:18px"><img src="img/logo-mark.jpg" alt=""></div><div class="sp"></div></div>
+    <div class="res">${ticket()}<div class="info" data-move="${st.screen}-info"><h2>${esc(t('cashH'))}</h2><p>${esc(t('cashP', {t: eur(st.order.total)}))}</p><p style="font-family:var(--hand);font-size:32px;color:var(--sage)">${esc(t('merry'))} ✦</p>
+      <div class="btns" style="margin-top:20px"><button class="btn go" data-act="reset">${esc(t('done'))}</button></div></div></div>${paidMsg()}`;
+}
+function weroS() {
+  const o = st.order;
+  return `<div class="top"><div class="logo" style="width:64px;height:64px;border-radius:18px"><img src="img/logo-mark.jpg" alt=""></div><div class="sp"></div></div>
+    <div class="res"><div class="qr" data-move="wero-qr">${wero ? `<img src="${esc(wero)}" alt="Wero QR">` : `<div class="wait">${esc(t('noQR'))}</div>`}<div class="amt">${esc(eur(o.total))}</div></div>
+      <div class="info" data-move="${st.screen}-info"><h2>${esc(t('weroH'))}</h2><ol class="steps">${W[lang].steps.map(s => `<li>${esc(s.replace('{t}', eur(o.total)))}</li>`).join('')}</ol>
+        <p style="font-weight:800">${esc(t('no'))} <span style="font-size:40px">#${o.n}</span></p>
+        <div class="btns"><button class="btn go" data-act="reset">${esc(t('done'))}</button></div></div></div>${paidMsg()}`;
+}
+const paidMsg = () => `<div class="paidmsg ${st.paid ? 'on' : ''}"><div><b>${esc(t('thanks'))}</b><span>${esc(t('merry'))} ✦</span></div></div>`;
+
+const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-dlayout', {}), save: l => { ls.set('sip-dlayout', l); root && root.child('display/layout').set(l); }});
+if (root) root.child('display/layout').on('value', s => { const l = s.val() || {}; ls.set('sip-dlayout', l); mv.set(l); });
+const SCREENS = {home, drink, pay, cash: cash, wero: weroS};
+// kept outside the 3D scene so nothing tilted can sit on top of it
+const BACK = {drink: ['reset', 'cancel'], pay: ['back', 'back'], cash: ['void', 'cancel'], wero: ['void', 'cancel']};
+let lastScreen = null;
+function render() {
+  const app = $('#app'), same = lastScreen === st.screen;
+  const html = `<section class="screen ${same ? 'on' : ''}">${KEY ? SCREENS[st.screen]() : `<div class="top"><div class="logo"><img src="img/logo-mark.jpg" alt=""></div></div><h1 style="margin-top:30vh">Sip Society</h1><div class="sub">${esc(t('unset'))}</div>`}</section>`;
+  const bk = KEY && !st.paid && BACK[st.screen]; $('#ui').innerHTML = (bk ? `<button class="back" data-act="${bk[0]}">${esc(t(bk[1]))}</button>` : '')
+    + (mv.on ? `<div class="arr">✥ <button class="lite" data-act="mvreset">Reset</button><button data-act="mvdone">✓ OK</button></div>` : '');
+  if (same) { app.innerHTML = html; mv.apply(); return; }
+  const old = app.firstElementChild;
+  if (old) { old.classList.remove('on'); old.classList.add('out'); setTimeout(() => old.remove(), 450); }
+  app.insertAdjacentHTML('beforeend', html);
+  mv.apply();
+  const nw = app.lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => nw.classList.add('on')));
+  lastScreen = st.screen;
+}
+function go(s) { st.screen = s; render(); idle(); }
+function reset() { if (orderOff) orderOff(); orderOff = null; st.cart = []; st.kind = null; st.order = null; st.paid = false; go('home'); }
+
+// order numbers: shared counter in the database so a reload or a second iPad never repeats a number
+// shortcut: offline falls back to this iPad's own counter (+500 so it can't clash), fine for one morning
+function nextNo() {
+  const d = new Date().toDateString(), c = ls.get('sip-ono', {d, n: 0}), local = (c.d === d ? c.n : 0) + 1;
+  return new Promise(res => {
+    const fb = setTimeout(() => { ls.set('sip-ono', {d, n: local}); res(500 + local); }, 2500);
+    root.child('display/seq').transaction(n => (n || 0) + 1, (err, ok, snap) => { if (err || !ok) return; clearTimeout(fb); ls.set('sip-ono', {d, n: snap.val()}); res(snap.val()); }, false);
+  });
+}
+
+let placing = false;
+async function placeOrder(payMethod) {
+  if (placing || !root) return; placing = true;
+  const n = await nextNo(); placing = false;
+  const o = {n, items: st.cart.map(c => ({m: c.m, q: c.q})), total: Math.round(cartTotal() * 100) / 100, pay: payMethod, at: Date.now(), st: 'new'};
+  { const ref = root.child('orders').push(); o.id = ref.key; ref.set(o);
+    // the till confirms the payment; the customer sees it right here
+    const h = s => { if (s.val() === 'paid' && !st.paid) { st.paid = true; burst(); render(); clearTimeout(timer); timer = setTimeout(reset, 7000); } };
+    ref.child('st').on('value', h); orderOff = () => ref.child('st').off('value', h); }
+  st.order = o; st.paid = false; burst(.5); go(payMethod);
+}
+
+/* ---------- input ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id; askMotion();
+  switch (b.dataset.act) {
+    case 'lang': lang = id; ls.set('sip-dlang', id); document.documentElement.lang = id; render(); break;
+    case 'kind': st.kind = id; go('drink'); break;
+    case 'add': { const c = st.cart.find(x => x.m === id); if (c) c.q = Math.min(9, c.q + 1); else st.cart.push({m: id, q: 1}); flyFrom(b.querySelector('.pv')); render(); break; }
+    case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
+    case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
+    case 'home': go('home'); break;
+    case 'topay': if (st.cart.length) go('pay'); break;
+    case 'back': go(st.kind ? 'drink' : 'home'); break;
+    case 'method': placeOrder(id); break;
+    // the first transaction call can see null before the real value arrives, so only a paid order is left alone
+    case 'void': if (st.order && root && !st.paid) root.child('orders/' + st.order.id + '/st').transaction(s => s === 'paid' ? undefined : 'void'); reset(); break;
+    case 'reset': reset(); break;
+    case 'mvdone': mv.toggle(false); render(); idle(); break;
+    case 'mvreset': mv.reset(); break;
+  }
+});
+function flyFrom(el) {
+  const to = $('.cart'); if (!el || !to) return;
+  const a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), c = el.cloneNode(true);
+  c.className = 'fly'; Object.assign(c.style, {left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end'});
+  document.body.appendChild(c);
+  requestAnimationFrame(() => { c.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + 20 - a.top - a.height / 2}px) scale(.18) rotate(20deg)`; c.style.opacity = '.2'; });
+  setTimeout(() => c.remove(), 720);
+}
+// back to the start after a quiet minute (payment screens wait longer, Wero takes time)
+function idle() { clearTimeout(timer); if (st.paid || mv.on) return; const ms = {home: 0, drink: 60000, pay: 60000, cash: 45000, wero: 120000}[st.screen]; if (ms && !(st.screen === 'home')) timer = setTimeout(reset, ms); else if (st.screen === 'home' && st.cart.length) timer = setTimeout(reset, 90000); }
+let holdT = null;
+document.addEventListener('pointerdown', e => { if (e.clientX < 150 && e.clientY < 150 && !mv.on) holdT = setTimeout(() => { mv.toggle(true); clearTimeout(timer); render(); }, 2000); }, true);
+['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, e => { if (ev !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(holdT); }, true));
+['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (!st.paid) idle(); }, {passive: true}));
+
+/* ---------- 3D: finger, tilt and a slow idle sway all drive --px/--py ---------- */
+const P = {x: 0, y: 0, tx: 0, ty: 0, touchAt: 0, tilt: null};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('pointermove', e => { P.tx = (e.clientX / innerWidth) * 2 - 1; P.ty = (e.clientY / innerHeight) * 2 - 1; P.touchAt = performance.now(); }, {passive: true});
+document.addEventListener('pointerdown', e => { P.tx = (e.clientX / innerWidth) * 2 - 1; P.ty = (e.clientY / innerHeight) * 2 - 1; P.touchAt = performance.now(); }, {passive: true});
+let asked = false, base = null;
+function askMotion() {
+  if (asked) return; asked = true;
+  const on = () => addEventListener('deviceorientation', e => { if (e.beta == null) return; const land = Math.abs(window.orientation || 0) === 90 || innerWidth > innerHeight;
+    const a = land ? e.gamma : e.beta, b = land ? e.beta : e.gamma; if (!base) base = {a, b};
+    P.tilt = {x: Math.max(-1, Math.min(1, (b - base.b) / 18)) * (land && window.orientation === -90 ? -1 : 1), y: Math.max(-1, Math.min(1, (a - base.a) / 14))}; });
+  if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => r === 'granted' && on()).catch(() => {});
+  else on();
+}
+const rootS = document.documentElement.style;
+function tick(now) {
+  const sinceTouch = now - P.touchAt;
+  let tx, ty;
+  if (sinceTouch < 2500) { tx = P.tx; ty = P.ty; }
+  else if (P.tilt) { tx = P.tilt.x; ty = P.tilt.y; }
+  else { tx = Math.sin(now / 3100) * .55; ty = Math.sin(now / 4300) * .35; }
+  if (RM) { tx = ty = 0; }
+  P.x += (tx - P.x) * .06; P.y += (ty - P.y) * .06;
+  rootS.setProperty('--px', P.x.toFixed(4)); rootS.setProperty('--py', P.y.toFixed(4));
+  snow(now);
+  requestAnimationFrame(tick);
+}
+
+/* ---------- snow with depth ---------- */
+const cv = $('#snow'), cx = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1);
+let flakes = [], boost = 0;
+function size() { cv.width = innerWidth * DPR; cv.height = innerHeight * DPR; const n = RM ? 40 : Math.round(Math.min(170, innerWidth * innerHeight / 7000));
+  flakes = Array.from({length: n}, () => ({x: Math.random(), y: Math.random(), z: .2 + Math.random() * .8, s: Math.random() * 6.28})); }
+function snow(now) {
+  const w = cv.width, h = cv.height; cx.clearRect(0, 0, w, h);
+  const sp = 1 + boost; boost *= .985;
+  for (const f of flakes) {
+    f.y += (.0006 + f.z * .0016) * sp; f.x += Math.sin(now / 1600 + f.s) * .00025 * f.z;
+    if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); }
+    const x = (f.x * w + P.x * f.z * 46 * DPR) % w, y = f.y * h + P.y * f.z * 30 * DPR, r = (.8 + f.z * 2.6) * DPR;
+    cx.globalAlpha = .25 + f.z * .6; cx.fillStyle = '#fff8ea'; cx.beginPath(); cx.arc(x < 0 ? x + w : x, y, r, 0, 6.283); cx.fill();
+  }
+  cx.globalAlpha = 1;
+}
+function burst(k = 1) { boost = 5 * k; }
+
+/* ---------- decor: fairy lights, bokeh, bows ---------- */
+function decor() {
+  const cols = ['#f6c867', '#e5533d', '#9fd36b', '#fff1cf', '#f29bb5'];
+  let b = '';
+  const Wd = innerWidth, cat = f => 22 + Math.sin(f * Math.PI) * 40;
+  for (let i = 0; i <= 20; i++) { const x = i / 20 * Wd, y = 26 + Math.sin(i / 20 * Math.PI) * 36 + (i % 2 ? 6 : 0), c = cols[i % cols.length];
+    b += `<g class="bulb" style="animation-delay:${(-i * .37).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="16" fill="url(#gl${i % cols.length})"/><circle cx="${x}" cy="${y}" r="5" fill="${c}"/></g>`; }
+  $('#lights').innerHTML = `<svg preserveAspectRatio="none"><defs>${cols.map((c, i) => `<radialGradient id="gl${i}"><stop offset="0" stop-color="${c}" stop-opacity=".8"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+    <path d="M0 22 Q ${Wd / 2} 102 ${Wd} 22" stroke="#1b0e06" stroke-width="2" fill="none"/>${b}</svg>`;
+  let k = '';
+  for (let i = 0; i < 14; i++) { const s = 60 + Math.random() * 160, c = cols[i % cols.length];
+    k += `<i style="left:${Math.random() * 100}%;top:${10 + Math.random() * 80}%;width:${s}px;height:${s}px;background:radial-gradient(closest-side,${c}55,transparent);animation-delay:${-Math.random() * 9}s"></i>`; }
+  $('#bokeh').innerHTML = k;
+  const bow = `<svg viewBox="0 0 160 150"><path d="M80 60C60 20 10 10 14 46s50 26 66 14z" fill="#a8c49a" stroke="#6f8f62" stroke-width="3"/><path d="M80 60c20-40 70-50 66-14s-50 26-66 14z" fill="#b6d0a8" stroke="#6f8f62" stroke-width="3"/>
+    <path d="M30 40c14 2 30 10 42 18M130 40c-14 2-30 10-42 18" stroke="#8eb07f" stroke-width="3" fill="none"/><path d="M74 66 52 140l16-8 10 12 6-74zM86 66l22 74-16-8-10 12-6-74z" fill="#a8c49a" stroke="#6f8f62" stroke-width="3"/><rect x="68" y="50" width="24" height="22" rx="8" fill="#94b585" stroke="#6f8f62" stroke-width="3"/></svg>`;
+  $('#bows').innerHTML = `<div class="bow l">${bow}</div><div class="bow r">${bow}</div>`;
+}
+decor();
+
+addEventListener('resize', () => { size(); decor(); });
+size(); render(); requestAnimationFrame(tick);
+document.addEventListener('gesturestart', e => e.preventDefault());
+}
+</script>
+</body>
+</html>

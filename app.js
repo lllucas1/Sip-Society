@@ -263,18 +263,20 @@ const SKU = {'tea-s': 'TEA-S', 'tea-l': 'TEA-L', 'matcha-s': 'MTC-S', 'matcha-l'
 // Recipe (bill of materials). pack = units in what was bought (from the material list), use = per drink.
 // null = not known yet: shown as a gap, never guessed. Lucas overrides any cell; overrides live in finance/bom.
 const BOM = {
-  unit: {matcha: 'g', milk: 'ml', sugar: 'g', tea: 'sach', cups250: 'pc', cups500: 'pc', straws: 'pc'},
-  pack: {matcha: 80, milk: 10000, sugar: 2000, tea: null, cups250: 50, cups500: 50, straws: 100},
+  // cups: 200 ml for the small matcha, 350 ml paper cups (40 bought) for small tea + big matcha, 500 ml for big tea.
+  // cups200 has no price until it is added in Materials (item id cups200), so it shows as a gap
+  unit: {matcha: 'g', milk: 'ml', sugar: 'g', tea: 'sach', cups200: 'pc', papercups: 'pc', cups250: 'pc', cups500: 'pc', straws: 'pc'},
+  pack: {matcha: 80, milk: 10000, sugar: 2000, tea: null, cups200: null, papercups: 40, cups250: 50, cups500: 50, straws: 100},
   use: {
-    'tea-s':    {tea: .5, sugar: null, cups250: 1, straws: 1},
+    'tea-s':    {tea: .5, sugar: null, papercups: 1, straws: 1},
     'tea-l':    {tea: 1, sugar: null, cups500: 1, straws: 1},
-    'matcha-s': {matcha: 1.1, milk: null, sugar: null, cups250: 1, straws: 1},
-    'matcha-l': {matcha: 2, milk: null, sugar: null, cups500: 1, straws: 1}
+    'matcha-s': {matcha: 1.1, milk: null, sugar: null, cups200: 1, straws: 1},
+    'matcha-l': {matcha: 2, milk: null, sugar: null, papercups: 1, straws: 1}
   }
 };
 const BUCKET = 15 * 60000, NB = Math.round((SALE_END - SALE_START) / BUCKET);
 const DK = {CMP: 'CM%', CASHD: 'CASH Δ', TKT: 'AVG TKT', MA: 'MA3', RR: 'RR/h', NET: 'NET P&L'};
-const ING = Object.keys(BOM.unit);
+const ING = Object.keys(BOM.unit), ingName = id => id === 'papercups' ? 'cups350' : id;
 
 function deskData() {
   const T = totals(), F = S.finance || {}, ob = F.bom || {}, now = Date.now();
@@ -406,7 +408,7 @@ function desk() {
   const split = D.sku.map(k => `<div class="hb"><span class="nm">${esc(k.code)}</span><span class="tr2 big"><i class="cost${k.gaps.length ? ' gap' : ''}" style="width:${k.cogs / pmax * 100}%"></i><i class="mrg" style="width:${Math.max(0, k.cm) / pmax * 100}%"></i></span><span class="v">${esc(eur(k.cm))} · ${pc(k.cmp, 0)}</span></div>`).join('')
     + `<div class="lg"><span><i style="background:var(--blush-d)"></i>Cost per cup</span><span><i style="background:var(--matcha)"></i>Margin</span><span><i class="hatch"></i>Recipe incomplete</span></div>`;
   const ue = D.sku.map(k => `<tr class="tap" data-act="drow" data-id="${k.id}"><td><b>${esc(k.code)}</b></td><td class="n">${esc(eur(k.price))}</td><td class="n">${fx(k.cogs, 3)}${k.gaps.length ? '<sup>+?</sup>' : ''}</td><td class="n ${cls(k.cm)}">${fx(k.cm)}</td><td class="n">${pc(k.cmp)}</td><td class="n">${k.n}</td><td class="n">${esc(eur(k.rev))}</td></tr>
-    ${ui.deskRow === k.id ? `<tr class="fm"><td colspan="7">COGS = ${k.parts.map(p => `${p.id} ${fx(p.q, 2)} ${BOM.unit[p.id]} × ${fx(D.uc[p.id], 4)}`).join(' + ') || '0'} = <b>${fx(k.cogs, 3)}</b>${k.gaps.length ? ` · missing: ${k.gaps.join(', ')}` : ''}</td></tr>` : ''}`).join('');
+    ${ui.deskRow === k.id ? `<tr class="fm"><td colspan="7">COGS = ${k.parts.map(p => `${ingName(p.id)} ${fx(p.q, 2)} ${BOM.unit[p.id]} × ${fx(D.uc[p.id], 4)}`).join(' + ') || '0'} = <b>${fx(k.cogs, 3)}</b>${k.gaps.length ? ` · missing: ${k.gaps.map(ingName).join(', ')}` : ''}</td></tr>` : ''}`).join('');
   // 6 · where the money went: donut by category + spend by owner
   const catAmt = CATS.map(c => ({c, v: D.T.items.filter(i => (CATS.includes(i.cat) ? i.cat : 'stand') === c).reduce((s, i) => s + (i.paid != null ? +i.paid || 0 : i.status === 'buy' ? +i.plan || 0 : 0), 0)})).filter(x => x.v > 0);
   const ctot = catAmt.reduce((s, x) => s + x.v, 0); let acc = 0;
@@ -431,12 +433,12 @@ function desk() {
     <div class="pbar"><span style="width:${Math.min(100, prev / Math.max(prev, D.committed, 1) * 100)}%"></span><i style="left:${Math.min(100, D.committed / Math.max(prev, D.committed, 1) * 100)}%"></i></div>
     <div class="small muted" style="margin:2px 0 12px">Takings bar · the pink line is break-even (${esc(eur(D.committed))})</div>
     <div class="dt-h sm">Enough stock?</div>${need.map(x => { const f = x.have ? x.need / x.have : 0, over = x.have && x.need > x.have;
-      return `<div class="hb"><span class="nm">${esc(x.id)}</span><span class="tr2"><i style="width:${Math.min(100, f * 100)}%;background:${over ? 'var(--pink)' : 'var(--matcha)'}"></i></span><span class="v ${over ? 'dn' : ''}">${x.unk ? '? recipe' : `${fx(x.need, x.need % 1 ? 1 : 0)} / ${x.have ?? '?'} ${BOM.unit[x.id]}`}${over ? ' · short' : ''}</span></div>`; }).join('') || '<div class="muted small">Add some drinks above.</div>'}`;
+      return `<div class="hb"><span class="nm">${esc(ingName(x.id))}</span><span class="tr2"><i style="width:${Math.min(100, f * 100)}%;background:${over ? 'var(--pink)' : 'var(--matcha)'}"></i></span><span class="v ${over ? 'dn' : ''}">${x.unk ? '? recipe' : `${fx(x.need, x.need % 1 ? 1 : 0)} / ${x.have ?? '?'} ${BOM.unit[x.id]}`}${over ? ' · short' : ''}</span></div>`; }).join('') || '<div class="muted small">Add some drinks above.</div>'}`;
   // 8 · review, recipe, cash check
   const rv = deskReviews(D);
   const cell = (path, val, def) => `<input class="bin" data-bom="${path}" id="bom-${path.replace(/\//g, '-')}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="${def == null ? '?' : esc(def)}" autocomplete="off">`;
   const ov = (m, id) => D.ob.use && D.ob.use[m] && D.ob.use[m][id] != null ? D.ob.use[m][id] : null;
-  const bom = ING.map(id => `<tr><td><b>${id}</b> <small class="muted">${BOM.unit[id]}</small></td><td>${cell('pack/' + id, D.ob.pack && D.ob.pack[id] != null ? D.ob.pack[id] : null, BOM.pack[id])}</td><td class="n">${fx(D.uc[id], 4)}</td>
+  const bom = ING.map(id => `<tr><td><b>${ingName(id)}</b> <small class="muted">${BOM.unit[id]}</small></td><td>${cell('pack/' + id, D.ob.pack && D.ob.pack[id] != null ? D.ob.pack[id] : null, BOM.pack[id])}</td><td class="n">${fx(D.uc[id], 4)}</td>
     ${MENU.map(m => `<td>${cell('use/' + m.id + '/' + id, ov(m.id, id), BOM.use[m.id][id] === undefined ? 0 : BOM.use[m.id][id])}</td>`).join('')}</tr>`).join('');
   const clock = new Date().toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'});
   return `<section class="hello"><div><h1>Desk</h1><p>${esc(role(me))} · ${clock} · ${D.sold} sold${D.oow ? ` · ${D.oow} outside sale hours` : ''}</p></div>

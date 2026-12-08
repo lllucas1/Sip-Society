@@ -340,81 +340,131 @@ function deskReviews(D) {
 }
 const bucketLabel = i => new Date(SALE_START + i * BUCKET).toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'});
 
+const CATC = {ing: '#5e8c31', serve: '#d98f86', prep: '#c9a27e', money: '#f6cfa6', stand: '#e0679f', hyg: '#86ad3e'};
+const SKUC = {'tea-s': '#c9a27e', 'tea-l': '#8a5a33', 'matcha-s': '#86ad3e', 'matcha-l': '#2b4a32'};
+if (!ui.plan) ui.plan = ls.get('sip-plan', Object.fromEntries(MENU.map(m => [m.id, 10])));
+const setPlan = (id, v) => { ui.plan[id] = Math.max(0, Math.min(999, Math.round(v) || 0)); ls.set('sip-plan', ui.plan); };
 function desk() {
-  const D = deskData(), G = ui.gloss;
-  const L = c => `<span class="k" title="${esc(t('g_' + c))}">${esc(DK[c] || c)}${G ? `<em>${esc(t('g_' + c))}</em>` : ''}</span>`;
-  const Hd = c => `<span class="k" title="${esc(t('g_' + c))}">${esc(DK[c] || c)}</span>`;
-  const legend = cs => G ? `<dl class="gx">${cs.map(c => `<dt>${esc(DK[c] || c)}</dt><dd>${esc(t('g_' + c))}</dd>`).join('')}</dl>` : '';
+  const D = deskData(), G = ui.gloss, now = Date.now();
+  const L = c => `<span class="k" title="${esc(t('g_' + c))}">${esc(DK[c] || c)}</span>${G ? `<em class="gm">${esc(t('g_' + c))}</em>` : ''}`;
   const cls = n => n > 0 ? 'up' : n < 0 ? 'dn' : '';
   const cp = D.committed / CAP;
-  // ticker
+  const card = (title, body, x = '') => `<section class="card dc ${x}"><div class="dt-h">${title}</div>${body}</section>`;
+  // ticker chips
   const tk = [
     ['COMMIT', pc(cp), cp > .9 ? 'dn' : 'up'], ['NET', sg(D.net), cls(D.net)], ['BEP', D.bep + 'u', ''], ['TKT', fx(D.tkt), ''],
     ...D.sku.map(k => [null, `${k.code} CM ${fx(k.cm)}${k.gaps.length ? '*' : ''}`, cls(k.cm)]),
-    ['CASHD', sg(D.vr), D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'], ['INV', D.mLeft == null ? '—' : fx(D.mLeft, 1) + 'g MTC', '']
+    ['CASHD', sg(D.vr), D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'], ['INV', D.mLeft == null ? '—' : fx(D.mLeft, 1) + 'g matcha', '']
   ].map(([k, v, c]) => `<span class="ti">${k ? `<b>${esc(DK[k] || k)}</b>` : ''}<i class="${c}">${esc(v)}</i></span>`).join('');
-  // burn gauge (semicircle, 0..100% of the cap)
-  const P = f => { const a = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [100 + 80 * Math.cos(a), 100 - 80 * Math.sin(a)]; };
-  const arc = 'M20 100 A80 80 0 0 1 180 100', [tx1, ty1] = P(.9), cf = Math.min(100, cp * 100), sf = Math.min(100, D.T.spent / CAP * 100);
+  // 1 · cap gauge
+  const pt = f => { const a = Math.PI * (1 - Math.min(1, Math.max(0, f))); return [100 + 80 * Math.cos(a), 100 - 80 * Math.sin(a)]; };
+  const arc = 'M20 100 A80 80 0 0 1 180 100', [tx1, ty1] = pt(.9);
   const gauge = `<svg viewBox="0 0 200 122" class="gauge${cp > .9 ? ' hot' : ''}" role="img" aria-label="${esc(pc(cp))}">
-    <path d="${arc}" pathLength="100" class="g0"/><path d="${arc}" pathLength="100" class="g2" stroke-dasharray="${cf} 100"/><path d="${arc}" pathLength="100" class="g1" stroke-dasharray="${sf} 100"/>
+    <path d="${arc}" pathLength="100" class="g0"/><path d="${arc}" pathLength="100" class="g2" stroke-dasharray="${Math.min(100, cp * 100)} 100"/><path d="${arc}" pathLength="100" class="g1" stroke-dasharray="${Math.min(100, D.T.spent / CAP * 100)} 100"/>
     <line x1="${tx1}" y1="${ty1}" x2="${100 + (tx1 - 100) * 1.16}" y2="${100 + (ty1 - 100) * 1.16}" class="gt"/>
-    <text x="100" y="86" class="gv">${esc(pc(cp, 1))}</text><text x="100" y="108" class="gs">${esc(eur(D.committed))} / ${esc(eur(CAP))}</text></svg>`;
-  // velocity
-  const W = 600, H = 190, l = 28, r = 8, tp = 12, bt = 24, ymax = Math.max(4, ...D.b, ...D.ma.filter(x => x != null)), n = D.elapsed || 0;
-  const X = i => l + (i + .5) * (W - l - r) / NB, Y = v => H - bt - v / ymax * (H - bt - tp);
-  const pts = D.b.slice(0, n).map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    <text x="100" y="86" class="gv">${esc(pc(cp, 1))}</text><text x="100" y="108" class="gs">${esc(eur(D.committed))} / ${esc(eur(CAP))}</text></svg>
+    <div class="lg"><span><i style="background:var(--tea)"></i>Spent ${esc(eur(D.T.spent))}</span><span><i style="background:var(--tea-l)"></i>Still to buy ${esc(eur(D.T.toBuy))}</span><span><i style="background:var(--pink)"></i>90%</span></div>`;
+  const kp = `<div class="kp">
+    <div><small>${L('NET')}</small><b class="${cls(D.net)}">${esc(sg(D.net))}</b><span>${esc(eur(D.T.take))} − ${esc(eur(D.T.spent))}</span></div>
+    <div><small>${L('BEP')}</small><b>${D.bep}<u> drinks</u></b><span>${Math.max(0, D.bep - D.sold)} to go${D.eqMix ? ' · equal mix' : ''}</span></div>
+    <div><small>${L('RR')}</small><b>${D.rr == null ? '—' : fx(D.rr, 1)}</b><span>${D.rr && D.bep > D.sold && D.elapsed < NB ? 'break-even in ' + fx((D.bep - D.sold) / D.rr, 1) + ' h' : 'drinks / hour'}</span></div>
+    <div><small>${L('TKT')}</small><b>${esc(eur(D.tkt))}</b><span>${D.eqMix ? 'menu average' : D.sold + ' sold'}</span></div></div>`;
+  // 2 · takings vs break-even (cumulative, with projection at the current pace)
+  const W = PHONE.matches ? 360 : 600, H = PHONE.matches ? 230 : 210, l = 40, r = 10, tp = 14, bt = 26, span = SALE_END - SALE_START;
+  const ins = D.T.sales.filter(s => s.at >= SALE_START && s.at <= SALE_END).sort((a, b) => a.at - b.at);
+  let cum = 0; const steps = [[SALE_START, 0]]; ins.forEach(s => { steps.push([s.at, cum]); cum += Number(s.price) || 0; steps.push([s.at, cum]); });
+  const tEnd = Math.min(Math.max(now, SALE_START), SALE_END); if (ins.length) steps.push([Math.max(tEnd, ins.at(-1).at), cum]);
+  const revRate = D.done ? ins.filter(s => s.at >= SALE_START + (D.done - Math.min(4, D.done)) * BUCKET && s.at < SALE_START + D.done * BUCKET).reduce((a, s) => a + (Number(s.price) || 0), 0) / (Math.min(4, D.done) / 4) : 0;
+  const proj = now > SALE_START && now < SALE_END && revRate ? cum + revRate * (SALE_END - now) / 3600000 : null;
+  const ym = Math.max(10, D.committed, cum, proj || 0) * 1.12, TX = x => l + (x - SALE_START) / span * (W - l - r), TY = v => H - bt - v / ym * (H - bt - tp);
+  const cross = ins.length && cum >= D.committed ? (() => { let c = 0; for (const s of ins) { c += Number(s.price) || 0; if (c >= D.committed) return s.at; } })() : null;
+  const ticks = [0, 1, 2, 3, 4].map(h => SALE_START + h * 3600000 + 5 * 60000).filter(x => x <= SALE_END);
+  const cumChart = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Takings vs break-even">
+    ${[0, .5, 1].map(f => `<line x1="${l}" x2="${W - r}" y1="${TY(ym / 1.12 * f)}" y2="${TY(ym / 1.12 * f)}" class="grid"/><text x="${l - 6}" y="${TY(ym / 1.12 * f) + 4}" class="ax" text-anchor="end">${Math.round(ym / 1.12 * f)}</text>`).join('')}
+    ${ticks.map(x => `<text x="${TX(x)}" y="${H - 8}" class="ax" text-anchor="middle">${new Date(x).toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'})}</text>`).join('')}
+    <line x1="${l}" x2="${W - r}" y1="${TY(D.committed)}" y2="${TY(D.committed)}" class="bep"/><text x="${W - r}" y="${TY(D.committed) - 6}" class="bepl" text-anchor="end">break-even ${esc(eur(D.committed))}</text>
+    ${ins.length ? `<polygon points="${steps.map(([x, y]) => `${TX(x).toFixed(1)},${TY(y).toFixed(1)}`).join(' ')} ${TX(steps.at(-1)[0]).toFixed(1)},${TY(0)}" class="cuma"/><polyline points="${steps.map(([x, y]) => `${TX(x).toFixed(1)},${TY(y).toFixed(1)}`).join(' ')}" class="cum"/>` : ''}
+    ${proj != null ? `<line x1="${TX(now)}" y1="${TY(cum)}" x2="${TX(SALE_END)}" y2="${TY(proj)}" class="proj"/><text x="${TX(SALE_END) - 4}" y="${TY(proj) - 8}" class="projl" text-anchor="end">pace → ${esc(eur(proj))}</text>` : ''}
+    ${cross ? `<circle cx="${TX(cross)}" cy="${TY(D.committed)}" r="6" class="crs"/>` : ''}
+    ${!ins.length ? `<text x="${(W + l) / 2}" y="${H / 2}" class="np" text-anchor="middle">No sales yet · opens Thu 08:55</text>` : ''}</svg>`;
+  // 3 · sales speed per 15 min (bars + dotted moving average)
+  const ymax = Math.max(4, ...D.b), n = D.elapsed || 0, bw = (W - l - r) / NB;
+  const X = i => l + (i + .5) * bw, Y = v => H - bt - v / ymax * (H - bt - tp);
   const mpts = D.ma.slice(0, n).map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
-  const yt = [0, Math.round(ymax / 2), ymax];
-  const vel = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="VEL">
-    ${yt.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l - 6}" y="${Y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('')}
-    ${D.b.map((_, i) => i % 4 === 0 ? `<text x="${X(i)}" y="${H - 6}" class="ax" text-anchor="middle">${bucketLabel(i)}</text>` : '').join('')}
-    ${n ? `<polygon points="${X(0).toFixed(1)},${Y(0)} ${pts} ${X(n - 1).toFixed(1)},${Y(0)}" class="ar"/><polyline points="${pts}" class="ln"/>${mpts ? `<polyline points="${mpts}" class="ma"/>` : ''}
-      ${D.b.slice(0, n).map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === n - 1 ? 4 : 2.2}" class="${i === n - 1 ? 'pt last' : 'pt'}"><title>${bucketLabel(i)} · ${v}u</title></circle>`).join('')}` : ''}
-    ${!n || !D.b.some(Boolean) ? `<text x="${(W + l) / 2}" y="${H / 2}" class="np" text-anchor="middle">NO PRINTS${n ? '' : ' · OPENS ' + bucketLabel(0)}</text>` : ''}</svg>`;
-  // mix + tender
-  const mx = Math.max(1, ...D.sku.map(k => k.n));
-  const mix = D.sku.map(k => `<div class="mxr"><span class="k">${esc(k.code)}</span><span class="bar"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${(k.n - k.cash) / mx * 100}%"></i></span><span class="v">${k.n}u · ${esc(eur(k.rev))}</span></div>`).join('');
-  const cs = D.T.take ? D.T.cash / D.T.take : 0;
-  // unit economics
-  const ue = D.sku.map(k => `<tr class="tap" data-act="drow" data-id="${k.id}"><td class="k">${esc(k.code)}</td><td class="n">${fx(k.price)}</td><td class="n">${fx(k.cogs, 3)}${k.gaps.length ? '<sup>+?</sup>' : ''}</td><td class="n ${cls(k.cm)}">${fx(k.cm)}</td><td class="n ${cls(k.cm)}">${pc(k.cmp)}</td><td class="n">${k.n}</td><td class="n">${fx(k.rev)}</td></tr>
-    ${ui.deskRow === k.id ? `<tr class="bd"><td colspan="7">COGS = ${k.parts.map(p => `${p.id.toUpperCase()} ${fx(p.q, 2)}${BOM.unit[p.id]}×${fx(D.uc[p.id], 4)}`).join(' + ') || '0'} = ${fx(k.cogs, 3)}${k.gaps.length ? ` · GAP: ${k.gaps.map(g => g.toUpperCase()).join(', ')}` : ''}</td></tr>` : ''}`).join('');
-  // BOM editor
-  const cell = (path, val, def) => `<input class="bomin" data-bom="${path}" id="bom-${path.replace(/\//g, '-')}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="${def == null ? '?' : esc(def)}" autocomplete="off">`;
-  const ov = (m, id) => D.ob.use && D.ob.use[m] && D.ob.use[m][id] != null ? D.ob.use[m][id] : null;
-  const bom = ING.map(id => `<tr><td class="k">${id.toUpperCase()}<small>${BOM.unit[id]}</small></td><td>${cell('pack/' + id, D.ob.pack && D.ob.pack[id] != null ? D.ob.pack[id] : null, BOM.pack[id])}</td><td class="n">${fx(D.uc[id], 4)}</td>
-    ${MENU.map(m => `<td>${cell('use/' + m.id + '/' + id, ov(m.id, id), BOM.use[m.id][id] === undefined ? 0 : BOM.use[m.id][id])}</td>`).join('')}</tr>`).join('');
+  const vel = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Sales speed">
+    ${[0, Math.round(ymax / 2), ymax].map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${l - 6}" y="${Y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('')}
+    ${D.b.map((v, i) => `${i % 4 === 0 ? `<text x="${X(i)}" y="${H - 8}" class="ax" text-anchor="middle">${bucketLabel(i)}</text>` : ''}${i < n ? `<rect x="${(X(i) - bw * .36).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${(H - bt - Y(v)).toFixed(1)}" rx="4" class="${i === D.done ? 'bar now' : 'bar'}"><title>${bucketLabel(i)} · ${v}</title></rect>` : ''}`).join('')}
+    ${mpts ? `<polyline points="${mpts}" class="ma"/>` : ''}
+    ${!D.b.some(Boolean) ? `<text x="${(W + l) / 2}" y="${H / 2}" class="np" text-anchor="middle">No sales in the sale window yet</text>` : ''}</svg>`;
+  // 4 · mix + payment
+  const mx = Math.max(1, ...D.sku.map(k => k.n)), cs = D.T.take ? D.T.cash / D.T.take : 0;
+  const mix = D.sku.map(k => `<div class="hb"><span class="nm"><i style="background:${SKUC[k.id]}"></i>${esc(k.name)} ${esc(k.size)}</span><span class="tr2"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${(k.n - k.cash) / mx * 100}%"></i></span><span class="v">${k.n} · ${esc(eur(k.rev))}</span></div>`).join('')
+    + `<div class="hb tot"><span class="nm">${L('TND')}</span><span class="tr2"><i class="c" style="width:${cs * 100}%"></i><i class="w" style="width:${D.T.take ? (1 - cs) * 100 : 0}%"></i></span><span class="v">${pc(cs, 0)} / ${D.T.take ? pc(1 - cs, 0) : '—'}</span></div>
+    <div class="lg"><span><i style="background:var(--matcha)"></i>Cash ${esc(eur(D.T.cash))}</span><span><i style="background:var(--peach)"></i>Wero ${esc(eur(D.T.wero))}</span></div>`;
+  // 5 · price split into cost and margin, per drink
+  const pmax = Math.max(...MENU.map(m => m.price));
+  const split = D.sku.map(k => `<div class="hb"><span class="nm">${esc(k.code)}</span><span class="tr2 big"><i class="cost${k.gaps.length ? ' gap' : ''}" style="width:${k.cogs / pmax * 100}%"></i><i class="mrg" style="width:${Math.max(0, k.cm) / pmax * 100}%"></i></span><span class="v">${esc(eur(k.cm))} · ${pc(k.cmp, 0)}</span></div>`).join('')
+    + `<div class="lg"><span><i style="background:var(--blush-d)"></i>Cost per cup</span><span><i style="background:var(--matcha)"></i>Margin</span><span><i class="hatch"></i>Recipe incomplete</span></div>`;
+  const ue = D.sku.map(k => `<tr class="tap" data-act="drow" data-id="${k.id}"><td><b>${esc(k.code)}</b></td><td class="n">${esc(eur(k.price))}</td><td class="n">${fx(k.cogs, 3)}${k.gaps.length ? '<sup>+?</sup>' : ''}</td><td class="n ${cls(k.cm)}">${fx(k.cm)}</td><td class="n">${pc(k.cmp)}</td><td class="n">${k.n}</td><td class="n">${esc(eur(k.rev))}</td></tr>
+    ${ui.deskRow === k.id ? `<tr class="fm"><td colspan="7">COGS = ${k.parts.map(p => `${p.id} ${fx(p.q, 2)} ${BOM.unit[p.id]} × ${fx(D.uc[p.id], 4)}`).join(' + ') || '0'} = <b>${fx(k.cogs, 3)}</b>${k.gaps.length ? ` · missing: ${k.gaps.join(', ')}` : ''}</td></tr>` : ''}`).join('');
+  // 6 · where the money went: donut by category + spend by owner
+  const catAmt = CATS.map(c => ({c, v: D.T.items.filter(i => (CATS.includes(i.cat) ? i.cat : 'stand') === c).reduce((s, i) => s + (i.paid != null ? +i.paid || 0 : i.status === 'buy' ? +i.plan || 0 : 0), 0)})).filter(x => x.v > 0);
+  const ctot = catAmt.reduce((s, x) => s + x.v, 0); let acc = 0;
+  const donut = `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="Spend by category"><circle cx="60" cy="60" r="44" class="d0"/>
+    ${catAmt.map(x => { const f = x.v / (ctot || 1), seg = `<circle cx="60" cy="60" r="44" pathLength="100" stroke="${CATC[x.c]}" stroke-dasharray="${Math.max(0, f * 100 - .8)} 100" stroke-dashoffset="${-acc * 100}" class="d1"><title>${esc(t('c_' + x.c))} ${esc(eur(x.v))}</title></circle>`; acc += f; return seg; }).join('')}
+    <text x="60" y="58" class="dv">${esc(eur(ctot))}</text><text x="60" y="74" class="ds">committed</text></svg>
+    <div class="dl">${catAmt.sort((a, b) => b.v - a.v).map(x => `<div><i style="background:${CATC[x.c]}"></i><span>${esc(t('c_' + x.c))}</span><b>${esc(eur(x.v))}</b><small>${pc(x.v / (ctot || 1), 0)}</small></div>`).join('') || `<div class="muted">Nothing priced yet</div>`}</div></div>`;
+  const own = P.map(p => ({p, paid: D.T.items.filter(i => i.who === p.id).reduce((s, i) => s + (+i.paid || 0), 0), open: D.T.items.filter(i => i.who === p.id && i.status === 'buy' && i.paid == null).reduce((s, i) => s + (+i.plan || 0), 0)})).filter(x => x.paid + x.open > 0);
+  const omax = Math.max(1, ...own.map(x => x.paid + x.open));
+  const owners = own.map(x => `<div class="hb"><span class="nm">${av(x.p.id, 'xs')}${esc(x.p.name)}</span><span class="tr2"><i style="width:${x.paid / omax * 100}%;background:var(--tea)"></i><i style="width:${x.open / omax * 100}%;background:var(--tea-l)"></i></span><span class="v">${esc(eur(x.paid))}${x.open ? ` + ${esc(eur(x.open))}` : ''}</span></div>`).join('')
+    + `<div class="lg"><span><i style="background:var(--tea)"></i>Paid (reimburse Fri)</span><span><i style="background:var(--tea-l)"></i>Still to buy</span></div>`;
+  // 7 · what-if planner: how many of each drink → takings, profit, stock check
+  const pl = ui.plan, pq = id => +pl[id] || 0, pn = MENU.reduce((s, m) => s + pq(m.id), 0);
+  const prev = MENU.reduce((s, m) => s + pq(m.id) * m.price, 0), pprof = prev - D.committed;
+  const need = ING.map(id => ({id, need: MENU.reduce((s, m) => { const q = D.use(m.id, id); return s + (q ? q * pq(m.id) : 0); }, 0), have: D.pack(id), unk: MENU.some(m => pq(m.id) && D.use(m.id, id) === null)})).filter(x => x.need > 0 || x.unk);
+  const planner = `<div class="pl">${MENU.map(m => `<div class="pst"><span class="nm"><i style="background:${SKUC[m.id]}"></i>${esc(m.name)} ${esc(m.size)}<small>${esc(eur(m.price))}</small></span>
+      <button class="sb" data-act="plan" data-id="${m.id}" data-d="-5" aria-label="−5">−5</button><button class="sb" data-act="plan" data-id="${m.id}" data-d="-1" aria-label="−1">−</button>
+      <input class="pin" id="plan-${m.id}" data-plan="${m.id}" inputmode="numeric" value="${pq(m.id)}" aria-label="${esc(m.name + ' ' + m.size)}">
+      <button class="sb" data-act="plan" data-id="${m.id}" data-d="1" aria-label="+1">+</button><button class="sb" data-act="plan" data-id="${m.id}" data-d="5" aria-label="+5">+5</button></div>`).join('')}
+    <div class="pa"><button class="chip" data-act="planset" data-id="sold">Use sold so far</button><button class="chip" data-act="planset" data-id="bep">Just break even</button><button class="chip" data-act="planset" data-id="zero">Reset</button></div></div>
+    <div class="po"><div><small>Drinks</small><b>${pn}</b></div><div><small>Takings</small><b>${esc(eur(prev))}</b></div><div class="${pprof >= 0 ? 'ok' : 'bad'}"><small>Profit</small><b>${esc(sg(pprof))}</b></div></div>
+    <div class="pbar"><span style="width:${Math.min(100, prev / Math.max(prev, D.committed, 1) * 100)}%"></span><i style="left:${Math.min(100, D.committed / Math.max(prev, D.committed, 1) * 100)}%"></i></div>
+    <div class="small muted" style="margin:2px 0 12px">Takings bar · the pink line is break-even (${esc(eur(D.committed))})</div>
+    <div class="dt-h sm">Enough stock?</div>${need.map(x => { const f = x.have ? x.need / x.have : 0, over = x.have && x.need > x.have;
+      return `<div class="hb"><span class="nm">${esc(x.id)}</span><span class="tr2"><i style="width:${Math.min(100, f * 100)}%;background:${over ? 'var(--pink)' : 'var(--matcha)'}"></i></span><span class="v ${over ? 'dn' : ''}">${x.unk ? '? recipe' : `${fx(x.need, x.need % 1 ? 1 : 0)} / ${x.have ?? '?'} ${BOM.unit[x.id]}`}${over ? ' · short' : ''}</span></div>`; }).join('') || '<div class="muted small">Add some drinks above.</div>'}`;
+  // 8 · review, recipe, cash check
   const rv = deskReviews(D);
+  const cell = (path, val, def) => `<input class="bin" data-bom="${path}" id="bom-${path.replace(/\//g, '-')}" inputmode="decimal" value="${val == null ? '' : esc(val)}" placeholder="${def == null ? '?' : esc(def)}" autocomplete="off">`;
+  const ov = (m, id) => D.ob.use && D.ob.use[m] && D.ob.use[m][id] != null ? D.ob.use[m][id] : null;
+  const bom = ING.map(id => `<tr><td><b>${id}</b> <small class="muted">${BOM.unit[id]}</small></td><td>${cell('pack/' + id, D.ob.pack && D.ob.pack[id] != null ? D.ob.pack[id] : null, BOM.pack[id])}</td><td class="n">${fx(D.uc[id], 4)}</td>
+    ${MENU.map(m => `<td>${cell('use/' + m.id + '/' + id, ov(m.id, id), BOM.use[m.id][id] === undefined ? 0 : BOM.use[m.id][id])}</td>`).join('')}</tr>`).join('');
   const clock = new Date().toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit'});
-  return `<div class="desk">
-  <div class="dh"><span class="live ${syncState === 'on' ? 'on' : ''}"></span><b>SIP/FIN</b><span class="dim">RF · LUCAS · ${clock} LUX · ${D.sold} PRINTS${D.oow ? ` · ${D.oow} ${DK.OOW || 'OOW'}` : ''}</span><span class="sp"></span><button class="q${G ? ' on' : ''}" data-act="gloss" aria-pressed="${!!G}" aria-label="Glossary">?</button></div>
+  return `<section class="hello"><div><h1>Desk</h1><p>${esc(role(me))} · ${clock} · ${D.sold} sold${D.oow ? ` · ${D.oow} outside sale hours` : ''}</p></div>
+    <button class="btn ghost q${G ? ' on' : ''}" data-act="gloss" aria-pressed="${!!G}" style="align-self:end">${G ? 'Hide meanings' : '? Meanings'}</button></section>
+  <div class="desk">
   <div class="tape"><div class="tr">${tk}${tk}</div></div>
   <div class="dg">
-    <section class="pn gp"><h3>${L('COMMIT')} / ${L('CAP')}</h3>${gauge}<div class="lg"><span><i class="s1"></i>SPENT ${esc(eur(D.T.spent))}</span><span><i class="s2"></i>OPEN ${esc(eur(D.T.toBuy))}</span></div></section>
-    <section class="pn kp">
-      <div><h3>${L('NET')}</h3><b class="${cls(D.net)}">${esc(sg(D.net))}</b><small>REV ${esc(eur(D.T.take))} − SPENT ${esc(eur(D.T.spent))}</small></div>
-      <div><h3>${L('BEP')}</h3><b>${D.bep}<u>u</u></b><small>${esc(eur(D.committed))} ÷ ${fx(D.tkt)} ${D.eqMix ? 'MIX=EQ' : 'TKT'} · ${Math.max(0, D.bep - D.sold)}u to go</small></div>
-      <div><h3>${L('RR')}</h3><b>${D.rr == null ? '—' : fx(D.rr, 1)}</b><small>${D.rr && D.bep > D.sold && D.elapsed < NB ? 'ETA BEP ' + fx((D.bep - D.sold) / D.rr, 1) + 'h' : 'last 60 min'}</small></div>
-      <div><h3>${L('TKT')}</h3><b>${fx(D.tkt)}</b><small>${D.eqMix ? 'MIX=EQ (no prints)' : D.sold + 'u realised'}</small></div>
-    </section>
-    <section class="pn wide"><h3>${L('VEL')} <span class="dim">u / 15 min</span> · <span class="lgma">${L('MA')}</span></h3>${vel}</section>
-    <section class="pn"><h3>${L('MIX')} · ${L('TND')}</h3>${mix}
-      <div class="mxr tnd"><span class="k">TND</span><span class="bar"><i class="c" style="width:${cs * 100}%"></i><i class="w" style="width:${D.T.take ? (1 - cs) * 100 : 0}%"></i></span><span class="v">${pc(cs, 0)} / ${D.T.take ? pc(1 - cs, 0) : '—'}</span></div>
-      <div class="lg"><span><i class="c"></i>CASH ${esc(eur(D.T.cash))}</span><span><i class="w"></i>WERO ${esc(eur(D.T.wero))}</span></div></section>
-    <section class="pn wide"><h3>UNIT ECON <span class="dim">tap a row for the formula</span></h3>
-      <div class="sx"><table class="dt"><thead><tr><th>SKU</th><th class="n">${Hd('PX')}</th><th class="n">${Hd('COGS')}</th><th class="n">${Hd('CM')}</th><th class="n">${Hd('CMP')}</th><th class="n">${Hd('Q')}</th><th class="n">${Hd('REV')}</th></tr></thead><tbody>${ue}</tbody></table></div>${legend(['PX', 'COGS', 'CM', 'CMP', 'Q', 'REV'])}</section>
-    <section class="pn"><h3>DESK REVIEW</h3><ul class="rv">${rv.map(x => `<li class="${x.c}"><i>${x.c === 'up' ? '▲' : x.c === 'dn' ? '▼' : '■'}</i>${esc(x.x)}</li>`).join('')}</ul></section>
-    <section class="pn wide"><h3>${L('BOM')} <span class="dim">grey = default · ? = unknown · type to override, clear to reset</span></h3>
-      <div class="sx"><table class="dt bom"><thead><tr><th>ING</th><th>PACK</th><th class="n">€/U</th>${MENU.map(m => `<th>${esc(SKU[m.id])}</th>`).join('')}</tr></thead><tbody>${bom}</tbody></table></div></section>
-    <section class="pn"><h3>RECON <span class="dim">${L('CASHD')}</span></h3>
-      <div class="rc"><span>FLOAT</span><b>${esc(eur(FLOAT))}</b><span>+ CASH SALES</span><b>${esc(eur(D.T.cash))}</b><span>= EXPECTED</span><b>${esc(eur(D.expCash))}</b></div>
-      <label class="rcin"><span>COUNTED</span><input class="bomin" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></label>
-      <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${L('VAR')} ${esc(sg(D.vr))}${D.vr == null ? '' : ` · ${pc(D.vr / D.expCash)}${Math.abs(D.vr) > .5 ? ' · OUTSIDE ±0.50' : ' · OK'}`}</div></section>
+    ${card(`Spending cap <span class="muted">· ${L('COMMIT')} / ${L('CAP')}</span>`, gauge)}
+    ${card('Key numbers', kp)}
+    ${card(`Takings vs break-even <span class="muted">· ${D.T.take >= D.committed && D.sold ? 'cleared ✓' : esc(eur(Math.max(0, D.committed - D.T.take))) + ' to go'}</span>`, cumChart, 'wide')}
+    ${card(`Sales speed <span class="muted">· ${L('VEL')} per 15 min · dotted = ${L('MA')}</span>`, vel, 'wide')}
+    ${card(`Drink mix <span class="muted">· ${L('MIX')}</span>`, mix)}
+    ${card(`Price split <span class="muted">· ${L('COGS')} vs ${L('CM')}</span>`, split)}
+    ${card(`Unit economics <span class="muted">· tap a row for the formula</span>`, `<div class="sx"><table class="ut"><thead><tr><th></th><th class="n">${L('PX')}</th><th class="n">${L('COGS')}</th><th class="n">${L('CM')}</th><th class="n">${L('CMP')}</th><th class="n">${L('Q')}</th><th class="n">${L('REV')}</th></tr></thead><tbody>${ue}</tbody></table></div>`, 'wide')}
+    ${card('Where the money went', donut)}
+    ${card('Spend by owner', owners)}
+    ${card('What-if planner <span class="muted">· only on this iPad</span>', planner, 'wide')}
+    ${card('Desk review', `<ul class="rv">${rv.map(x => `<li class="${x.c}"><i>${x.c === 'up' ? '▲' : x.c === 'dn' ? '▼' : '●'}</i>${esc(x.x)}</li>`).join('')}</ul>`)}
+    ${card(`Cash check <span class="muted">· ${L('CASHD')}</span>`, `<div class="rc"><span>Float</span><b>${esc(eur(FLOAT))}</b><span>+ cash sales</span><b>${esc(eur(D.T.cash))}</b><span>= should be in the box</span><b>${esc(eur(D.expCash))}</b></div>
+      <label class="rcin"><span>Counted</span><span class="euro"><input class="in" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></span></label>
+      <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${D.vr == null ? 'Type the counted cash to check the box' : `${L('VAR')} ${esc(sg(D.vr))} · ${pc(D.vr / D.expCash)} · ${Math.abs(D.vr) > .5 ? 'recount with a 2nd person' : 'box is right ✓'}`}</div>`)}
+    ${card(`Recipe <span class="muted">· ${L('BOM')} · grey = default, ? = unknown, clear a box to reset</span>`, `<div class="sx"><table class="ut bom"><thead><tr><th></th><th>Pack</th><th class="n">€/unit</th>${MENU.map(m => `<th>${esc(SKU[m.id])}</th>`).join('')}</tr></thead><tbody>${bom}</tbody></table></div>`, 'wide')}
   </div></div>`;
 }
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.bom) { const v = el.value.trim(), n = num(v), p = 'finance/bom/' + el.dataset.bom; if (v === '' || n == null) DB.remove(p); else DB.set(p, n); }
+  if (el.dataset.plan) { setPlan(el.dataset.plan, num(el.value)); render(); }
   if (el.dataset.recon) { const v = el.value.trim(), n = num(v); if (v === '' || n == null) DB.remove('finance/recon'); else DB.set('finance/recon', {counted: n, at: Date.now(), by: me}); }
 });
 
@@ -523,6 +573,15 @@ document.addEventListener('click', ev => {
     case 'edel': if (ui.delArm) { DB.remove('items/' + edit.id); log('removed', {x: S.items[edit.id] ? S.items[edit.id].name : edit.name}); ui.delArm = false; closeSheet(); toast(t('t_deleted')); } else { ui.delArm = true; grabEdit(); drawItem(); } break;
     case 'close': closeSheet(); break;
     case 'gloss': ui.gloss = !ui.gloss; render(); break;
+    case 'plan': setPlan(id, (+ui.plan[id] || 0) + +b.dataset.d); render(); break;
+    case 'planset': { const T = totals(), c = T.spent + T.toBuy;
+      if (id === 'zero') MENU.forEach(m => setPlan(m.id, 0));
+      if (id === 'sold') MENU.forEach(m => setPlan(m.id, T.sales.filter(s => s.m === m.id).length));
+      if (id === 'bep') { const cur = MENU.reduce((a, m) => a + (+ui.plan[m.id] || 0) * m.price, 0);
+        // keep the current mix and scale it up or down to just cover the spend; no mix yet → equal numbers of each
+        if (cur > 0) MENU.forEach(m => setPlan(m.id, Math.ceil((+ui.plan[m.id] || 0) * c / cur)));
+        else { const k = Math.ceil(c / MENU.reduce((a, m) => a + m.price, 0)); MENU.forEach(m => setPlan(m.id, k)); } }
+      render(); break; }
     case 'drow': ui.deskRow = ui.deskRow === id ? null : id; render(); break;
     case 'pay': ui.pay = id; ls.set('sip-pay', id); sale(true); break;
     case 'sell': { const m = MENU.find(x => x.id === id); DB.push('sales', {m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()});

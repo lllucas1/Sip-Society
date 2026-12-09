@@ -305,7 +305,7 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 .hero{left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(40px,9vw,140px);--z:1.1}
 .hero .drink{animation:rise 1.6s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
 @keyframes rise{from{opacity:0;translate:0 70px;scale:.94}60%{opacity:1}to{opacity:1;translate:0 0;scale:1}}
-.hero .glass>img{filter:sepia(.12) saturate(1.06) brightness(.97) contrast(1.05) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
+.hero .glass>img{filter:saturate(1.02) brightness(.98) contrast(1.03) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
 /* warm room light wraps round the edge of each cup */
 .hero .glass::before{content:"";position:absolute;inset:-6% -12% 10%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,130,.28),transparent);filter:blur(10px)}
 .hero .glass::after{left:2%;right:2%;bottom:-10px;height:22px;background:radial-gradient(closest-side,rgba(8,2,0,.9),rgba(8,2,0,.4) 55%,transparent)}
@@ -316,7 +316,7 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 body.still .hero .glass{animation:bob 5s ease-in-out infinite;animation-delay:var(--td,0s)}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
 /* the milk in the matcha would glow white against the warm room: give it the room's colour */
-.glass[data-k=matcha]>img{filter:sepia(.24) saturate(1.04) brightness(.9) contrast(1.06) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
+.glass[data-k=matcha]>img{filter:sepia(.08) brightness(.95) contrast(1.03) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
 @media (prefers-reduced-motion:reduce){.sweep::before,.hero .drink{animation:none}}
 </style>
 </head>
@@ -409,6 +409,7 @@ if (KEY && window.SIP_FIREBASE) {
 let swapFl = null; // set when the picked flavour changes, so only then the new photo animates in
 function glass(m, h, f) {
   const [s, l] = byKind(m.kind), src = (f && cuts[m.kind + '-' + f]) || cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
+  if (m.kind === 'matcha' && !src && !((f && photos[m.kind + '-' + f]) || photos[m.id])) h = `calc(${h} * 1.2)`; // the matcha photo includes a tall straw; this keeps both cups the same real size
   h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks float out of step with each other
   if (src) return `<div class="glass" data-k="${m.kind}" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
   const ph = (f && photos[m.kind + '-' + f]) || photos[m.id];
@@ -441,13 +442,13 @@ const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button c
 const afterLogo = 'left:max(200px,calc(env(safe-area-inset-left) + 200px));top:max(44px,env(safe-area-inset-top))';
 
 function home() {
-  const L = land(), hL = L ? '46vh' : '37vh';
+  const L = land(), hL = L ? '41vh' : '34vh';
   const drink = (k, i) => { const [s, l] = byKind(k);
     return `<button class="drink" data-act="kind" data-id="${k}" aria-label="${esc(NAME[k])}" style="--d:${.25 + i * .22}s">${glass(l, hL)}
       <div class="card"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
       <div class="p"><span><span>${esc(s.size)}</span>${esc(eur(s.price))}</span><span><span>${esc(l.size)}</span>${esc(eur(l.price))}</span></div></div></button>`; };
   return `${logo}${langs()}
-    <div class="layer hero-head in" data-move="hero-head" style="top:${L ? 'max(76px,9vh)' : 'max(250px,22vh)'};--d:.05s">
+    <div class="layer hero-head in" data-move="hero-head" style="top:${L ? 'max(58px,7vh)' : 'max(250px,22vh)'};--d:.05s">
       <h1>${esc(t('head'))}</h1><p class="lead">${esc(t('tap'))}</p></div>
     <div class="layer hero" data-move="hero-drinks" style="bottom:${L ? '6%' : '9%'}">${drink('tea', 0)}${drink('matcha', 1)}</div>
     ${basket()}`;

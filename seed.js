@@ -18,6 +18,14 @@ window.SIP_MENU = [
   {id:'matcha-s', kind:'matcha', name:'Matcha',   size:'200 ml', price:2.00},
   {id:'matcha-l', kind:'matcha', name:'Matcha',   size:'350 ml', price:3.00}
 ];
+// Flavours are names only: every flavour of a drink costs the same per size.
+window.SIP_FLAVOURS = {tea: ['Pêche', 'Citron', 'Hibiscus'], matcha: ['Classique', 'Fraise']};
+// Live menu: the Desk writes prices to menu/<id>/price; every page passes that node here so the
+// till, the customer display, the Money tab and the Desk all use the same prices. Empty = default.
+(function () {
+  const base = window.SIP_MENU.map(m => m.price);
+  window.SipMenu = v => { v = v || {}; window.SIP_MENU.forEach((m, i) => { const p = v[m.id] && +v[m.id].price; m.price = p > 0 ? p : base[i]; }); };
+})();
 window.SIP_CATS = [
   ['ing','Ingredients'],['serve','Serving'],['prep','Prep tools'],['money','Money'],['stand','Stand'],['hyg','Hygiene']
 ];

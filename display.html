@@ -325,6 +325,7 @@ if (KEY && window.SIP_FIREBASE) {
   db.ref('.info/connected').on('value', s => $('#dot').classList.toggle('off', !s.val()));
   // the Wero QR only lives in the team database, never in the public code
   root.child('items/wero/img').on('value', s => { const v = s.val(); if (v && String(v).startsWith('data:image/')) { wero = v; ls.set('sip-wero', v); if (st.screen === 'wero' || st.screen === 'pay') render(); } });
+  root.child('menu').on('value', s => { window.SipMenu(s.val()); if (quiet()) render(); });
   root.child('display/photos').on('value', s => { photos = s.val() || {}; ls.set('sip-photos', photos); if (quiet()) render(); });
   root.child('display/cuts').on('value', s => { cuts = s.val() || {}; ls.set('sip-cuts', cuts); if (quiet()) render(); });
 }

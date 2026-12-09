@@ -45,7 +45,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}, board: v.board || {}}; }
+function norm(v) { v = v || {}; return {menu: v.menu || {}, items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}, board: v.board || {}}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -120,6 +120,7 @@ function topbar() {
 
 /* ---------- render ---------- */
 function render() {
+  window.SipMenu(S && S.menu); // live prices from the Desk
   topbar();
   if (!ui.loaded) return;
   if (!me) return pick();
@@ -463,12 +464,14 @@ function desk() {
     ${card(`Cash check <span class="muted">· ${L('CASHD')}</span>`, `<div class="rc"><span>Float</span><b>${esc(eur(FLOAT))}</b><span>+ cash sales</span><b>${esc(eur(D.T.cash))}</b><span>= should be in the box</span><b>${esc(eur(D.expCash))}</b></div>
       <label class="rcin"><span>Counted</span><span class="euro"><input class="in" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></span></label>
       <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${D.vr == null ? 'Type the counted cash to check the box' : `${L('VAR')} ${esc(sg(D.vr))} · ${pc(D.vr / D.expCash)} · ${Math.abs(D.vr) > .5 ? 'recount with a 2nd person' : 'box is right ✓'}`}</div>`)}
+    ${card(`Menu prices <span class="muted">· change a price here and the till, the customer display and finance all follow · clear a box to reset</span>`, `<div class="sx"><table class="ut"><tbody>${MENU.map(m => `<tr><td><b>${esc(SKU[m.id])}</b> <small class="muted">${esc(m.name)} ${esc(m.size)}</small></td><td><input class="bin" data-price="${m.id}" inputmode="decimal" value="${S.menu[m.id] && S.menu[m.id].price != null ? esc(S.menu[m.id].price) : ''}" placeholder="${esc(m.price.toFixed(2))}" autocomplete="off"></td></tr>`).join('')}</tbody></table><p class="muted small">Flavours: tea ${esc(window.SIP_FLAVOURS.tea.join(', '))} · matcha ${esc(window.SIP_FLAVOURS.matcha.join(', '))} (same price per size)</p></div>`, 'wide')}
     ${card(`Recipe <span class="muted">· ${L('BOM')} · grey = default, ? = unknown, clear a box to reset</span>`, `<div class="sx"><table class="ut bom"><thead><tr><th></th><th>Pack</th><th class="n">€/unit</th>${MENU.map(m => `<th>${esc(SKU[m.id])}</th>`).join('')}</tr></thead><tbody>${bom}</tbody></table></div>`, 'wide')}
   </div></div>`;
 }
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.bom) { const v = el.value.trim(), n = num(v), p = 'finance/bom/' + el.dataset.bom; if (v === '' || n == null) DB.remove(p); else DB.set(p, n); }
+  if (el.dataset.price) { const v = el.value.trim(), n = num(v), p = 'menu/' + el.dataset.price; if (v === '' || !(n > 0)) DB.remove(p); else DB.set(p, {price: Math.round(n * 100) / 100, at: Date.now(), by: me}); }
   if (el.dataset.plan) { setPlan(el.dataset.plan, num(el.value)); render(); }
   if (el.dataset.recon) { const v = el.value.trim(), n = num(v); if (v === '' || n == null) DB.remove('finance/recon'); else DB.set('finance/recon', {counted: n, at: Date.now(), by: me}); }
 });

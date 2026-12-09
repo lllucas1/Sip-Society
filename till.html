@@ -169,9 +169,10 @@ if (KEY && window.SIP_FIREBASE) {
   const db = firebase.database(); root = db.ref('t/' + KEY);
   db.ref('.info/connected').on('value', s => { S.conn = s.val(); render(); });
   const sub = (p, k) => root.child(p).on('value', s => { S[k] = s.val() || (k === 'recon' ? null : {}); S.loaded++;
+    if (k === 'menu') window.SipMenu(S.menu);
     if (k === 'orders') { const open = list(S.orders).filter(o => o.st === 'new').map(o => o.id); if (known && open.some(id => !known.includes(id))) chime(); known = open; }
     render(); });
-  sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('display/photos', 'photos'); sub('display/cuts', 'cuts');
+  sub('menu', 'menu'); sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('display/photos', 'photos'); sub('display/cuts', 'cuts');
   setInterval(render, 30000); // refresh the "x min ago" labels
 }
 

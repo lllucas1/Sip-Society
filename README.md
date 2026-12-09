@@ -10,9 +10,7 @@ The team's own photos, uploaded in the till, replace them.
 | File | Photo | Source |
 |---|---|---|
 | img/menu/matcha-classic.webp | Iced matcha latte, Gaia&Co | [Unsplash](https://unsplash.com/photos/VKWjhlgFFwc) |
-| img/menu/matcha-strawberry.webp | Matcha strawberry latte, Lala Azizli | [Unsplash](https://unsplash.com/photos/UFgB4e7JA1g) |
-| img/menu/tea-peach.webp | Peach iced tea, Sóc Năng Động | [Pexels](https://www.pexels.com/photo/33573170/) |
-| img/menu/tea-lemon.webp | Iced lemon tea with mint, Dilara | [Pexels](https://www.pexels.com/photo/30254785/) |
-| img/menu/tea-hibiscus.webp | Red iced tea, Nahima Aparicio | [Unsplash](https://unsplash.com/photos/NlzElAtZWt8) |
+| img/menu/matcha-strawberry.webp | Iced matcha with strawberry, Gaia&Co | [Unsplash](https://unsplash.com/photos/Grhq_zQAVdA) |
+| img/menu/tea-peach.webp, tea-lemon.webp, tea-hibiscus.webp | Iced tea in a plastic cup, Phil Hearing; one photo, the tea's colour adjusted per flavour | [Unsplash](https://unsplash.com/photos/yJwy8Bw5RD8) |
 | img/room.jpg | Christmas room, Vitaly Gariev | Unsplash |
 | img/wood.jpg | Table wood, Jon Moore | Unsplash |

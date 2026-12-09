@@ -79,7 +79,7 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .drink{position:relative;display:flex;flex-direction:column;align-items:center;transition:scale .18s var(--out)}
 .drink:active{scale:.97}
 .glass{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.glass>img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.glass>img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35)) sepia(.12) saturate(1.08) brightness(.95)}
 /* home: the flavours take turns, cross-fading in place */
 .glass.rot{aspect-ratio:.72}
 .glass.rot>img{position:absolute;bottom:0;left:50%;translate:-50% 0;opacity:0;scale:.94;transform-origin:50% 100%;transition:opacity 1s ease,scale 1.2s var(--out)}
@@ -380,12 +380,14 @@ if (KEY && window.SIP_FIREBASE) {
 // else the stand-in photo of the flavour f; without f (home) every flavour's photo takes a turn
 let swapFl = null; // set when the picked flavour changes, so only then the new photo animates in
 function glass(m, h, f) {
-  const [s, l] = byKind(m.kind), src = cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
+  const [s, l] = byKind(m.kind), src = (f && cuts[m.kind + '-' + f]) || cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
   h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks float out of step with each other
   if (src) return `<div class="glass" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
-  if (photos[m.id]) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
+  const ph = (f && photos[m.kind + '-' + f]) || photos[m.id];
+  if (ph) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(ph)}" alt=""></div></div>`;
+  if (false) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
   if (f) return `<div class="glass" style="height:${h}"><img class="${swapFl === m.kind ? 'swap' : ''}" src="${esc(sipPhoto(m.kind, f))}" alt=""></div>`;
-  const fls = [...new Set((M.fl[m.kind] || []).map(x => sipPhoto(m.kind, x.id)))];
+  const fls = [...new Set((M.fl[m.kind] || []).map(x => cuts[m.kind + '-' + x.id] || sipPhoto(m.kind, x.id)))];
   if (!fls.length) fls.push(sipPhoto(m.kind));
   return `<div class="glass${fls.length > 1 ? ' rot' : ''}" style="height:${h}">${fls.map((p, i) => `<img class="${i === rotAt(m.kind, fls.length) ? 'on' : ''}" src="${esc(p)}" alt="">`).join('')}</div>`;
 }
@@ -400,7 +402,8 @@ setInterval(() => {
 // thanks screen: the flavour that was just ordered, else the one on show
 const cupSrc = k => { const [s, l] = byKind(k), c = (st.order && st.order.items || st.cart).find(x => (mById(x.m) || {}).kind === k);
   const fls = (M.fl[k] || []).map(x => x.id);
-  return cuts[l.id] || cuts[s.id] || sipPhoto(k, c && c.f || fls[(rot[k] || 0) % (fls.length || 1)]); };
+  const f = c && c.f || fls[(rot[k] || 0) % (fls.length || 1)];
+  return cuts[k + '-' + f] || cuts[l.id] || cuts[s.id] || sipPhoto(k, f); };
 
 /* ---------- views ---------- */
 const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + c.p * c.q, 0) * 100) / 100;

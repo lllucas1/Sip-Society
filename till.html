@@ -169,7 +169,8 @@ tr.tot td{font-weight:700;border-bottom:0}
 .sx{width:40px;height:40px;border-radius:12px;color:var(--mute);font-size:18px;background:var(--paper2)}
 .sx.arm{background:var(--red);color:#fff;width:auto;padding:0 10px;font-size:14px;font-weight:700}
 .log{max-height:340px;overflow:auto;-webkit-overflow-scrolling:touch}
-.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.photos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.slot img.stock{object-fit:contain;padding:8px 8px 44px;opacity:.4;filter:grayscale(.5)}.slot .cam{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;pointer-events:none}
 .slot{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:15px;border:2px dashed #c9a27e}
 .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .slot.cut{background:#3b2618}.slot.cut img{object-fit:contain;padding:8px 8px 44px}
@@ -258,7 +259,7 @@ const W = {
     paid:'Paid', cancel:'Cancel', sure:'Sure?', weroChk:'Check the Wero notification on the phone first', cashChk:'Take the cash, then tap Paid', ago:'{n} min ago', now:'just now',
     quick:'Quick sale (no display)', cash:'Cash', wero:'Wero', takings:'Takings', drinks:'Drinks', box:'Cash box should hold', boxS:'€{f} float + cash sales',
     profit:'Profit so far', profitS:'takings − spent on materials', spent:'Spent', perDrink:'Per drink', drink:'Drink', size:'Size', qty:'Qty', rev:'Revenue',
-    log:'Sales', del:'Delete', done:'Done orders', reopen:'Reopen', export:'Excel', price:'Price', teamApp:'Team app', voided:'Cancelled', dispLink:'Display', arrange:'✥ Arrange', arranged:'✓ Done', resetL:'Reset layout', resetAll:'↺ Reset all sales', resetOne:'Reset {x}', tapAgain:'Tap again to reset', t_reset:'Sales reset: {x}', allSales:'all sales', photos:'Display photos', photosS:'Tap a slot to add a photo. The drink is cut out of its background so it stands on the display’s table. The first one takes about a minute.',
+    log:'Sales', del:'Delete', done:'Done orders', reopen:'Reopen', export:'Excel', price:'Price', teamApp:'Team app', voided:'Cancelled', dispLink:'Display', arrange:'✥ Arrange', arranged:'✓ Done', resetL:'Reset layout', resetAll:'↺ Reset all sales', resetOne:'Reset {x}', tapAgain:'Tap again to reset', t_reset:'Sales reset: {x}', allSales:'all sales', photos:'Display photos', photosS:'Take a photo of each of your real cups (side-on, plain background, good light). It is cut out and replaces the stock photo on the display. The first one takes about a minute.',
     remove:'Remove', small:'small', large:'large', flav:'Flavour', perFl:'Per flavour', lf:'Lactose-free', lfS:'lactose-free', noFl:'flavour not recorded', setup:'Customer display link (open it on the other iPad, then Share → Add to Home Screen)',
     noKey:'Open this page with the team link (#k=…).', t_paid:'Order #{n} counted', t_void:'Order #{n} cancelled', t_sale:'{d} sold', t_del:'Sale deleted', t_reopen:'Order #{n} is waiting again', t_photo:'Photo saved. Cutting out the drink…', t_cut:'Cut-out ready on the display', t_cutNo:'Could not cut it out. The display shows the photo instead.', cutting:'Cutting out…', t_xlsx:'Excel needs internet once to load. Try again in a few seconds.',
     // Excel
@@ -273,7 +274,7 @@ const W = {
     paid:'Payé', cancel:'Annuler', sure:'Sûr ?', weroChk:'Vérifie d’abord la notification Wero sur le téléphone', cashChk:'Prends l’argent, puis touche Payé', ago:'il y a {n} min', now:'à l’instant',
     quick:'Vente rapide (sans écran)', cash:'Espèces', wero:'Wero', takings:'Recettes', drinks:'Boissons', box:'La caisse doit contenir', boxS:'{f} € de fond + ventes en espèces',
     profit:'Bénéfice actuel', profitS:'recettes − dépenses matériel', spent:'Dépensé', perDrink:'Par boisson', drink:'Boisson', size:'Taille', qty:'Qté', rev:'Recette',
-    log:'Ventes', del:'Supprimer', done:'Commandes terminées', reopen:'Rouvrir', export:'Excel', price:'Prix', teamApp:'App équipe', voided:'Annulée', dispLink:'Écran client', arrange:'✥ Arranger', arranged:'✓ Terminé', resetL:'Disposition par défaut', resetAll:'↺ Tout remettre à zéro', resetOne:'Remettre {x} à zéro', tapAgain:'Touche encore pour remettre à zéro', t_reset:'Ventes remises à zéro : {x}', allSales:'toutes les ventes', photos:'Photos de l’écran', photosS:'Touche une case pour ajouter une photo. La boisson est détourée pour tenir sur la table de l’écran. La première prend environ une minute.',
+    log:'Ventes', del:'Supprimer', done:'Commandes terminées', reopen:'Rouvrir', export:'Excel', price:'Prix', teamApp:'App équipe', voided:'Annulée', dispLink:'Écran client', arrange:'✥ Arranger', arranged:'✓ Terminé', resetL:'Disposition par défaut', resetAll:'↺ Tout remettre à zéro', resetOne:'Remettre {x} à zéro', tapAgain:'Touche encore pour remettre à zéro', t_reset:'Ventes remises à zéro : {x}', allSales:'toutes les ventes', photos:'Photos de l’écran', photosS:'Prends en photo chacun de vos vrais gobelets (de côté, fond uni, bonne lumière). La boisson est détourée et remplace la photo d’exemple sur l’écran. La première prend environ une minute.',
     remove:'Retirer', small:'petit', large:'grand', flav:'Parfum', perFl:'Par parfum', lf:'Sans lactose', lfS:'sans lactose', noFl:'parfum non noté', setup:'Lien de l’écran client (ouvre-le sur l’autre iPad, puis Partager → Sur l’écran d’accueil)',
     noKey:'Ouvre cette page avec le lien de l’équipe (#k=…).', t_paid:'Commande #{n} comptée', t_void:'Commande #{n} annulée', t_sale:'{d} vendu', t_del:'Vente supprimée', t_reopen:'Commande #{n} de nouveau en attente', t_photo:'Photo enregistrée. Détourage en cours…', t_cut:'Détourage prêt sur l’écran', t_cutNo:'Détourage impossible. L’écran montre la photo.', cutting:'Détourage…', t_xlsx:'Excel doit charger une fois avec internet. Réessaie dans quelques secondes.',
     xSum:'Résumé', xSales:'Journal des ventes', xDrink:'Par boisson', xFl:'Par parfum', xTime:'Par 15 min', xBuy:'Achats', xOrd:'Commandes', date:'Date', time:'Heure', payM:'Paiement', order:'Commande n°', by:'Par',
@@ -307,7 +308,7 @@ function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('o
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // a drink picture: the team's cut-out of that size (or the other size), else the stand-in cut-out
-const pic = (id, f) => { const m = mById(id), o = MENU.find(x => x.kind === m.kind && x.id !== id); return S.cuts[id] || (o && S.cuts[o.id]) || sipPhoto(m.kind, f); };
+const pic = (id, f) => { const m = mById(id), o = MENU.find(x => x.kind === m.kind && x.id !== id), mf = f || qf(m.kind); return S.cuts[m.kind + '-' + mf] || S.cuts[id] || (o && S.cuts[o.id]) || sipPhoto(m.kind, mf); };
 const seen = new Set(); let firstPaint = true, lastTake = null, lastOpen = 0;
 let known = null;
 function chime() { // soft two-note ding when a new order arrives
@@ -386,12 +387,24 @@ function sheetHtml(fresh) {
     <div class="lbl">${esc(t('how'))}</div>
     <div class="payrow"><button class="pay cash" data-act="sell" data-id="${m.id}" data-pay="cash">💶 ${esc(t('cash'))}<small>${esc(eur(p))}</small></button><button class="pay wero" data-act="sell" data-id="${m.id}" data-pay="wero">📱 Wero<small>${esc(eur(p))}</small></button></div></div></div>`;
 }
+// one photo slot per flavour: the team's own cup replaces the stock photo on the display
+// (older per-size photos still show here while they exist, so they can be removed)
+function photosHtml() {
+  const slots = ['tea', 'matcha'].flatMap(k => (M.fl[k] || []).map(x => ({id: k + '-' + x.id, lab: `${k === 'tea' ? 'Ice Tea' : 'Matcha'} ${x[lang] || x.en}`, stock: sipPhoto(k, x.id)})))
+    .concat(MENU.filter(m => S.cuts[m.id] || S.photos[m.id]).map(m => ({id: m.id, lab: dn(m), stock: ''})));
+  return `<h4>📸 ${esc(t('photos'))}</h4><p class="muted small" style="margin:-4px 0 12px">${esc(t('photosS'))}</p>
+    <div class="photos">${slots.map(x => { const own = S.cuts[x.id] || S.photos[x.id];
+      return `<label class="slot ${S.cuts[x.id] ? 'cut' : ''}">${S.busy[x.id] ? `<span class="busy">${esc(t('cutting'))}</span>` : ''}${own ? `<img src="${esc(own)}" alt=""><button class="rm" data-act="rmph" data-id="${esc(x.id)}" aria-label="${esc(t('remove'))}">✕</button>`
+        : x.stock ? `<img class="stock" src="${esc(x.stock)}" alt=""><span class="cam">📸</span>` : '<span style="font-size:30px">＋</span>'}
+        <span class="lb">${esc(x.lab)}</span><input type="file" accept="image/*" data-ph="${esc(x.id)}"></label>`; }).join('')}</div>`;
+}
 function moreHtml(T, fresh) {
   const orders = list(S.orders), closed = orders.filter(o => o.st !== 'new').sort((a, b) => (b.paidAt || b.at) - (a.paidAt || a.at)).slice(0, 12);
   const itemsTxt = its => (its || []).map(c => `${c.q}× ${lab(c.m, c.f, c.lf)}`).join(', ');
   const recent = T.sales.slice().reverse().slice(0, 40), url = location.href.replace(/till\.html.*$/, 'display.html') + '#k=' + KEY;
   return `<div class="veil${fresh ? ' fresh' : ''}" data-act="close" style="place-items:stretch"></div><aside class="drawer${fresh ? ' fresh' : ''}"><button class="x" data-act="close" aria-label="✕">✕</button>
     <h3>${esc(t('admin'))}</h3>
+    ${photosHtml()}
     <div class="row"><button class="pill dark" data-act="xlsx">⬇ ${esc(t('export'))}</button><button class="pill" data-act="lang">🌐 ${esc(t('lang'))}</button><a class="pill" href="index.html#k=${esc(KEY)}">${esc(t('teamApp'))}</a><a class="pill" href="display.html#k=${esc(KEY)}">${esc(t('dispLink'))}</a><button class="pill" data-act="arrange">${esc(t('arrange'))}</button></div>
     <div class="row" style="margin-top:10px"><span class="pill">${esc(t('box'))}: <b>${esc(eur(FLOAT + T.cash))}</b></span><span class="pill">${esc(t('profit'))}: <b>${esc(eur(T.take - T.spent))}</b></span></div>
     <h4>${esc(t('sales'))} <span class="muted small">${T.sales.length}</span></h4><div class="log"><table><tbody>
@@ -406,9 +419,6 @@ function moreHtml(T, fresh) {
       ${T.fl.map(r => `<tr><td><b>${esc(r.kind === 'tea' ? 'Ice Tea' : 'Matcha')}</b> ${esc(flLab(r))}</td><td class="n">${r.n}</td><td class="n">${M.hasLf(r.kind) ? r.lf : ''}</td><td class="n">${esc(eur(r.rev))}</td></tr>`).join('')}</tbody></table>
     <h4>${esc(t('done'))}</h4>${closed.length ? `<table><tbody>${closed.map(o => `<tr><td><b>#${esc(o.n)}</b></td><td class="small">${esc(itemsTxt(o.items))}</td><td><span class="tag ${o.st === 'paid' ? 'paid' : 'void'}">${esc(o.st === 'paid' ? t('paid') : t('voided'))}</span></td><td class="n">${esc(eur(o.total))}</td>
       <td class="n"><button class="pill" style="min-height:40px;font-size:14px" data-act="reopen" data-id="${o.id}">${esc(t('reopen'))}</button></td></tr>`).join('')}</tbody></table>` : `<p class="muted">—</p>`}
-    <h4>${esc(t('photos'))}</h4><p class="muted small" style="margin:-4px 0 12px">${esc(t('photosS'))}</p>
-      <div class="photos">${MENU.map(m => `<label class="slot ${S.cuts[m.id] ? 'cut' : ''}">${S.busy[m.id] ? `<span class="busy">${esc(t('cutting'))}</span>` : ''}${S.cuts[m.id] || S.photos[m.id] ? `<img src="${esc(S.cuts[m.id] || S.photos[m.id])}" alt=""><button class="rm" data-act="rmph" data-id="${m.id}" aria-label="${esc(t('remove'))}">✕</button>` : '<span style="font-size:30px">＋</span>'}
-        <span class="lb">${esc(dn(m))}</span><input type="file" accept="image/*" data-ph="${m.id}"></label>`).join('')}</div>
       <p class="muted small" style="margin:14px 0 0">${esc(t('setup'))}</p><div class="link">${esc(url)}</div></aside>`;
 }
 
@@ -594,7 +604,7 @@ async function cutOut(id, file) {
   S.busy[id] = 1; render();
   try {
     const {removeBackground} = await import(BGR);
-    const blob = await removeBackground(file, {model: 'isnet_quint8', output: {format: 'image/png'}});
+    const blob = await removeBackground(file, {model: 'isnet_fp16', output: {format: 'image/png'}});
     const url = URL.createObjectURL(blob), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
     const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0); URL.revokeObjectURL(url);

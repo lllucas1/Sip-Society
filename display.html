@@ -21,8 +21,8 @@
 /* The screen continues the stand: brown gingham wall (the logo's), the team's real Christmas
    wrapping paper as the tablecloth, and real cut-out drinks standing on it. */
 :root{
-  --wall:#3b2618;--check:rgba(126,86,56,.42);--paper:#f0e4c9;--paper2:#e6d5b2;--ink:#24160d;--ink2:#5b3b24;
-  --cream:#f3ead6;--wero:#fff48d;--red:#a8322b;
+  --wall:#2e1d12;--check:rgba(158,114,76,.24);--paper:#f0e4c9;--paper2:#e6d5b2;--ink:#24160d;--ink2:#5b3b24;
+  --cream:#f3ead6;--wero:#fff48d;--red:#a8322b;--green:#3f5a36;--sage:#8fae7e;--pink:#f2c4c4;--amber:#d88a2c;
   --px:0;--py:0;
   --head:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;--hand:"Caveat","Bradley Hand",cursive;
   --out:cubic-bezier(.22,1,.36,1);
@@ -36,19 +36,21 @@ img{-webkit-user-drag:none;pointer-events:none;display:block}
 /* ---------- the room ---------- */
 #scene{position:fixed;inset:0;overflow:hidden}
 .wall{position:absolute;inset:-40px;background-color:var(--wall);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .03 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .03 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg,rgba(255,240,220,.025) 0 1px,transparent 1px 3px),
     linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);
-  background-size:160px 160px,58px 58px,58px 58px;
+  background-size:160px 160px,auto,44px 44px,44px 44px;filter:blur(.8px);
   transform:translate3d(calc(var(--px)*-10px),calc(var(--py)*-6px),0)}
 .light{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(70% 55% at 42% 18%,rgba(255,226,170,.16),transparent 70%),linear-gradient(transparent 55%,rgba(16,8,3,.3))}
+  background:radial-gradient(55% 50% at 55% 60%,rgba(255,214,150,.3),transparent 72%),radial-gradient(40% 30% at 20% 30%,rgba(255,226,170,.07),transparent 70%),
+    radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(8,3,1,.55))}
 /* tablecloth plane, seen in perspective */
 .tablewrap{position:absolute;left:0;right:0;bottom:0;height:30%;perspective:900px;perspective-origin:50% 0;transform:translate3d(calc(var(--px)*-20px),0,0);will-change:transform}
-.table{position:absolute;left:-30%;right:-30%;top:0;height:300%;transform-origin:50% 0;transform:rotateX(64deg);
-  background:url(img/xmas.jpg) center top/240px auto repeat}
-.table::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,6,2,.55),rgba(20,6,2,.08) 30%,rgba(20,6,2,.3))}
-.edge{position:absolute;left:0;right:0;top:-1px;height:16px;background:linear-gradient(rgba(0,0,0,.4),transparent)}
-.dot{position:fixed;right:10px;bottom:8px;width:7px;height:7px;border-radius:50%;background:#6a5;opacity:.55;z-index:40}
+.table{position:absolute;left:-30%;right:-30%;top:0;height:300%;transform-origin:50% 0;transform:rotateX(56deg);
+  background:url(img/paper.svg) center top/200px auto repeat}
+.table::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,6,2,.55),rgba(20,6,2,0) 30%,rgba(20,6,2,.22))}
+.edge{position:absolute;left:0;right:0;top:-3px;height:5px;background:linear-gradient(rgba(255,210,190,.3),#5a1813);box-shadow:0 -14px 30px rgba(0,0,0,.38)}
+.dot{position:fixed;right:10px;bottom:8px;width:7px;height:7px;border-radius:50%;background:#6a5;opacity:.25;z-index:40}
 .dot.off{background:#c43}
 
 /* ---------- layout ---------- */
@@ -57,16 +59,16 @@ img{-webkit-user-drag:none;pointer-events:none;display:block}
 .layer{position:absolute;will-change:transform;transform:translate3d(calc(var(--px)*var(--z,1)*16px),calc(var(--py)*var(--z,1)*9px),0)}
 .in{animation:in .7s var(--out) both;animation-delay:var(--d,0s)}
 @keyframes in{from{opacity:0;translate:0 -26px}}
-.logo{left:max(34px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));width:112px;--z:.4}
-.logo .print{width:112px;height:112px;overflow:hidden;border-radius:3px;box-shadow:0 0 0 5px var(--paper),0 2px 3px 5px rgba(0,0,0,.25),0 16px 26px -6px rgba(0,0,0,.6)}
+.logo{left:max(34px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));width:128px;--z:.4}
+.logo .print{width:128px;height:128px;overflow:hidden;border-radius:3px;box-shadow:0 0 0 5px var(--paper),0 2px 3px 5px rgba(0,0,0,.25),0 16px 26px -6px rgba(0,0,0,.6)}
 .logo .print img{width:100%;height:100%;object-fit:cover}
 .langs{position:absolute;right:max(30px,env(safe-area-inset-right));top:max(30px,env(safe-area-inset-top));display:flex;gap:4px;z-index:5}
-.langs button{min-width:52px;height:48px;border-radius:12px;font-weight:800;font-size:17px;text-align:center;color:rgba(243,234,214,.55);transition:color .2s,background-color .2s}
-.langs button.on{color:var(--ink);background:var(--paper)}
+.langs button{min-width:52px;height:48px;border-radius:12px;font-weight:800;font-size:17px;text-align:center;color:rgba(243,234,214,.85);box-shadow:inset 0 0 0 1.5px rgba(243,234,214,.28);transition:color .2s,background-color .2s}
+.langs button.on{color:var(--ink);background:var(--paper);box-shadow:none}
 
 .wallcopy{--z:.5}
 h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;letter-spacing:-.04em;color:var(--cream);text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.lead{font-weight:500;font-size:clamp(20px,2.1vw,26px);line-height:1.3;color:rgba(243,234,214,.78);margin:16px 0 0;text-wrap:pretty;max-width:24ch}
+.lead{font-weight:500;font-size:clamp(20px,2.1vw,26px);line-height:1.3;color:var(--cream);margin:16px 0 0;text-wrap:pretty;max-width:32ch;text-shadow:0 1px 12px rgba(0,0,0,.5)}
 
 /* drinks standing on the cloth */
 .stand{bottom:0;--z:1.1}
@@ -76,6 +78,7 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .glass>img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
 /* stock matcha photo carries a tall straw above the glass */
 .stock-matcha>img{height:128%}
+.stock-tea>img{height:92%}
 .glass::after{content:"";position:absolute;left:10%;right:10%;bottom:-12px;height:28px;border-radius:50%;z-index:-1;
   background:radial-gradient(closest-side,rgba(10,3,0,.8),rgba(10,3,0,.3) 60%,transparent)}
 .print2{height:100%;aspect-ratio:3/4;padding:10px 10px 34px;background:#fbf6ea;box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 30px -14px rgba(0,0,0,.7)}
@@ -86,57 +89,85 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(rgba(0,0,0,.08),transparent)}
 .card b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .card .d{font-size:16px;font-weight:500;color:var(--ink2);margin:4px 0 6px}
-.card .p{font-family:var(--hand);font-size:28px;line-height:1.05;color:var(--ink)}
-.card .p span{display:inline-block;min-width:3.3em}
-.card .n{position:absolute;right:12px;top:4px;font-family:var(--hand);font-weight:700;font-size:36px;color:var(--red)}
+.card .p{font-size:21px;font-weight:800;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
+.card .p span{display:inline-block;min-width:4.4em;font-weight:500;color:var(--ink2)}
+.card .n{position:absolute;right:-16px;top:-22px;min-width:52px;height:52px;padding:0 8px;border-radius:26px;display:grid;place-items:center;background:var(--pink);color:var(--ink);font-weight:800;font-size:23px;
+  box-shadow:0 0 0 3px var(--paper),0 8px 14px -6px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
 
 /* order slip pinned to the wall */
-.slip{width:390px;--z:.7;background:var(--paper);color:var(--ink);padding:22px 22px 30px;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(0 18px 18px rgba(0,0,0,.45));
-  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 7px 0,transparent 6px,#000 6.5px) bottom/14px 10px repeat-x;
-  mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 7px 0,transparent 6px,#000 6.5px) bottom/14px 10px repeat-x}
+.slip{width:440px;max-width:calc(100vw - 60px);--z:.7;background:var(--paper);color:var(--ink);padding:22px 22px 0;
+  border-radius:6px;border-top:8px solid var(--green);padding-bottom:22px;box-shadow:0 2px 3px rgba(0,0,0,.3),0 22px 34px -16px rgba(0,0,0,.7)}
 .slipwrap{position:relative}
 .slip h2{margin:0 0 8px;font-size:22px;font-weight:800;letter-spacing:-.01em}
-.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px;font-family:var(--hand);font-size:25px;line-height:1.05;padding:5px 0;border-bottom:1px dashed rgba(36,22,13,.2)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:10px;font-size:19px;font-weight:700;line-height:1.15;padding:6px 4px;margin:0 -4px;border-radius:6px;transform-origin:20% 50%;border-bottom:1px dashed rgba(36,22,13,.2)}
 .line>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .line .q{font-variant-numeric:tabular-nums;text-align:right;min-width:66px;font-family:var(--head);font-size:17px;font-weight:800}
-.qb{width:44px;height:44px;border-radius:10px;background:var(--paper2);font-family:var(--head);font-size:24px;font-weight:800;color:var(--ink);text-align:center}
+.qb{width:54px;height:54px;border-radius:12px;background:var(--paper2);font-family:var(--head);font-size:24px;font-weight:800;color:var(--ink);text-align:center}
 .qb:active{scale:.94}
-.empty{font-family:var(--hand);font-size:25px;color:var(--ink2);padding:6px 0 10px}
+.empty{font-family:var(--hand);font-size:28px;color:var(--ink2);padding:4px 0 2px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-weight:800;font-size:20px}
 .tot b{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:16px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:23px;font-weight:800;
-  box-shadow:0 4px 0 #0d0703,0 14px 22px -10px rgba(0,0,0,.6);transition:scale .15s var(--out),opacity .2s}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:16px;border-radius:14px;background:var(--green);color:var(--cream);font-size:23px;font-weight:800;
+  box-shadow:0 4px 0 #24351e,0 14px 22px -10px rgba(0,0,0,.6);transition:scale .15s var(--out),opacity .2s}
 .go:active{scale:.97}
-.go[disabled]{opacity:.3;pointer-events:none}
-.link{display:block;width:100%;min-height:52px;margin-top:6px;border-radius:12px;font-weight:800;font-size:18px;color:var(--ink2);text-align:center}
+.link{display:block;width:100%;min-height:52px;margin-top:6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(91,59,36,.35);border-radius:12px;font-weight:800;font-size:18px;color:var(--ink2);text-align:center}
 
 /* pay */
 .big{font-weight:800;font-size:clamp(86px,12vw,150px);letter-spacing:-.05em;line-height:.85;font-variant-numeric:tabular-nums}
 .sign{height:100%;background:var(--wero);padding:10px;border-radius:6px;box-shadow:0 3px 4px rgba(0,0,0,.3),0 24px 30px -14px rgba(0,0,0,.75)}
 .sign img{height:100%;width:auto;border-radius:3px}
-.steps{list-style:none;margin:22px 0 0;padding:0;counter-reset:s;max-width:30ch}
-.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:baseline;font-size:23px;font-weight:500;line-height:1.3;padding:6px 0;text-wrap:pretty}
-.steps li::before{content:counter(s);font-family:var(--hand);font-weight:700;font-size:38px;color:var(--wero);line-height:.9;text-align:center}
+.steps{list-style:none;margin:22px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:center;font-size:23px;font-weight:500;line-height:1.3;padding:6px 0;text-wrap:pretty}
+.steps li::before{content:counter(s);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--ink);font-weight:800;font-size:20px;line-height:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:68px;padding:0 44px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:23px;font-weight:800;
   box-shadow:0 4px 0 #a8916a,0 16px 24px -12px rgba(0,0,0,.6);transition:scale .15s var(--out)}
 .btn:active{scale:.97}
 .wait{width:280px;height:100%;display:grid;place-items:center;padding:24px;color:var(--ink);font-weight:800;font-size:21px;text-align:center}
 
 /* thank-you */
-.thanks{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(24,12,5,.62);opacity:0;pointer-events:none;transition:opacity .35s}
-.thanks.on{opacity:1}
-.thanks div{background:var(--paper);color:var(--ink);padding:36px 56px 40px;text-align:center;box-shadow:0 30px 60px -20px #000;translate:0 30px;transition:translate .6s var(--out)}
-.thanks.on div{translate:0 0}
-.thanks b{display:block;font-size:72px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.thanks span{font-family:var(--hand);font-size:36px;color:var(--ink2)}
+.thanks{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(24,12,5,.86);opacity:0;pointer-events:none;transition:opacity .35s}
+.thanks.on{opacity:1;pointer-events:auto}
+.thanks div{background:var(--paper);color:var(--ink);padding:40px 96px 48px;border-radius:10px;border-top:10px solid var(--green);text-align:center;box-shadow:0 30px 60px -20px #000}
+.thanks svg{width:110px;height:110px;display:block;margin:0 auto 10px}
+.thanks circle{fill:var(--green)}
+.thanks path{fill:none;stroke:var(--cream);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.thanks.on path{transition:stroke-dashoffset .38s .18s var(--out);stroke-dashoffset:0}
+.thanks b{display:block;font-size:clamp(72px,9vw,108px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.thanks span{font-family:var(--hand);font-size:44px;color:var(--ink2)}
 
 /* back / cancel: outside the scene so nothing can cover it */
 .back{position:fixed;right:max(26px,env(safe-area-inset-right));top:max(26px,env(safe-area-inset-top));z-index:20;min-height:56px;padding:0 24px 0 20px;border-radius:14px;display:inline-flex;align-items:center;
   background:rgba(36,22,13,.82);color:var(--cream);font-weight:800;font-size:19px;box-shadow:inset 0 0 0 1.5px rgba(243,234,214,.25);transition:scale .15s var(--out)}
 .back:active{scale:.97}
 .back::before{content:"";width:9px;height:9px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;rotate:45deg;margin-right:12px}
-.fly{position:fixed;z-index:50;pointer-events:none;transition:transform .6s cubic-bezier(.5,-0.2,.6,1),opacity .6s}
+.fly{position:fixed;z-index:50;pointer-events:none;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,.4))}
+.bit{position:fixed;z-index:51;pointer-events:none;border-radius:50%}
+.ripple{position:fixed;z-index:25;pointer-events:none;border-radius:50%;background:var(--cream)}
+canvas.confetti{position:fixed;inset:0;z-index:31;pointer-events:none}
+/* basket on the start screen once something is in it */
+.pill{position:absolute;right:max(34px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:14px;min-height:72px;padding:0 28px 0 12px;border-radius:40px;
+  background:var(--green);color:var(--cream);font-size:22px;font-weight:800;box-shadow:0 4px 0 #24351e,0 20px 30px -12px rgba(0,0,0,.7)}
+.pill:active{scale:.97}
+.pill i{font-style:normal;min-width:48px;height:48px;padding:0 8px;border-radius:24px;display:grid;place-items:center;background:var(--pink);color:var(--ink)}
+/* payment choices: two equal tiles */
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:clamp(230px,27vw,320px);aspect-ratio:4/5;padding:28px 22px 24px;border-radius:22px;background:var(--paper);color:var(--ink);text-align:center;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 5px 0 #a8916a,0 26px 36px -16px rgba(0,0,0,.75);transition:scale .15s var(--out)}
+.opt{position:relative}
+.opt::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:30px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(10,3,0,.7),transparent)}
+.opt:active{scale:.96}
+.opt.w{background:var(--wero);box-shadow:inset 0 -5px 0 rgba(0,0,0,.06),0 5px 0 #b9ad4e,0 26px 36px -16px rgba(0,0,0,.75)}
+.opt .ic{flex:1;display:grid;place-items:center;width:100%}
+.opt b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.opt small{display:block;font-size:17px;font-weight:500;color:var(--ink2);margin-top:6px}
+.euro{width:min(62%,170px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--green);font-size:clamp(84px,9vw,118px);font-weight:800;line-height:1;
+  box-shadow:inset 0 0 0 9px var(--green),inset 0 0 0 13px var(--cream),inset 0 0 0 15px rgba(63,90,54,.35),0 10px 18px -8px rgba(0,0,0,.45)}
+.euro span{translate:0 -.04em}
+.euro.ph{background:#fffbe0;color:var(--ink);box-shadow:inset 0 0 0 9px var(--ink),inset 0 0 0 13px #fffbe0,inset 0 0 0 15px rgba(36,22,13,.3),0 10px 18px -8px rgba(0,0,0,.45)}
+.euro.ph svg{width:34%;height:auto}
+/* cash / Wero: waiting for the stand to confirm */
+.waitline{display:inline-flex;align-items:center;gap:14px;margin-top:26px;white-space:nowrap;font-size:19px!important;padding:12px 22px 12px 18px;border-radius:30px;background:rgba(30,18,10,.78);font-size:21px;font-weight:700;color:var(--cream)}
+.waitline::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 0 rgba(143,174,126,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(143,174,126,0)}100%{box-shadow:0 0 0 0 rgba(143,174,126,0)}}
 
 /* staff arrange mode */
 .mv-on{outline:3px dashed rgba(255,244,141,.9);outline-offset:6px;cursor:move;touch-action:none}
@@ -148,7 +179,8 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .arr a{height:46px;padding:0 16px;border-radius:12px;font-weight:800;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .arr button.lite{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 
-@media (prefers-reduced-motion:reduce){.in{animation:none}}
+@media (orientation:portrait){.opt{width:min(40vw,330px)}}
+@media (prefers-reduced-motion:reduce){.in{animation:none}.waitline::before{animation:none}}
 </style>
 </head>
 <body>
@@ -159,7 +191,7 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
   <main id="app"></main>
 </div>
 <div id="ui"></div>
-<div class="thanks" id="thanks"><div><b id="thx1"></b><span id="thx2"></span></div></div>
+<div class="thanks" id="thanks" data-act="thx"><div><svg viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="43"/><path d="M25 44l12 12 24-26"/></svg><b id="thx1"></b><span id="thx2"></span></div></div>
 <span class="dot" id="dot"></span>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -183,22 +215,22 @@ const W = {
     total:'Total', pay:'Payer {t}', more:'Ajouter une autre boisson', back:'Retour', cancel:'Annuler', how:'Comment tu paies ?',
     cash:'Espèces', cashD:'à la personne du stand', wero:'Wero', weroD:'avec ton téléphone',
     cashH:'Paie {t} à la personne du stand.', cashP:'Ta boisson arrive tout de suite.', weroH:'Envoie {t} avec Wero',
-    steps:['Ouvre Wero ou ton app bancaire.', 'Scanne le code.', 'Envoie {t}.', 'Montre l’écran «\u00a0envoyé\u00a0» à la personne du stand.'],
-    done:'Terminé', thanks:'Merci !', merry:'Joyeux Noël', noQR:'Le code Wero n’est pas encore chargé. Demande à la personne du stand.', unset:'Cet écran n’est pas encore configuré.'},
+    steps:['Ouvre Wero ou ton app bancaire.', 'Scanne le code et envoie {t}.', 'Montre l’écran «\u00a0envoyé\u00a0» à la personne du stand.'],
+    done:'Terminé', clear:'Vider', drinks:'boisson|boissons', waiting:'La personne du stand confirme ton paiement…', thanks:'Merci !', merry:'Joyeux Noël', noQR:'Le code Wero n’est pas encore chargé. Demande à la personne du stand.', unset:'Cet écran n’est pas encore configuré.'},
   en: {head:'What are you drinking?', tap:'Tap a drink to order.', tea:'Iced tea, nice and cold', matcha:'Iced matcha with milk',
     small:'Small', large:'Large', sizeQ:'Which size?', sizeL:'Tap a glass to add it.', order:'Your order', none:'Nothing yet.',
     total:'Total', pay:'Pay {t}', more:'Add another drink', back:'Back', cancel:'Cancel', how:'How are you paying?',
     cash:'Cash', cashD:'to the person at the stand', wero:'Wero', weroD:'with your phone',
     cashH:'Pay {t} to the person at the stand.', cashP:'Your drink is coming right up.', weroH:'Send {t} with Wero',
-    steps:['Open Wero or your banking app.', 'Scan the code.', 'Send {t}.', 'Show the “sent” screen to the person at the stand.'],
-    done:'Done', thanks:'Thank you!', merry:'Merry Christmas', noQR:'The Wero code hasn’t loaded yet. Ask the person at the stand.', unset:'This screen isn’t set up yet.'},
+    steps:['Open Wero or your banking app.', 'Scan the code and send {t}.', 'Show the “sent” screen to the person at the stand.'],
+    done:'Done', clear:'Clear', drinks:'drink|drinks', waiting:'The stand will confirm your payment…', thanks:'Thank you!', merry:'Merry Christmas', noQR:'The Wero code hasn’t loaded yet. Ask the person at the stand.', unset:'This screen isn’t set up yet.'},
   de: {head:'Was trinkst du?', tap:'Tippe auf ein Getränk.', tea:'Eistee, schön kalt', matcha:'Eis-Matcha mit Milch',
     small:'Klein', large:'Groß', sizeQ:'Welche Größe?', sizeL:'Tippe auf ein Glas.', order:'Deine Bestellung', none:'Noch nichts.',
     total:'Summe', pay:'{t} bezahlen', more:'Noch ein Getränk', back:'Zurück', cancel:'Abbrechen', how:'Wie bezahlst du?',
     cash:'Bar', cashD:'bei der Person am Stand', wero:'Wero', weroD:'mit deinem Handy',
     cashH:'Zahl {t} bei der Person am Stand.', cashP:'Dein Getränk kommt sofort.', weroH:'Sende {t} mit Wero',
-    steps:['Öffne Wero oder deine Banking-App.', 'Scanne den Code.', 'Sende {t}.', 'Zeig der Person am Stand den „gesendet“-Bildschirm.'],
-    done:'Fertig', thanks:'Danke!', merry:'Frohe Weihnachten', noQR:'Der Wero-Code ist noch nicht geladen. Frag die Person am Stand.', unset:'Dieser Bildschirm ist noch nicht eingerichtet.'}
+    steps:['Öffne Wero oder deine Banking-App.', 'Scanne den Code und sende {t}.', 'Zeig der Person am Stand den „gesendet“-Bildschirm.'],
+    done:'Fertig', clear:'Leeren', drinks:'Getränk|Getränke', waiting:'Der Stand bestätigt gleich deine Zahlung…', thanks:'Danke!', merry:'Frohe Weihnachten', noQR:'Der Wero-Code ist noch nicht geladen. Frag die Person am Stand.', unset:'Dieser Bildschirm ist noch nicht eingerichtet.'}
 };
 let lang = ls.get('sip-dlang', 'fr'); if (!W[lang]) lang = 'fr';
 document.documentElement.lang = lang;
@@ -239,7 +271,7 @@ const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + mById(c.m).price
 const land = () => innerWidth > innerHeight;
 const logo = `<div class="layer logo in" data-move="logo"><div class="print"><img src="img/logo-mark.jpg" alt="Sip Society"></div></div>`;
 const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button class="${l === lang ? 'on' : ''}" data-act="lang" data-id="${l}" aria-pressed="${l === lang}">${l.toUpperCase()}</button>`).join('')}</div>`;
-const afterLogo = 'left:max(176px,calc(env(safe-area-inset-left) + 176px));top:max(36px,env(safe-area-inset-top))';
+const afterLogo = 'left:max(192px,calc(env(safe-area-inset-left) + 192px));top:max(36px,env(safe-area-inset-top))';
 
 function home() {
   const L = land(), hL = L ? '44vh' : '40vh';
@@ -250,17 +282,22 @@ function home() {
   return `${logo}${langs()}
     <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '28%' : '16%'};max-width:${L ? '40%' : '80%'};--d:.05s">
       <h1>${esc(t('head'))}</h1><p class="lead">${esc(t('tap'))}</p></div>
-    <div class="layer stand in" data-move="home-tea" style="${L ? 'left:46%;bottom:6%' : 'left:7%;bottom:7%'};--d:.15s">${drink('tea', 0)}</div>
-    <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:72%;bottom:8%' : 'left:53%;bottom:8%'};--d:.25s">${drink('matcha', 1)}</div>`;
+    <div class="layer stand in" data-move="home-tea" style="${L ? 'left:46%' : 'left:7%'};bottom:7%;--d:.15s">${drink('tea', 0)}</div>
+    <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:72%' : 'left:53%'};bottom:7%;--d:.25s">${drink('matcha', 1)}</div>
+    ${basket()}`;
+}
+function basket() {
+  const n = st.cart.reduce((a, c) => a + c.q, 0); if (!n) return '';
+  return `<button class="pill in" data-act="topay" style="--d:.3s"><i>${n}</i>${esc(t('pay', {t: eur(cartTotal())}))}</button>`;
 }
 function slip() {
   return `<div class="slipwrap"><div class="slip"><h2>${esc(t('order'))}</h2>
     ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m); return `<div class="line"><span>${c.q}× ${esc(m.name)} ${esc(m.size)}</span>
       <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><span class="q">${esc(eur(m.price * c.q))}</span></div>`; }).join('')
       : `<div class="empty">${esc(t('none'))}</div>`}
-    <div class="tot"><span>${esc(t('total'))}</span><b>${esc(eur(cartTotal()))}</b></div>
-    <button class="go" data-act="topay" ${st.cart.length ? '' : 'disabled'}>${esc(t('pay', {t: eur(cartTotal())}))}</button>
-    ${st.cart.length ? `<button class="link" data-act="home">${esc(t('more'))}</button>` : ''}</div></div>`;
+    ${st.cart.length ? `<div class="tot"><span>${esc(t('total'))}</span><b>${esc(eur(cartTotal()))}</b></div>` : ''}
+    ${st.cart.length ? `<button class="go" data-act="topay">${esc(t('pay', {t: eur(cartTotal())}))}</button>
+      <div style="display:flex;gap:8px"><button class="link" data-act="home" style="flex:1">${esc(t('more'))}</button><button class="link" data-act="clear" style="width:auto;padding:0 10px">${esc(t('clear'))}</button></div>` : ''}</div></div>`;
 }
 function drink() {
   const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 36;
@@ -269,41 +306,42 @@ function drink() {
     <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(m.price))}</div>
     ${n(m.id) ? `<span class="n">×${n(m.id)}</span>` : ''}</div></button>`;
   return `${logo}
-    <div class="layer wallcopy in" style="${afterLogo}"><h1 style="font-size:clamp(48px,6vw,78px)">${esc(NAME[k])}</h1>
+    <div class="layer wallcopy in" style="${afterLogo};max-width:${L ? 'calc(100% - 700px)' : 'calc(100% - 230px)'}"><h1 style="font-size:clamp(48px,6vw,78px)">${esc(NAME[k])}</h1>
       <p class="lead" style="margin-top:8px">${esc(t('sizeQ'))} ${esc(t('sizeL'))}</p></div>
-    <div class="layer stand in" data-move="drink-s" style="left:${L ? 7 : 6}%;bottom:8%;--d:.1s">${size(s, t('small'), Math.round(H * .78), -1.4)}</div>
-    <div class="layer stand in" data-move="drink-l" style="left:${L ? 30 : 40}%;bottom:6%;--d:.18s">${size(l, t('large'), H, 1.6)}</div>
-    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:16%' : 'right:7%;top:22%'};--z:.7;--d:.24s">${slip()}</div>`;
+    <div class="layer stand in" data-move="drink-s" style="left:${L ? 7 : 6}%;bottom:7%;--d:.1s">${size(s, t('small'), Math.round(H * .78), -1.4)}</div>
+    <div class="layer stand in" data-move="drink-l" style="left:${L ? 30 : 40}%;bottom:7%;--d:.18s">${size(l, t('large'), H, 1.6)}</div>
+    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : 'right:7%;top:14%'};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
 }
 const qrSign = () => wero ? `<div class="sign"><img src="${esc(wero)}" alt="Wero QR"></div>` : `<div class="sign"><div class="wait">${esc(t('noQR'))}</div></div>`;
 function pay() {
   const L = land();
+  const opt = (id, cls, ic, d) => `<button class="opt ${cls}" data-act="method" data-id="${id}"><span class="ic">${ic}</span><span><b>${esc(t(id))}</b><small>${esc(t(id + 'D'))}</small></span></button>`;
+  const phone = `<svg viewBox="0 0 80 120" width="78" height="118" aria-hidden="true"><rect x="4" y="4" width="72" height="112" rx="14" fill="none" stroke="#24160d" stroke-width="6"/><rect x="20" y="30" width="16" height="16" fill="#24160d"/><rect x="44" y="30" width="16" height="16" fill="#24160d"/><rect x="20" y="54" width="16" height="16" fill="#24160d"/><rect x="46" y="56" width="6" height="6" fill="#24160d"/><rect x="54" y="64" width="6" height="6" fill="#24160d"/><rect x="30" y="98" width="20" height="5" rx="2.5" fill="#24160d"/></svg>`;
+  const opts = opt('cash', '', '<span class="euro"><span>€</span></span>') + (wero ? opt('wero', 'w', `<span class="euro ph">${phone}</span>`) : '');
   return `${logo}
-    <div class="layer wallcopy in" style="${afterLogo}"><p class="lead" style="margin:0 0 8px">${esc(t('how'))}</p><div class="big">${esc(eur(cartTotal()))}</div></div>
-    <div class="layer stand in" data-move="pay-cash" style="left:${L ? 13 : 7}%;bottom:8%;--d:.1s"><button class="drink" data-act="method" data-id="cash">
-      <div class="glass" style="height:${L ? '30vh' : '24vh'}"><img src="img/cut/cashbox.png" alt=""></div>
-      <div class="card"><b>${esc(t('cash'))}</b><div class="d" style="margin:4px 0 0">${esc(t('cashD'))}</div></div></button></div>
-    <div class="layer stand in" data-move="pay-wero" style="left:${L ? 55 : 52}%;bottom:7%;--d:.18s"><button class="drink" data-act="method" data-id="wero">
-      <div class="glass" style="height:${L ? '42vh' : '36vh'}">${qrSign()}</div>
-      <div class="card"><b>${esc(t('wero'))}</b><div class="d" style="margin:4px 0 0">${esc(t('weroD'))}</div></div></button></div>`;
+    <div class="layer wallcopy in" style="${afterLogo}"><p class="lead" style="margin:0 0 8px">${esc(t('how'))}</p><div class="big" data-count="${cartTotal()}">${esc(eur(cartTotal()))}</div></div>
+    <div class="layer stand in" data-move="pay-opts" style="left:0;right:0;bottom:${L ? 5 : 12}%;display:flex;justify-content:center;gap:${L ? 56 : 32}px;--d:.1s">${opts}</div>`;
 }
 function cash() {
   const L = land();
   return `${logo}
-    <div class="layer wallcopy in" style="left:max(44px,env(safe-area-inset-left));top:${L ? '27%' : '18%'};max-width:${L ? '52%' : '86%'}"><h1 style="font-size:clamp(46px,6vw,80px)">${esc(t('cashH', {t: eur(st.order.total)}))}</h1>
-      <p class="lead">${esc(t('cashP'))}</p><button class="btn" data-act="reset" style="margin-top:30px">${esc(t('done'))}</button></div>
-    <div class="layer stand in" style="right:${L ? 9 : 10}%;bottom:8%;--d:.15s"><div class="glass" style="height:${L ? '30vh' : '18vh'}"><img src="img/cut/cashbox.png" alt=""></div></div>`;
+    <div class="layer wallcopy in" style="left:max(44px,env(safe-area-inset-left));top:${L ? '26%' : 'max(190px,20%)'};max-width:${L ? '80%' : '86%'}">
+      <p class="lead" style="margin:0 0 14px;font-size:clamp(26px,2.8vw,34px);font-weight:800">${esc(t('cash'))}</p>
+      <div style="display:flex;align-items:center;gap:clamp(18px,2.4vw,32px)"><span class="euro" style="width:clamp(110px,13vw,150px);font-size:clamp(64px,7.6vw,88px)"><span>€</span></span><div class="big" data-count="${st.order.total}">${esc(eur(st.order.total))}</div></div>
+      <p class="lead" style="font-size:clamp(26px,2.8vw,34px);font-weight:800;margin-top:22px">${esc(t('cashD'))}</p>
+      <div class="waitline">${esc(t('waiting'))}</div></div>`;
 }
 function weroV() {
   const L = land(), tt = eur(st.order.total);
   return `${logo}
     <div class="layer stand in" data-move="wero-qr" style="${L ? 'left:7%' : 'left:0;right:0;display:flex;justify-content:center'};bottom:7%;--d:.05s"><div class="glass" style="height:${L ? '66vh' : '38vh'}">${qrSign()}</div></div>
-    <div class="layer wallcopy in" data-move="wero-copy" style="${L ? 'left:48%;top:15%;max-width:46%' : 'left:8%;top:13%;max-width:84%'};--d:.15s"><h1 style="font-size:clamp(44px,5.4vw,70px)">${esc(t('weroH', {t: tt}))}</h1>
+    <div class="layer wallcopy in" data-move="wero-copy" style="${L ? 'left:48%;top:15%;max-width:46%' : 'left:8%;top:max(190px,17%);max-width:84%'};--d:.15s"><h1 style="font-size:clamp(44px,5.4vw,70px)">${esc(t('weroH', {t: tt}))}</h1>
       <ol class="steps">${W[lang].steps.map(s => `<li>${esc(s.replace('{t}', tt))}</li>`).join('')}</ol>
-      <button class="btn" data-act="reset" style="margin-top:22px">${esc(t('done'))}</button></div>`;
+      <div class="waitline">${esc(t('waiting'))}</div></div>`;
 }
 const VIEWS = {home, drink, pay, cash, wero: weroV};
-const BACK = {drink: ['reset', 'cancel'], pay: ['back', 'back'], cash: ['void', 'cancel'], wero: ['void', 'cancel']};
+// a full basket isn't thrown away by Back: it goes home and the basket follows
+const BACK = {drink: () => st.cart.length ? ['home', 'back'] : ['reset', 'cancel'], pay: ['back', 'back'], cash: ['void', 'cancel'], wero: ['void', 'cancel']};
 
 const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-dlayout', {}), save: l => { ls.set('sip-dlayout', l); root && root.child('display/layout').set(l); }});
 if (root) root.child('display/layout').on('value', s => { const l = s.val() || {}; ls.set('sip-dlayout', l); mv.set(l); });
@@ -314,7 +352,7 @@ function render() {
   $('#app').innerHTML = `<div class="view">${KEY ? VIEWS[st.screen]() : `${logo}<div class="layer wallcopy" style="left:44px;top:34%"><h1>Sip Society</h1><p class="lead">${esc(t('unset'))}</p></div>`}</div>`;
   if (!animate) document.querySelectorAll('#app .in').forEach(e => e.classList.remove('in'));
   // back / cancel live outside the scene so nothing can cover them
-  const bk = KEY && !st.paid && BACK[st.screen];
+  let bk = KEY && !st.paid && BACK[st.screen]; if (typeof bk === 'function') bk = bk();
   $('#ui').innerHTML = (bk ? `<button class="back" data-act="${bk[0]}">${esc(t(bk[1]))}</button>` : '')
     + (mv.on ? `<div class="arr">Arrange <button class="lite" data-act="mvreset">Reset</button><a class="lite" href="till.html#k=${esc(KEY)}">Till</a><a class="lite" href="index.html#k=${esc(KEY)}">Team app</a><button data-act="mvdone">OK</button></div>` : '');
   mv.apply();
@@ -335,45 +373,132 @@ let placing = false, orderOff = null, timer = null;
 async function placeOrder(method) {
   if (placing || !root || !st.cart.length) return; placing = true;
   try {
-    const n = await nextNo();
-    const o = {n, items: st.cart.map(c => ({m: c.m, q: c.q})), total: cartTotal(), pay: method, at: Date.now(), st: 'new'};
-    const ref = root.child('orders').push(); o.id = ref.key; ref.set(o);
-    // the till confirms the payment; the customer sees it right here
-    const h = s => { if (s.val() === 'paid' && !st.paid) { st.paid = true; thanks(); render(); clearTimeout(timer); timer = setTimeout(reset, 6000); } };
-    ref.child('st').on('value', h); orderOff = () => ref.child('st').off('value', h);
+    const ref = root.child('orders').push(), items = st.cart.map(c => ({m: c.m, q: c.q})), total = cartTotal();
+    const o = {id: ref.key, total, written: false};
     st.order = o; st.paid = false; go(method);
+    const n = await nextNo();
+    if (st.order !== o) return; // cancelled before it was written: nothing reaches the till
+    ref.set({id: ref.key, n, items, total, pay: method, at: Date.now(), st: 'new'}); o.written = true;
+    // the till confirms the payment; the customer sees it right here
+    const h = s => { if (s.val() === 'paid' && !st.paid && st.order === o) { st.paid = true; thanks(); render(); clearTimeout(timer); timer = setTimeout(reset, 4500); } };
+    ref.child('st').on('value', h); orderOff = () => ref.child('st').off('value', h);
   } finally { placing = false; }
 }
-function thanks() { $('#thx1').textContent = t('thanks'); $('#thx2').textContent = t('merry'); $('#thanks').classList.add('on'); }
+function thanks() { $('#thx1').textContent = t('thanks'); $('#thx2').textContent = t('merry'); $('#thanks').classList.add('on'); paidFx(); }
 
 /* ---------- input ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const id = b.dataset.id; wake(); askMotion();
+  const id = b.dataset.id; wake(); askMotion(); vib(8);
   switch (b.dataset.act) {
     case 'lang': lang = id; ls.set('sip-dlang', id); document.documentElement.lang = id; render(); break;
     case 'kind': st.kind = id; go('drink'); break;
-    case 'add': { const c = st.cart.find(x => x.m === id); if (c) c.q = Math.min(9, c.q + 1); else st.cart.push({m: id, q: 1}); flyFrom(b.querySelector('.glass')); render(); break; }
+    case 'add': {
+      const img = b.querySelector('.glass img'), from = img && img.getBoundingClientRect(), c = st.cart.find(x => x.m === id);
+      if (c && c.q >= 9) { shake(b); break; }
+      const was = cartTotal(); if (c) c.q++; else st.cart.push({m: id, q: 1});
+      render(); addFx(id, img, from, !c, was); break; }
     case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
     case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
     case 'home': go('home'); break;
-    case 'topay': if (st.cart.length) go('pay'); break;
+    case 'clear': st.cart = []; render(); break;
+    case 'thx': if (st.paid) reset(); break;
+    case 'topay': if (st.cart.length) { ripple(e, b); go('pay'); countUp(); } break;
     case 'back': go(st.kind ? 'drink' : 'home'); break;
-    case 'method': placeOrder(id); break;
+    case 'method': ripple(e, b); placeOrder(id); countUp(); break; // placeOrder switches screens before its first await
     // the first transaction call can see null before the real value arrives, so only a paid order is left alone
-    case 'void': if (st.order && root && !st.paid) root.child('orders/' + st.order.id + '/st').transaction(s => s === 'paid' ? undefined : 'void'); reset(); break;
+    case 'void': if (st.order && st.order.written && root && !st.paid) root.child('orders/' + st.order.id + '/st').transaction(s => s === 'paid' ? undefined : 'void'); reset(); break;
     case 'reset': reset(); break;
     case 'mvdone': mv.toggle(false); render(); idle(); break;
     case 'mvreset': mv.reset(); break;
   }
 });
-function flyFrom(el) {
-  const to = $('.slip'); if (!el || !to) return;
-  const a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), c = el.cloneNode(true);
-  c.className = 'fly'; Object.assign(c.style, {left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end'});
+/* ---------- feedback: every add, pay and paid moment answers the tap (skipped with reduced motion) ---------- */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+const SPRING = 'cubic-bezier(.34,1.56,.64,1)';
+const ani = (el, k, o) => el && el.animate && el.animate(k, o);
+function burst(x, y, cols, n) {
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'), bar = i % 2, a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
+    d.className = 'bit'; Object.assign(d.style, {left: x - 4 + 'px', top: y - 4 + 'px', width: (bar ? 5 : 9) + 'px', height: (bar ? 13 : 9) + 'px', borderRadius: bar ? '3px' : '50%', background: cols[i % cols.length]});
+    document.body.appendChild(d);
+    const an = d.animate([{transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1}, {transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${Math.random() * 360 - 180}deg) scale(0)`, opacity: .9}],
+      {duration: 460 + Math.random() * 160, easing: 'cubic-bezier(.2,.8,.3,1)'});
+    an.onfinish = () => d.remove();
+  }
+}
+function addFx(id, img, from, fresh, was) {
+  const btn = document.querySelector(`[data-act=add][data-id="${id}"]`), idx = st.cart.findIndex(x => x.m === id);
+  const line = document.querySelectorAll('.slip .line')[idx], tot = $('.slip .tot b'), now = cartTotal(), first = fresh && st.cart.length === 1;
+  // the slip shows the old state until the glass lands in it
+  const slow = !calm() && img && from && line;
+  if (slow) { if (fresh) line.style.opacity = '0'; if (tot) tot.textContent = eur(was); }
+  ani(btn && btn.querySelector('.glass img'), [{transform: 'scale(1,1)'}, {transform: 'scale(1.07,.9)'}, {transform: 'scale(.97,1.05)'}, {transform: 'scale(1,1)'}], {duration: 300, easing: SPRING});
+  ani(btn && btn.querySelector('.n'), [{transform: 'scale(0) rotate(-14deg)'}, {transform: 'scale(1.45) rotate(4deg)', offset: .6}, {transform: 'scale(1) rotate(0)'}], {duration: 380, easing: 'ease-out'});
+  const land = () => {
+    ani($('.slip'), [{transform: 'scale(1)'}, {transform: 'scale(1.035)'}, {transform: 'scale(1)'}], {duration: 300, easing: SPRING});
+    if (line) { line.style.opacity = ''; ani(line, [{background: '#f2b8b5', transform: fresh ? 'scale(.6)' : 'scale(1)'}, {background: '#f2b8b5', transform: 'scale(1.03)', offset: .35}, {background: 'transparent', transform: 'scale(1)'}], {duration: 700, easing: 'ease-out'}); }
+    if (tot) { const t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / 300); if (!tot.isConnected) return; tot.textContent = eur(k < 1 ? Math.round((was + (now - was) * k) * 100) / 100 : now); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    ani($('.slip .go'), [{boxShadow: '0 4px 0 #24351e,0 0 0 0 rgba(143,174,126,.8)'}, {boxShadow: '0 4px 0 #24351e,0 0 0 14px rgba(143,174,126,0)'}], {duration: 600, easing: 'ease-out'});
+    ani(tot, [{transform: 'scale(1)', color: '#a8322b'}, {transform: 'scale(1.22)', color: '#a8322b', offset: .35}, {transform: 'scale(1)', color: '#24160d'}], {duration: 420, easing: 'ease-out'});
+    if (first) ani($('.slip .go'), [{transform: 'translateY(12px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 340, easing: SPRING});
+  };
+  if (!slow) return land();
+  const to = line.getBoundingClientRect(), tx = to.left + 40, ty = to.top + to.height / 2;
+  const c = document.createElement('img'); c.src = img.currentSrc || img.src; c.className = 'fly';
+  Object.assign(c.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
   document.body.appendChild(c);
-  requestAnimationFrame(() => { c.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + 40 - a.top - a.height / 2}px) scale(.16)`; c.style.opacity = '0'; });
-  setTimeout(() => c.remove(), 650);
+  const dx = tx - (from.left + from.width / 2), dy = ty - (from.top + from.height / 2);
+  // an arc: up and over into the slip, shrinking, still visible until it lands
+  c.animate([{transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1},
+    {transform: `translate(${dx * .45}px,${dy * .45 - 110}px) scale(.55) rotate(-10deg)`, opacity: 1, offset: .45},
+    {transform: `translate(${dx}px,${dy}px) scale(.32) rotate(12deg)`, opacity: 1, offset: .92},
+    {transform: `translate(${dx}px,${dy}px) scale(.1) rotate(16deg)`, opacity: 0}], {duration: 560, easing: 'cubic-bezier(.3,.5,.4,1)'}).onfinish = () => c.remove();
+  setTimeout(() => { land(); vib(12); burst(tx, ty, [id.startsWith('matcha') ? '#6f9a4a' : '#d88a2c', '#f3ead6', '#f2b8b5', id.startsWith('matcha') ? '#8fae7e' : '#e9b25a'], 26); }, 520);
+}
+function shake(el) { ani(el, [{translate: '0'}, {translate: '-7px'}, {translate: '7px'}, {translate: '-4px'}, {translate: '0'}], {duration: 260}); }
+function ripple(e, b) {
+  if (calm() || !e || !b) return;
+  const r = b.getBoundingClientRect(), d = document.createElement('i'), w = r.width * 2.4;
+  d.className = 'ripple'; Object.assign(d.style, {left: e.clientX - w / 2 + 'px', top: e.clientY - w / 2 + 'px', width: w + 'px', height: w + 'px'});
+  document.body.appendChild(d);
+  d.animate([{transform: 'scale(0)', opacity: .35}, {transform: 'scale(1)', opacity: 0}], {duration: 420, easing: 'ease-out'}).onfinish = () => d.remove();
+}
+// the amount counts up when the payment screens open
+function countUp() {
+  const el = $('.big[data-count]'); if (!el || calm()) return;
+  const end = +el.dataset.count, t0 = performance.now();
+  ani(el, [{transform: 'scale(.9)'}, {transform: 'scale(1)'}], {duration: 520, easing: SPRING});
+  const f = now => { const k = Math.min(1, (now - t0) / 480), v = end * (1 - Math.pow(1 - k, 3)); if (!el.isConnected) return; el.textContent = eur(k < 1 ? Math.round(v * 100) / 100 : end); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function paidFx() {
+  vib([20, 40, 30]);
+  if (calm()) return;
+  ani($('#thanks > div'), [{transform: 'scale(.6) rotate(-4deg)', opacity: 0}, {transform: 'scale(1.08) rotate(1deg)', opacity: 1, offset: .6}, {transform: 'scale(1) rotate(0)'}], {duration: 560, easing: 'ease-out'});
+  const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  cv.className = 'confetti'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cols = ['#6f9a4a', '#6f9a4a', '#f3ead6', '#f3ead6', '#f2b8b5', '#f2b8b5', '#a8322b', '#8fae7e', '#7a4a2b'];
+  const P = [];
+  const fire = (x, y, n, dir) => { for (let i = 0; i < n; i++) { const a = (dir == null ? Math.random() * Math.PI * 2 : dir + (Math.random() - .5) * .45), v = dir == null ? 250 + Math.random() * 420 : 950 + Math.random() * 450;
+    P.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], w: 6 + Math.random() * 5, h: 10 + Math.random() * 7, r: Math.random() * 6, s: 4 + Math.random() * 10, round: Math.random() < .3, born: performance.now()}); } };
+  fire(0, H, 50, -Math.PI / 2 + .62); fire(W, H, 50, -Math.PI / 2 - .62);
+  setTimeout(() => fire(W / 2, H / 2, 28), 300);
+  const t0 = performance.now(); let last = t0;
+  const step = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; g.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.vy += 1500 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.s * dt;
+      const left = 2600 - (now - t0); g.globalAlpha = Math.max(0, Math.min(1, left / 500)); g.fillStyle = p.c;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+      if (p.round) { g.beginPath(); g.arc(0, 0, p.w / 2, 0, 7); g.fill(); } else { g.scale(1, Math.cos(p.r * 1.7)); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      g.restore();
+    }
+    if (now - t0 < 2600) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
 }
 // back to the start after a quiet minute (payment screens wait longer, Wero takes time)
 function idle() { clearTimeout(timer); if (st.paid || mv.on) return; const ms = {drink: 60000, pay: 60000, cash: 60000, wero: 150000}[st.screen]; if (ms) timer = setTimeout(reset, ms); }

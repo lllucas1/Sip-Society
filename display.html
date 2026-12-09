@@ -257,6 +257,37 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 .view.out{pointer-events:none}
 @media (orientation:portrait){.opt{width:min(40vw,330px)}.qb{width:48px;height:48px}.line{padding-top:4px;padding-bottom:4px}.slip{padding:16px 18px 14px}.go{min-height:60px;margin-top:12px}}
 @media (prefers-reduced-motion:reduce){.in,.bulb i,.logo .hang,.slipwrap,.thanks.on .tcard,body.still .drink .glass,.waitline::before{animation:none}}
+/* ---------- round 5: livelier motion that stays soft: springs, shine, glow, never a hard flash ---------- */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+.in{animation:in2 1s var(--spring) both;animation-delay:var(--d,0s)}
+@keyframes in2{0%{opacity:0;translate:0 46px;scale:.9}45%{opacity:1}100%{opacity:1;translate:0 0;scale:1}}
+.stand.in{animation-duration:1.15s}
+/* buttons that lead on get a slow shine and a soft breathing halo */
+.go,.pill{position:relative;overflow:hidden}
+.pill{position:absolute}
+.go::after,.pill::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,58%{left:-60%}100%{left:130%}}
+.pill{animation:halo 2.8s ease-in-out infinite}
+@keyframes halo{50%{box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 16px 26px -10px rgba(30,50,20,.8),0 0 0 12px rgba(185,211,159,.22)}}
+.pill.in{animation:in2 1s var(--spring) both,halo 2.8s ease-in-out 1s infinite;animation-delay:var(--d,0s),1s}
+/* the euro coin turns over now and then, the phone gives a little wiggle */
+.opt .euro{animation:coin 5s ease-in-out infinite}
+@keyframes coin{0%,72%{transform:perspective(500px) rotateY(0)}88%,100%{transform:perspective(500px) rotateY(360deg)}}
+.opt .euro.ph{animation:wig 4.2s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{rotate:0deg}84%{rotate:-7deg}88%{rotate:6deg}92%{rotate:-3deg}}
+/* the QR code glows softly so eyes find it */
+.sign{animation:qrglow 2.6s ease-in-out infinite}
+@keyframes qrglow{50%{box-shadow:0 3px 4px rgba(0,0,0,.3),0 24px 30px -14px rgba(0,0,0,.75),0 0 46px 8px rgba(255,244,141,.45)}}
+/* thank-you: warm light rays turn slowly behind the sign */
+.thanks::before{content:"";position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.16) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
+.thanks.on::before{opacity:1;animation:rays 24s linear infinite}
+@keyframes rays{to{rotate:360deg}}
+/* a wave of light runs along the fairy lights now and then, and when an order is paid */
+.lights.cheer .bulb i{animation:cheer 1s var(--out) calc(var(--k) * 30ms) both}
+@keyframes cheer{0%{opacity:.4;scale:.8}35%{opacity:1;scale:1.9}100%{opacity:.9;scale:1}}
+.chip.on{box-shadow:0 1px 0 #fff9 inset,0 8px 18px -8px rgba(0,0,0,.6),0 0 0 3px rgba(243,234,214,.25)}
+@media (prefers-reduced-motion:reduce){.in,.go::after,.pill::after,.pill,.opt .euro,.sign,.thanks.on::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -426,8 +457,8 @@ function cash() {
 function weroV() {
   const L = land(), tt = eur(st.order.total);
   return `${logo}
-    <div class="layer stand in" data-move="wero-qr" style="${L ? 'left:7%' : 'left:0;right:0;display:flex;justify-content:center'};bottom:${L ? 7 : 5}%;--d:.05s"><div class="glass" style="height:${L ? '66vh' : '45vh'}">${qrSign()}</div></div>
-    <div class="layer wallcopy in" data-move="wero-copy" style="${L ? 'left:48%;top:15%;max-width:46%' : 'left:8%;top:max(190px,17%);max-width:84%'};--d:.15s"><h1 style="font-size:clamp(44px,5.4vw,70px)">${esc(t('weroH', {t: tt}))}</h1>
+    <div class="layer stand in" data-move="wero-qr" style="${L ? 'right:4%' : 'left:0;right:0;display:flex;justify-content:center'};bottom:${L ? 5 : 4}%;--d:.05s"><div class="glass" style="height:${L ? '76vh' : '52vh'}">${qrSign()}</div></div>
+    <div class="layer wallcopy in" data-move="wero-copy" style="${L ? 'left:max(44px,env(safe-area-inset-left));top:max(210px,26%);max-width:calc(92% - 76vh)' : 'left:8%;top:max(190px,16%);max-width:84%'};--d:.15s"><h1 style="font-size:clamp(44px,5.4vw,70px)">${esc(t('weroH', {t: tt}))}</h1>
       <ol class="steps">${W[lang].steps.map((s, i) => `<li class="in" style="--d:${.3 + i * .1}s">${esc(s.replace('{t}', tt))}</li>`).join('')}</ol>
       <div class="waitline in" style="--d:.7s">${esc(t('waiting'))}</div></div>`;
 }
@@ -446,7 +477,7 @@ function render() {
   if (old && !calm()) { const ghost = old.cloneNode(true); ghost.classList.add('out'); ghost.querySelectorAll('.in').forEach(e => e.classList.remove('in'));
     $('#app').after(ghost); ghost.style.position = 'absolute'; ghost.style.zIndex = '3';
     const oc = old.querySelectorAll('canvas.cup3d'); ghost.querySelectorAll('canvas.cup3d').forEach((c, i) => { try { c.getContext('2d').drawImage(oc[i], 0, 0); } catch {} });
-    ghost.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(14px) scale(.99)'}], {duration: 420, easing: 'cubic-bezier(.4,0,.2,1)'}).onfinish = () => ghost.remove(); }
+    ghost.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(30px) scale(.95)'}], {duration: 460, easing: 'cubic-bezier(.4,0,.2,1)'}).onfinish = () => ghost.remove(); }
   $('#app').innerHTML = `<div class="view">${KEY ? VIEWS[st.screen]() : `${logo}<div class="layer wallcopy" style="left:44px;top:34%"><h1>Sip Society</h1><p class="lead">${esc(t('unset'))}</p></div>`}</div>`;
   if (!animate) document.querySelectorAll('#app .in').forEach(e => e.classList.remove('in'));
   if (window.SipCups) SipCups.sync(); // the 3D cups take the photos' place straight away
@@ -507,8 +538,8 @@ document.addEventListener('click', e => {
       let fly = null; if (vis) { if (vis.tagName === 'CANVAS') { fly = document.createElement('canvas'); fly.width = vis.width; fly.height = vis.height; fly.getContext('2d').drawImage(vis, 0, 0); } else { fly = document.createElement('img'); fly.src = vis.currentSrc || vis.src; } }
       const was = cartTotal(); if (c) c.q++; else st.cart.push({m: id, f, lf, q: 1, p: M.unit(id, f, lf)});
       render(); addFx(id, fly, from, !c, was, st.cart.indexOf(c || st.cart[st.cart.length - 1])); break; }
-    case 'fl': st.fl[st.kind] = id; render(); break;
-    case 'lf': st.lf = !st.lf; render(); break;
+    case 'fl': st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
+    case 'lf': st.lf = !st.lf; render(); pickFx('[data-act=lf]'); break;
     case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
     case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
     case 'home': go('home'); break;
@@ -532,7 +563,7 @@ const ani = (el, k, o) => el && el.animate && el.animate(k, o);
 // a few soft sparks that drift out and fade
 function burst(x, y, cols, n) {
   for (let i = 0; i < n; i++) {
-    const d = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 44, z = 4 + Math.random() * 4;
+    const d = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 70, z = 4 + Math.random() * 5;
     d.className = 'bit'; Object.assign(d.style, {left: x - z / 2 + 'px', top: y - z / 2 + 'px', width: z + 'px', height: z + 'px', background: cols[i % cols.length], boxShadow: `0 0 8px ${cols[i % cols.length]}`});
     document.body.appendChild(d);
     d.animate([{transform: 'translate(0,0) scale(.4)', opacity: 0}, {transform: `translate(${Math.cos(a) * r * .5}px,${Math.sin(a) * r * .5}px) scale(1)`, opacity: 1, offset: .3}, {transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 10}px) scale(.3)`, opacity: 0}],
@@ -547,7 +578,7 @@ function addFx(id, fly, from, fresh, was, idx) {
   const slow = !calm() && fly && from && from.width && line;
   const go = $('.slip .go');
   if (slow) { if (fresh) line.style.opacity = '0'; if (tot) tot.textContent = eur(was); if (go) { if (first) go.style.opacity = '0'; else go.textContent = t('pay', {t: eur(was)}); } }
-  ani(btn && (btn.querySelector('.glass>canvas') || btn.querySelector('.glass>img')), [{transform: 'scale(1,1)'}, {transform: 'scale(1.03,.97)', offset: .35}, {transform: 'scale(1,1)'}], {duration: 420, easing: 'ease-in-out'});
+  ani(btn && (btn.querySelector('.glass>canvas') || btn.querySelector('.glass>img')), [{transform: 'scale(1,1)'}, {transform: 'scale(1.1,.88)', offset: .25}, {transform: 'scale(.95,1.07) translateY(-10px)', offset: .55}, {transform: 'scale(1,1)'}], {duration: 620, easing: 'ease-in-out'});
   ani(btn && btn.querySelector('.n'), [{transform: 'scale(.4)', opacity: 0}, {transform: 'scale(1.08)', opacity: 1, offset: .6}, {transform: 'scale(1)', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.3,.7,.4,1)'});
   // the first drink brings the sign down on its ropes
   if (first && sw && !calm()) ani(sw, [{transform: 'translateY(-75vh)'}, {transform: 'translateY(0)'}], {duration: 760, easing: 'cubic-bezier(.22,1,.36,1)'});
@@ -570,7 +601,15 @@ function addFx(id, fly, from, fresh, was, idx) {
     {transform: `translate(${dx * .5}px,${dy * .5 - 90}px) scale(.6) rotate(-4deg)`, opacity: 1, offset: .5},
     {transform: `translate(${dx}px,${dy}px) scale(.26) rotate(4deg)`, opacity: .9, offset: .9},
     {transform: `translate(${dx}px,${dy}px) scale(.18) rotate(5deg)`, opacity: 0}], {duration: T, easing: 'cubic-bezier(.45,.05,.3,1)'}).onfinish = () => fly.remove();
-  setTimeout(() => { land(); vib(10); burst(tx, ty, [id.startsWith('matcha') ? '#b9d39f' : '#f3c98a', '#fff4dc', id.startsWith('matcha') ? '#8fae7e' : '#e9b25a'], 10); }, T * .86);
+  const cols = [id.startsWith('matcha') ? '#b9d39f' : '#f3c98a', '#fff4dc', id.startsWith('matcha') ? '#8fae7e' : '#e9b25a'];
+  const trail = setInterval(() => { if (!fly.isConnected) return clearInterval(trail); const r = fly.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, cols, 2); }, 70);
+  setTimeout(() => { clearInterval(trail); land(); vib(10); burst(tx, ty, cols, 22); }, T * .86);
+}
+function pickFx(sel) {
+  if (calm()) return; const c = document.querySelector(sel); if (!c) return;
+  ani(c, [{transform: 'scale(.85)'}, {transform: 'scale(1.12)', offset: .5}, {transform: 'scale(1)'}], {duration: 520, easing: SPRING});
+  const r = c.getBoundingClientRect(); if (c.classList.contains('on')) burst(r.left + r.width / 2, r.top + r.height / 2, ['#fff4dc', '#f3c98a', '#b9d39f'], 12);
+  document.querySelectorAll('.drink .card .p').forEach((p, i) => ani(p, [{transform: 'translateY(6px)', opacity: .3}, {transform: 'translateY(-3px)', opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {duration: 520, delay: i * 70, easing: 'ease-out', fill: 'backwards'}));
 }
 function shake(el) { ani(el, [{translate: '0'}, {translate: '-5px'}, {translate: '5px'}, {translate: '-3px'}, {translate: '0'}], {duration: 380, easing: 'ease-in-out'}); }
 function ripple(e, b) {
@@ -590,7 +629,7 @@ function countUp() {
 }
 function paidFx() {
   vib([20, 40, 30]);
-  if (calm()) return;
+  if (calm()) return; cheer();
   const sw = $('#tswing'), E = 'cubic-bezier(.22,1,.36,1)';
   // the sign comes down on its ropes and settles with a soft swing
   ani(sw, [{transform: 'translateY(-90vh)'}, {transform: 'translateY(0)'}], {duration: 820, easing: E});
@@ -601,14 +640,14 @@ function paidFx() {
   // the two drinks lean in and clink
   const k = (x, a) => [{transform: 'none'}, {transform: 'none', offset: .3}, {transform: `translateX(${x}px) rotate(${a}deg)`, offset: .5}, {transform: `translateX(${x * .9}px) rotate(${a * .85}deg)`, offset: .6}, {transform: 'none'}];
   ani($('#chl'), k(40, 18), {duration: 1600, delay: 300, easing: 'ease-in-out'}); ani($('#chr'), k(-40, -18), {duration: 1600, delay: 300, easing: 'ease-in-out'});
-  setTimeout(() => { const c = $('.thanks .ck').getBoundingClientRect(); burst(c.left + c.width / 2, c.top - 30, ['#fff4dc', '#f3c98a', '#b9d39f'], 16); vib(12); }, 300 + 1600 * .5);
+  setTimeout(() => { const c = $('.thanks .ck').getBoundingClientRect(); burst(c.left + c.width / 2, c.top - 30, ['#fff4dc', '#f3c98a', '#b9d39f', '#f2c4c4'], 34); vib(12); }, 300 + 1600 * .5);
   ani($('.thanks .ck'), [{transform: 'scale(.5)', opacity: 0}, {transform: 'scale(1.06)', opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {duration: 600, delay: 250, easing: 'ease-out', fill: 'backwards'});
   // confetti drifts down from the top, swaying like the snow
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   cv.className = 'confetti'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
   const g = cv.getContext('2d'); g.scale(dpr, dpr);
   const cols = ['#8fae7e', '#b9d39f', '#f3ead6', '#fff4dc', '#f2c4c4', '#e9b25a', '#d88a2c', '#6f9a4a'];
-  const P = Array.from({length: 110}, (_, i) => ({x: Math.random() * W, y: -20 - Math.random() * H * .9, vy: 90 + Math.random() * 110, w: Math.random() * 6.28, sw: 18 + Math.random() * 30, c: cols[i % cols.length],
+  const P = Array.from({length: 170}, (_, i) => ({x: Math.random() * W, y: -20 - Math.random() * H * .9, vy: 90 + Math.random() * 110, w: Math.random() * 6.28, sw: 18 + Math.random() * 30, c: cols[i % cols.length],
     a: 6 + Math.random() * 5, b: 9 + Math.random() * 6, r: Math.random() * 6, s: 1 + Math.random() * 3, round: Math.random() < .3}));
   const t0 = performance.now(), D = 4200; let last = t0;
   const step = now => {
@@ -687,7 +726,7 @@ function lights() {
     // a quadratic sag: y(u) = top + 2·sag·2u(1−u); each bulb sits exactly on it and hangs down from the wire
     path += `M${x0} ${top}Q${x0 + span / 2} ${top + sag * 2} ${x1} ${top}`;
     for (let j = 1; j < 5; j++) { const u = j / 5, x = x0 + span * u, y = top + sag * 4 * u * (1 - u), slope = sag * 4 * (1 - 2 * u) / span;
-      bulbs += `<span class="bulb" style="left:${x.toFixed(1)}px;top:${(y - 1).toFixed(1)}px;--r:${(Math.atan(slope) * 180 / Math.PI * .45).toFixed(1)}deg;--c:${cols[k % cols.length]};--t:${(2.4 + (k * 7 % 10) / 4).toFixed(2)}s;--dl:${-(k * .37 % 3).toFixed(2)}s"><i></i><b></b></span>`; k++; }
+      bulbs += `<span class="bulb" style="left:${x.toFixed(1)}px;top:${(y - 1).toFixed(1)}px;--r:${(Math.atan(slope) * 180 / Math.PI * .45).toFixed(1)}deg;--c:${cols[k % cols.length]};--t:${(2.4 + (k * 7 % 10) / 4).toFixed(2)}s;--dl:${-(k * .37 % 3).toFixed(2)}s;--k:${k}"><i></i><b></b></span>`; k++; }
   }
   $('#lights').innerHTML = `<svg aria-hidden="true"><path d="${path}" fill="none" stroke="#14100a" stroke-width="2.4" opacity=".9"/><path d="${path}" fill="none" stroke="#5c4a32" stroke-width=".8" opacity=".6" transform="translate(0 -.6)"/></svg>${bulbs}`;
 }
@@ -708,6 +747,8 @@ const snow = (() => {
   return {size};
 })();
 lights();
+function cheer() { const l = $('#lights'); if (!l || calm()) return; l.classList.remove('cheer'); void l.offsetWidth; l.classList.add('cheer'); setTimeout(() => l.classList.remove('cheer'), 2600); }
+setInterval(() => { if (document.body.classList.contains('still')) cheer(); }, 11000);
 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { render(); lights(); snow.size(); }, 150); });
 render(); requestAnimationFrame(tick);

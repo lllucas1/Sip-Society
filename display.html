@@ -36,19 +36,15 @@ img{-webkit-user-drag:none;pointer-events:none;display:block}
 
 /* ---------- the room ---------- */
 #scene{position:fixed;inset:0;overflow:hidden}
-.wall{position:absolute;inset:-40px;background:#2a1a10 url(img/room.jpg) 66% 40%/cover no-repeat;
+/* one real photo (Fujifilm X-T30 II, Prague café, Unsplash): the drinks stand on its front table, the little tree between them */
+.wall{position:absolute;inset:-40px;background:#2a1a10 url(img/cafe.jpg) 0% 100%/auto 118% no-repeat;
   transform:translate3d(calc(var(--px)*-10px),calc(var(--py)*-6px),0)}
 /* dim the room a little and more on the side where the words sit, so text stays easy to read */
 .light{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(22,11,5,.74),rgba(22,11,5,.42) 42%,rgba(22,11,5,.16) 75%,rgba(22,11,5,.3)),
-    radial-gradient(120% 90% at 50% 45%,transparent 50%,rgba(8,3,1,.55))}
-@media (orientation:portrait){.light{background:linear-gradient(rgba(22,11,5,.78),rgba(22,11,5,.45) 40%,rgba(22,11,5,.2) 70%),radial-gradient(120% 90% at 50% 45%,transparent 50%,rgba(8,3,1,.55))}}
-/* the wooden table, seen in perspective */
-.tablewrap{position:absolute;left:0;right:0;bottom:0;height:30%;perspective:900px;perspective-origin:50% 0;transform:translate3d(calc(var(--px)*-20px),0,0);will-change:transform}
-.table{position:absolute;left:-30%;right:-30%;top:0;height:300%;transform-origin:50% 0;transform:rotateX(56deg);
-  background:#4a2a17 url(img/wood.jpg) center top/1200px auto repeat}
-.table::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,8,2,.55),rgba(18,8,2,.08) 32%,rgba(18,8,2,.35)),radial-gradient(60% 40% at 50% 8%,rgba(255,200,130,.18),transparent)}
-.edge{position:absolute;left:0;right:0;top:-2px;height:4px;background:linear-gradient(rgba(255,222,180,.4),rgba(70,36,14,.9));box-shadow:0 -18px 36px rgba(0,0,0,.42)}
+  background:linear-gradient(90deg,rgba(22,11,5,.62),rgba(22,11,5,.3) 40%,transparent 70%),
+    radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(8,3,1,.45))}
+@media (orientation:portrait){.wall{background-position:92% 100%;background-size:auto 112%}
+  .light{background:linear-gradient(rgba(22,11,5,.7),rgba(22,11,5,.35) 38%,transparent 62%),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(8,3,1,.45))}}
 .dot{position:fixed;right:10px;bottom:8px;width:7px;height:7px;border-radius:50%;background:#6a5;opacity:.25;z-index:40}
 .dot.off{background:#c43}
 
@@ -79,7 +75,8 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .drink{position:relative;display:flex;flex-direction:column;align-items:center;transition:scale .18s var(--out)}
 .drink:active{scale:.97}
 .glass{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.glass>img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35)) sepia(.12) saturate(1.08) brightness(.95)}
+.glass>img{height:100%;width:auto;max-width:none;display:block;filter:sepia(.22) saturate(1.05) brightness(.9) contrast(1.04) drop-shadow(0 3px 3px rgba(10,4,0,.55));
+  -webkit-box-reflect:below -2px linear-gradient(transparent 78%,rgba(255,255,255,.16))}
 /* home: the flavours take turns, cross-fading in place */
 .glass.rot{aspect-ratio:.72}
 .glass.rot>img{position:absolute;bottom:0;left:50%;translate:-50% 0;opacity:0;scale:.94;transform-origin:50% 100%;transition:opacity 1s ease,scale 1.2s var(--out)}
@@ -87,8 +84,8 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 /* drink screen: a new flavour's photo settles in */
 .glass>img.swap{animation:swap .6s var(--out)}
 @keyframes swap{from{opacity:0;scale:.9;translate:0 14px}to{opacity:1;scale:1;translate:0 0}}
-.glass::after{content:"";position:absolute;left:10%;right:10%;bottom:-12px;height:28px;border-radius:50%;z-index:-1;
-  background:radial-gradient(closest-side,rgba(10,3,0,.8),rgba(10,3,0,.3) 60%,transparent)}
+.glass::after{content:"";position:absolute;left:6%;right:6%;bottom:-7px;height:16px;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side,rgba(10,3,0,.85),rgba(10,3,0,.35) 55%,transparent)}
 .print2{height:100%;aspect-ratio:3/4;padding:10px 10px 34px;background:#fbf6ea;box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 30px -14px rgba(0,0,0,.7)}
 .print2 img{width:100%;height:100%;object-fit:cover}
 /* folded paper price card in front of each glass */
@@ -298,7 +295,6 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
   <div class="light"></div>
   <div class="lights" id="lights"></div>
   <canvas class="snow" id="snow"></canvas>
-  <div class="tablewrap"><div class="table"></div><div class="edge"></div></div>
   <main id="app"></main>
 </div>
 <div id="ui"></div>
@@ -413,16 +409,16 @@ const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button c
 const afterLogo = 'left:max(200px,calc(env(safe-area-inset-left) + 200px));top:max(44px,env(safe-area-inset-top))';
 
 function home() {
-  const L = land(), hL = L ? '44vh' : '40vh';
+  const L = land(), hL = '40vh';
   const drink = (k, i) => { const [s, l] = byKind(k);
     return `<button class="drink" data-act="kind" data-id="${k}" aria-label="${esc(NAME[k])}">${glass(l, hL)}
       <div class="card"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
       <div class="p"><span>${esc(s.size)}</span> ${esc(eur(s.price))}<br><span>${esc(l.size)}</span> ${esc(eur(l.price))}</div></div></button>`; };
   return `${logo}${langs()}
-    <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '28%' : '16%'};max-width:${L ? '43%' : '80%'};--d:.05s">
+    <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '23%' : '16%'};max-width:${L ? '35%' : '80%'};--d:.05s">
       <h1>${esc(t('head'))}</h1><p class="lead">${esc(t('tap'))}</p></div>
-    <div class="layer stand in" data-move="home-tea" style="${L ? 'left:46%' : 'left:7%'};bottom:7%;--d:.15s">${drink('tea', 0)}</div>
-    <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:72%' : 'left:53%'};bottom:7%;--d:.25s">${drink('matcha', 1)}</div>
+    <div class="layer stand in" data-move="home-tea" style="${L ? 'left:33%' : 'left:7%'};bottom:7%;--d:.15s">${drink('tea', 0)}</div>
+    <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:76%' : 'left:53%'};bottom:7%;--d:.25s">${drink('matcha', 1)}</div>
     ${basket()}`;
 }
 function basket() {
@@ -559,8 +555,15 @@ document.addEventListener('click', e => {
       render(); addFx(id, fly, from, !c, was, st.cart.indexOf(c || st.cart[st.cart.length - 1])); break; }
     case 'fl': if (st.fl[st.kind] !== id) swapFl = st.kind; st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
     case 'lf': st.lf = !st.lf; render(); pickFx('[data-act=lf]'); break;
-    case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
-    case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
+    case 'inc': { const was = cartTotal(); st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); if (!calm()) qtyFx(+id, was); break; }
+    case 'dec': { const was = cartTotal(), ln = document.querySelectorAll('.slip .line')[id];
+      if (st.cart[id].q > 1) { st.cart[id].q--; render(); if (!calm()) qtyFx(+id, was); break; }
+      if (calm() || !ln || ln.dataset.going) { if (!ln || !ln.dataset.going) { st.cart.splice(id, 1); render(); } break; }
+      // the last one of a line folds away slowly before the sign tidies up
+      ln.dataset.going = 1; const h = ln.offsetHeight;
+      ln.animate([{opacity: 1, height: h + 'px', transform: 'none'}, {opacity: 0, height: h + 'px', transform: 'translateX(40px)', offset: .55}, {opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', transform: 'translateX(40px)'}],
+        {duration: 750, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'}).onfinish = () => { const c = st.cart.indexOf(item); if (c >= 0) st.cart.splice(c, 1); render(); if (st.cart.length) qtyFx(-1, was); };
+      const item = st.cart[id]; countTo($('.slip .tot b'), was, Math.round((was - item.p) * 100) / 100, 750); break; }
     case 'home': go('home'); break;
     case 'clear': st.cart = []; render(); break;
     case 'thx': if (st.paid) reset(); break;
@@ -590,7 +593,18 @@ function burst(x, y, cols, n) {
   }
 }
 // the sign swings gently on its ropes, like a real one that was touched
-const swing = (el, amp) => ani(el, [0, 1, -.62, .36, -.18, .07, 0].map(k => ({rotate: k * amp + 'deg'})), {duration: 1700, easing: 'ease-in-out'});
+const swing = (el, amp) => ani(el, [0, 1, -.7, .45, -.26, .12, -.04, 0].map(k => ({rotate: k * amp + 'deg'})), {duration: 2800, easing: 'ease-in-out'});
+// money on the sign glides to its new value instead of jumping
+function countTo(el, from, to, ms = 900) { if (!el) return; const t0 = performance.now(), f = n => { if (!el.isConnected) return; const k = Math.min(1, (n - t0) / ms), e = 1 - Math.pow(1 - k, 4);
+  el.textContent = eur(k < 1 ? Math.round((from + (to - from) * e) * 100) / 100 : to); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const SOFT = 'cubic-bezier(.16,1,.3,1)';
+// + / − on a line: the number pops, the line glows softly, the total glides
+function qtyFx(i, was) { const ln = document.querySelectorAll('.slip .line')[i];
+  if (ln) { ani(ln.querySelector('.q'), [{transform: 'translateY(-8px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 700, easing: SOFT});
+    ani(ln.querySelector('b'), [{transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 800, easing: SOFT});
+    ani(ln, [{backgroundColor: 'rgba(143,174,126,.24)'}, {backgroundColor: 'rgba(143,174,126,0)'}], {duration: 1400, easing: 'ease-out'}); }
+  const tot = $('.slip .tot b'); countTo(tot, was, cartTotal()); const go = $('.slip .go'); if (go) { go.textContent = t('pay', {t: eur(cartTotal())}); }
+  const sw = $('.slipwrap .swing'); if (sw) swing(sw, .35); }
 function addFx(id, fly, from, fresh, was, idx) {
   const btn = document.querySelector(`[data-act=add][data-id="${id}"]`);
   const line = document.querySelectorAll('.slip .line')[idx], tot = $('.slip .tot b'), now = cartTotal(), first = fresh && st.cart.length === 1, sw = $('.slipwrap .swing');
@@ -600,26 +614,25 @@ function addFx(id, fly, from, fresh, was, idx) {
   ani(btn && btn.querySelector('.glass>img'), [{transform: 'scale(1,1)'}, {transform: 'scale(1.1,.88)', offset: .25}, {transform: 'scale(.95,1.07) translateY(-10px)', offset: .55}, {transform: 'scale(1,1)'}], {duration: 620, easing: 'ease-in-out'});
   ani(btn && btn.querySelector('.n'), [{transform: 'scale(.4)', opacity: 0}, {transform: 'scale(1.08)', opacity: 1, offset: .6}, {transform: 'scale(1)', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.3,.7,.4,1)'});
   // the first drink brings the sign down on its ropes
-  if (first && sw && !calm()) ani(sw, [{transform: 'translateY(-75vh)'}, {transform: 'translateY(0)'}], {duration: 760, easing: 'cubic-bezier(.22,1,.36,1)'});
+  if (first && sw && !calm()) ani(sw, [{transform: 'translateY(-75vh)', opacity: .4}, {transform: 'translateY(14px)', opacity: 1, offset: .72}, {transform: 'translateY(0)'}], {duration: 1400, easing: SOFT});
   const land = () => {
     if (sw) swing(sw, first ? 1.1 : .7);
     if (go && go.isConnected) { go.style.opacity = ''; go.textContent = t('pay', {t: eur(now)}); }
-    if (line) { line.style.opacity = ''; ani(line, [{backgroundColor: 'rgba(143,174,126,.32)', opacity: fresh ? 0 : 1, transform: fresh ? 'translateY(-6px)' : 'none'}, {backgroundColor: 'rgba(143,174,126,.26)', opacity: 1, transform: 'none', offset: .3}, {backgroundColor: 'rgba(143,174,126,0)', opacity: 1, transform: 'none'}], {duration: 1100, easing: 'ease-out'}); }
-    if (tot) { const t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / 420), e = 1 - Math.pow(1 - k, 3); if (!tot.isConnected) return; tot.textContent = eur(k < 1 ? Math.round((was + (now - was) * e) * 100) / 100 : now); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
-      ani(tot, [{transform: 'translateY(3px)', opacity: .55}, {transform: 'none', opacity: 1}], {duration: 420, easing: 'cubic-bezier(.22,1,.36,1)'}); }
-    ani($('.slip .go'), [{boxShadow: '0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 0 0 0 rgba(143,174,126,.55)'}, {boxShadow: '0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 0 0 16px rgba(143,174,126,0)'}], {duration: 900, easing: 'ease-out'});
-    if (first) ani($('.slip .go'), [{transform: 'translateY(10px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.22,1,.36,1)'});
+    if (line) { line.style.opacity = ''; ani(line, [{backgroundColor: 'rgba(143,174,126,.32)', opacity: fresh ? 0 : 1, transform: fresh ? 'translateX(-28px)' : 'none', filter: fresh ? 'blur(5px)' : 'none'}, {backgroundColor: 'rgba(143,174,126,.26)', opacity: 1, transform: 'none', filter: 'none', offset: .4}, {backgroundColor: 'rgba(143,174,126,0)', opacity: 1, transform: 'none', filter: 'none'}], {duration: 1600, easing: SOFT}); }
+    if (tot) { countTo(tot, was, now, 1000); ani(tot, [{transform: 'translateY(4px)', opacity: .5}, {transform: 'none', opacity: 1}], {duration: 900, easing: SOFT}); }
+    ani($('.slip .go'), [{boxShadow: '0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 0 0 0 rgba(143,174,126,.55)'}, {boxShadow: '0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 0 0 16px rgba(143,174,126,0)'}], {duration: 1600, easing: 'ease-out'});
+    if (first) ani($('.slip .go'), [{transform: 'translateY(14px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 1000, delay: 250, easing: SOFT, fill: 'backwards'});
   };
   if (!slow) return land();
   const to = line.getBoundingClientRect(), tx = to.left + 40, ty = to.top + to.height / 2;
   fly.className = 'fly'; Object.assign(fly.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
   document.body.appendChild(fly);
-  const dx = tx - (from.left + from.width / 2), dy = ty - (from.top + from.height / 2), T = first ? 760 : 680;
+  const dx = tx - (from.left + from.width / 2), dy = ty - (from.top + from.height / 2), T = first ? 1300 : 1150;
   // one smooth arc into the sign, shrinking as it goes
   fly.animate([{transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1},
-    {transform: `translate(${dx * .5}px,${dy * .5 - 90}px) scale(.6) rotate(-4deg)`, opacity: 1, offset: .5},
+    {transform: `translate(${dx * .5}px,${dy * .5 - 120}px) scale(.62) rotate(-5deg)`, opacity: 1, offset: .5},
     {transform: `translate(${dx}px,${dy}px) scale(.26) rotate(4deg)`, opacity: .9, offset: .9},
-    {transform: `translate(${dx}px,${dy}px) scale(.18) rotate(5deg)`, opacity: 0}], {duration: T, easing: 'cubic-bezier(.45,.05,.3,1)'}).onfinish = () => fly.remove();
+    {transform: `translate(${dx}px,${dy}px) scale(.18) rotate(5deg)`, opacity: 0}], {duration: T, easing: 'cubic-bezier(.5,.05,.25,1)'}).onfinish = () => fly.remove();
   const cols = [id.startsWith('matcha') ? '#b9d39f' : '#f3c98a', '#fff4dc', id.startsWith('matcha') ? '#8fae7e' : '#e9b25a'];
   const trail = setInterval(() => { if (!fly.isConnected) return clearInterval(trail); const r = fly.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, cols, 2); }, 70);
   setTimeout(() => { clearInterval(trail); land(); vib(10); burst(tx, ty, cols, 22); }, T * .86);

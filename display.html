@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* The screen is a real place: a photographed Christmas room (blurred like a shallow-focus shot) behind a real
-   wooden table, with real photographed drinks (background removed) standing on it, one photo per flavour.
-   Photos: room by Vitaly Gariev, table wood by Jon Moore (Unsplash); drink credits in README. */
+/* The screen is a real place: one real photo of an empty café table (low angle, room softly blurred), with real
+   photographed drinks (background removed) standing big and centred on it, one photo per flavour.
+   Photo credits in README. */
 :root{
   --wall:#2e1d12;--check:rgba(158,114,76,.24);--paper:#f0e4c9;--paper2:#e6d5b2;--ink:#24160d;--ink2:#5b3b24;
   --cream:#f3ead6;--wero:#fff48d;--red:#a8322b;--green:#3f5a36;--sage:#8fae7e;--pink:#f2c4c4;--amber:#d88a2c;
@@ -287,12 +287,44 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 @keyframes cheer{0%{opacity:.4;scale:.8}35%{opacity:1;scale:1.9}100%{opacity:.9;scale:1}}
 .chip.on{box-shadow:0 1px 0 #fff9 inset,0 8px 18px -8px rgba(0,0,0,.6),0 0 0 3px rgba(243,234,214,.25)}
 @media (prefers-reduced-motion:reduce){.in,.go::after,.pill::after,.pill,.opt .euro,.sign,.thanks.on::before{animation:none!important}}
+
+/* ---------- round 6: product hero. One real photo, the drinks big and centred on its table ---------- */
+/* low-angle shot of an empty café table (Sony a6100, Unsplash YeDV8VleuOs); the room behind is blurred further so only the drinks are sharp */
+.wall{inset:-30px;background:#2a1a10 url(img/bg-table.jpg) 50% 72%/cover no-repeat}
+.light{background:linear-gradient(rgba(20,10,4,.72),rgba(20,10,4,.28) 34%,transparent 52%),radial-gradient(130% 100% at 50% 70%,transparent 50%,rgba(8,3,1,.55))}
+@media (orientation:portrait){.wall{background-position:50% 72%;background-size:cover}
+  .light{background:linear-gradient(rgba(20,10,4,.72),rgba(20,10,4,.28) 30%,transparent 46%),radial-gradient(130% 100% at 50% 70%,transparent 50%,rgba(8,3,1,.55))}}
+/* a soft band of light crosses the scene now and then, like a car's headlights through a window */
+.sweep{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:soft-light}
+.sweep::before{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;rotate:14deg;
+  background:linear-gradient(90deg,transparent,rgba(255,226,170,.55) 45%,rgba(255,240,210,.7) 50%,rgba(255,226,170,.55) 55%,transparent);filter:blur(30px);animation:sweep 14s cubic-bezier(.45,0,.25,1) 2s infinite}
+@keyframes sweep{0%{left:-50%}55%,100%{left:120%}}
+.hero-head{left:0;right:0;text-align:center;--z:.45;z-index:2}
+.hero-head h1{font-size:clamp(52px,6.6vw,92px);margin:0 auto;max-width:min(14ch,64vw)}
+.hero-head .lead{margin:14px auto 0;max-width:30ch;font-size:clamp(20px,2vw,26px);opacity:.92}
+.hero{left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(40px,9vw,140px);--z:1.1}
+.hero .drink{animation:rise 1.6s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;translate:0 70px;scale:.94}60%{opacity:1}to{opacity:1;translate:0 0;scale:1}}
+.hero .glass>img{filter:saturate(1.02) brightness(.98) contrast(1.03) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
+/* warm room light wraps round the edge of each cup */
+.hero .glass::before{content:"";position:absolute;inset:-6% -12% 10%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,130,.28),transparent);filter:blur(10px)}
+.hero .glass::after{left:2%;right:2%;bottom:-10px;height:22px;background:radial-gradient(closest-side,rgba(8,2,0,.9),rgba(8,2,0,.4) 55%,transparent)}
+.hero .card{margin-top:22px;min-width:0;padding:10px 20px 12px;text-align:center;border-radius:18px}
+.hero .card b{font-size:28px}.hero .card .d{font-size:15px;margin:2px 0 6px}
+.hero .card .p{display:flex;gap:16px;justify-content:center;font-size:19px;line-height:1.2;white-space:nowrap}
+.hero .card .p span{min-width:0;margin-right:6px}
+body.still .hero .glass{animation:bob 5s ease-in-out infinite;animation-delay:var(--td,0s)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+/* the milk in the matcha would glow white against the warm room: give it the room's colour */
+.glass[data-k=matcha]>img{filter:sepia(.08) brightness(.95) contrast(1.03) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
+@media (prefers-reduced-motion:reduce){.sweep::before,.hero .drink{animation:none}}
 </style>
 </head>
 <body>
 <div id="scene">
   <div class="wall"></div>
   <div class="light"></div>
+  <div class="sweep"></div>
   <div class="lights" id="lights"></div>
   <canvas class="snow" id="snow"></canvas>
   <main id="app"></main>
@@ -377,15 +409,16 @@ if (KEY && window.SIP_FIREBASE) {
 let swapFl = null; // set when the picked flavour changes, so only then the new photo animates in
 function glass(m, h, f) {
   const [s, l] = byKind(m.kind), src = (f && cuts[m.kind + '-' + f]) || cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
+  if (m.kind === 'matcha' && !src && !((f && photos[m.kind + '-' + f]) || photos[m.id])) h = `calc(${h} * 1.2)`; // the matcha photo includes a tall straw; this keeps both cups the same real size
   h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks float out of step with each other
-  if (src) return `<div class="glass" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
+  if (src) return `<div class="glass" data-k="${m.kind}" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
   const ph = (f && photos[m.kind + '-' + f]) || photos[m.id];
-  if (ph) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(ph)}" alt=""></div></div>`;
-  if (false) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
-  if (f) return `<div class="glass" style="height:${h}"><img class="${swapFl === m.kind ? 'swap' : ''}" src="${esc(sipPhoto(m.kind, f))}" alt=""></div>`;
+  if (ph) return `<div class="glass" data-k="${m.kind}" style="height:${h}"><div class="print2"><img src="${esc(ph)}" alt=""></div></div>`;
+  if (false) return `<div class="glass" data-k="${m.kind}" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
+  if (f) return `<div class="glass" data-k="${m.kind}" style="height:${h}"><img class="${swapFl === m.kind ? 'swap' : ''}" src="${esc(sipPhoto(m.kind, f))}" alt=""></div>`;
   const fls = [...new Set((M.fl[m.kind] || []).map(x => cuts[m.kind + '-' + x.id] || sipPhoto(m.kind, x.id)))];
   if (!fls.length) fls.push(sipPhoto(m.kind));
-  return `<div class="glass${fls.length > 1 ? ' rot' : ''}" style="height:${h}">${fls.map((p, i) => `<img class="${i === rotAt(m.kind, fls.length) ? 'on' : ''}" src="${esc(p)}" alt="">`).join('')}</div>`;
+  return `<div data-k="${m.kind}" class="glass${fls.length > 1 ? ' rot' : ''}" style="height:${h}">${fls.map((p, i) => `<img class="${i === rotAt(m.kind, fls.length) ? 'on' : ''}" src="${esc(p)}" alt="">`).join('')}</div>`;
 }
 // home rotation: tea and matcha change in turn every few seconds, without a re-render
 const rot = {tea: 0, matcha: 0}; let rotTick = 0;
@@ -409,16 +442,15 @@ const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button c
 const afterLogo = 'left:max(200px,calc(env(safe-area-inset-left) + 200px));top:max(44px,env(safe-area-inset-top))';
 
 function home() {
-  const L = land(), hL = '40vh';
+  const L = land(), hL = L ? '41vh' : '34vh';
   const drink = (k, i) => { const [s, l] = byKind(k);
-    return `<button class="drink" data-act="kind" data-id="${k}" aria-label="${esc(NAME[k])}">${glass(l, hL)}
+    return `<button class="drink" data-act="kind" data-id="${k}" aria-label="${esc(NAME[k])}" style="--d:${.25 + i * .22}s">${glass(l, hL)}
       <div class="card"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
-      <div class="p"><span>${esc(s.size)}</span> ${esc(eur(s.price))}<br><span>${esc(l.size)}</span> ${esc(eur(l.price))}</div></div></button>`; };
+      <div class="p"><span><span>${esc(s.size)}</span>${esc(eur(s.price))}</span><span><span>${esc(l.size)}</span>${esc(eur(l.price))}</span></div></div></button>`; };
   return `${logo}${langs()}
-    <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '23%' : '16%'};max-width:${L ? '35%' : '80%'};--d:.05s">
+    <div class="layer hero-head in" data-move="hero-head" style="top:${L ? 'max(58px,7vh)' : 'max(250px,22vh)'};--d:.05s">
       <h1>${esc(t('head'))}</h1><p class="lead">${esc(t('tap'))}</p></div>
-    <div class="layer stand in" data-move="home-tea" style="${L ? 'left:33%' : 'left:7%'};bottom:7%;--d:.15s">${drink('tea', 0)}</div>
-    <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:76%' : 'left:53%'};bottom:7%;--d:.25s">${drink('matcha', 1)}</div>
+    <div class="layer hero" data-move="hero-drinks" style="bottom:${L ? '6%' : '9%'}">${drink('tea', 0)}${drink('matcha', 1)}</div>
     ${basket()}`;
 }
 function basket() {

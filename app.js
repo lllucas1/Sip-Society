@@ -263,12 +263,11 @@ function money() {
     <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(FLOAT + T.cash)}</b></div></div>
     <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: FLOAT}))}</p>
     <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>
-    <h3 style="margin:16px 0 6px">${esc(t('perFl'))}</h3><table><tbody>${M.byFlavour(T.sales).map(r => `<tr><td>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, lang) : t('noFl'))}</td><td class="n">${r.n}${M.hasLf(r.kind) && r.lf ? ` <span class="muted small">(${r.lf} ${esc(t('lfS'))})</span>` : ''}</td><td class="n">${eur(r.rev)}</td></tr>`).join('')}</tbody></table></div>
-  ${menuCard()}`;
+    <h3 style="margin:16px 0 6px">${esc(t('perFl'))}</h3><table><tbody>${M.byFlavour(T.sales).map(r => `<tr><td>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, lang) : t('noFl'))}</td><td class="n">${r.n}${M.hasLf(r.kind) && r.lf ? ` <span class="muted small">(${r.lf} ${esc(t('lfS'))})</span>` : ''}</td><td class="n">${eur(r.rev)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 const KN = {tea: 'Ice Tea', matcha: 'Matcha'};
-// menu editor: prices per size, flavours (names in FR/EN/DE + supplement), lactose-free option. Every edit writes the whole menu.
+// menu editor (Desk, Lucas only): prices per size, flavours (names in FR/EN/DE + supplement), lactose-free option. Every edit writes the whole menu.
 function menuCard() {
   const v = x => esc(String(x ?? '').replace('.', lang === 'en' ? '.' : ','));
   const sizes = MENU.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.size)}</td><td class="n"><span class="euro"><input class="in mi" data-menu="size/${m.id}" inputmode="decimal" value="${v(m.price.toFixed(2))}" aria-label="${esc(m.name + ' ' + m.size)}"></span></td></tr>`).join('');
@@ -280,8 +279,7 @@ function menuCard() {
   const lf = `<h3 style="margin:16px 0 6px">${esc(t('lfT'))} <span class="muted small">· Matcha</span></h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <button class="btn ${M.lf.on ? '' : 'ghost'}" data-act="lftog">${esc(t(M.lf.on ? 'lfOn' : 'lfOff'))}</button>
     <label class="small muted">${esc(t('supp'))} <input class="in mi sm" data-menu="lf/add" inputmode="decimal" value="${v(M.lf.add ? M.lf.add.toFixed(2) : '0')}"></label></div>`;
-  return `<div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('menuT'))}</h2></div><p class="muted small" style="margin:0 0 10px">${esc(t('menuS'))}</p>
-    <table><tbody>${sizes}</tbody></table>${fl}${lf}</div>`;
+  return `<div class="menued"><table><tbody>${sizes}</tbody></table>${fl}${lf}</div>`;
 }
 function saveMenu(change, what) { const m = M.toDb(); change(m); DB.set('menu', m); log('menu', {x: what}); toast(t('t_menu')); }
 
@@ -490,6 +488,7 @@ function desk() {
     ${card(`Cash check <span class="muted">· ${L('CASHD')}</span>`, `<div class="rc"><span>Float</span><b>${esc(eur(FLOAT))}</b><span>+ cash sales</span><b>${esc(eur(D.T.cash))}</b><span>= should be in the box</span><b>${esc(eur(D.expCash))}</b></div>
       <label class="rcin"><span>Counted</span><span class="euro"><input class="in" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></span></label>
       <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${D.vr == null ? 'Type the counted cash to check the box' : `${L('VAR')} ${esc(sg(D.vr))} · ${pc(D.vr / D.expCash)} · ${Math.abs(D.vr) > .5 ? 'recount with a 2nd person' : 'box is right ✓'}`}</div>`)}
+    ${card(`Menu &amp; flavours <span class="muted">· the till, the customer display and finance all follow · old sales keep their price</span>`, menuCard(), 'wide')}
     ${card(`Recipe <span class="muted">· ${L('BOM')} · grey = default, ? = unknown, clear a box to reset</span>`, `<div class="sx"><table class="ut bom"><thead><tr><th></th><th>Pack</th><th class="n">€/unit</th>${MENU.map(m => `<th>${esc(SKU[m.id])}</th>`).join('')}</tr></thead><tbody>${bom}</tbody></table></div>`, 'wide')}
   </div></div>`;
 }
@@ -498,9 +497,10 @@ document.addEventListener('change', ev => {
   if (el.dataset.bom) { const v = el.value.trim(), n = num(v), p = 'finance/bom/' + el.dataset.bom; if (v === '' || n == null) DB.remove(p); else DB.set(p, n); }
   if (el.dataset.plan) { setPlan(el.dataset.plan, num(el.value)); render(); }
   if (el.dataset.menu) { const [kind, a, b, c] = el.dataset.menu.split('/'), raw = el.value.trim();
-    if (kind === 'size' || c === 'add' || kind === 'lf') { const n = raw === '' && kind !== 'size' ? 0 : num(raw);
-      if (n == null || n < 0 || n > 50) { toast(t('t_badPrice')); render(); return; }
-      if (kind === 'size') { const m = MENU.find(x => x.id === a); saveMenu(d => { d.sizes[a].price = n; }, `${m.name} ${m.size} → ${eur(n)}`); }
+    if (kind === 'size' && raw === '') { const m = SIP_MENU.find(x => x.id === a); saveMenu(d => { delete d[a]; }, `${m.name} ${m.size} → ${eur(m.price)}`); return; } // empty box = back to the default price
+    if (kind === 'size' || c === 'add' || kind === 'lf') { const n = raw === '' ? 0 : num(raw);
+      if (n == null || n < 0 || n > 50 || (kind === 'size' && !n)) { toast(t('t_badPrice')); render(); return; }
+      if (kind === 'size') { const m = MENU.find(x => x.id === a); saveMenu(d => { d[a] = {...d[a], price: n, at: Date.now(), by: me}; }, `${m.name} ${m.size} → ${eur(n)}`); }
       else if (kind === 'lf') saveMenu(d => { d.lf.add = n; }, `${t('lfT')} +${eur(n)}`);
       else saveMenu(d => { d.flavours[a][b].add = n; }, `${KN[a]} ${M.fname(a, b, lang)} +${eur(n)}`); }
     else if (raw) saveMenu(d => { d.flavours[a][b][c] = raw; }, `${KN[a]} ${raw}`);

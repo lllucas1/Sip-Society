@@ -318,6 +318,58 @@ body.still .hero .glass{animation:bob 5s ease-in-out infinite;animation-delay:va
 /* the milk in the matcha would glow white against the warm room: give it the room's colour */
 .glass[data-k=matcha]>img{filter:sepia(.08) brightness(.95) contrast(1.03) drop-shadow(0 4px 4px rgba(10,4,0,.5))}
 @media (prefers-reduced-motion:reduce){.sweep::before,.hero .drink{animation:none}}
+
+/* ---------- round 7: soft cards (Lucas's mockups): cream surfaces, round soft buttons, no hard ledges ---------- */
+:root{--soft:cubic-bezier(.16,1,.3,1);
+  --cardsh:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(120,80,40,.06),0 2px 4px rgba(30,14,4,.12),0 18px 40px -12px rgba(30,14,4,.55)}
+/* order card: a clean cream card hanging on its two ropes */
+.slip{border:0;border-radius:30px;padding:28px 30px 20px;width:440px;background:linear-gradient(170deg,#fdfaf3,#f3ebdc);box-shadow:var(--cardsh)}
+.slip h2{font-size:28px;font-weight:700;letter-spacing:-.01em;margin:0 0 14px}
+.slip .line{border-bottom:0;padding:6px 8px;margin:0 -8px 4px;gap:12px;border-radius:16px}
+.slip .line>span:first-child b{font-size:21px;font-weight:700}
+.slip .line>span:first-child small{font-size:16px;color:#7a6250;margin-top:2px}
+.slip .line .q{font-size:20px;font-weight:700;min-width:70px}
+.qb{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:500;color:var(--ink);background:linear-gradient(160deg,#fffdf7,#efe6d4);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(60,30,10,.12),0 6px 14px -4px rgba(60,30,10,.3);transition:scale .35s var(--soft),box-shadow .35s var(--soft)}
+.qb:active{scale:.9;box-shadow:inset 0 2px 5px rgba(60,30,10,.18),0 1px 2px rgba(60,30,10,.1)}
+.slip .tot{margin-top:12px;padding-top:16px;border-top:1px solid rgba(36,22,13,.1);font-size:23px;font-weight:700}
+.slip .tot b{font-size:34px;font-weight:700}
+.go{margin-top:20px;min-height:72px;border-radius:999px;font-size:25px;font-weight:600;color:#f6f1e4;letter-spacing:.005em;
+  background:linear-gradient(#618b57,#456a3c);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 4px rgba(20,40,15,.25),0 3px 6px rgba(30,50,20,.25),0 16px 30px -10px rgba(40,70,30,.65);
+  transition:scale .35s var(--soft),box-shadow .35s var(--soft)}
+.go:active{scale:.97;box-shadow:inset 0 2px 6px rgba(20,40,15,.35),0 4px 12px -4px rgba(40,70,30,.5)}
+.go::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);animation-duration:5s}
+.slip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.slip .link{width:auto;min-height:50px;margin:0;padding:0 2px;font-size:19px;font-weight:600;color:var(--ink);text-align:left;text-decoration-color:rgba(36,22,13,.3);text-decoration-thickness:1.5px}
+.slip .link.plain{text-decoration:none;color:#5b4636}
+.rope.l{left:9%}.rope.r{right:9%}
+/* payment tiles: soft cream and soft yellow cards, each with a raised round badge */
+.opt{width:clamp(220px,20vw,250px);aspect-ratio:.77;padding:30px 20px 26px;border-radius:24px;justify-content:space-between;
+  background:linear-gradient(165deg,rgba(250,246,238,.97),rgba(232,224,211,.95));box-shadow:var(--cardsh);transition:scale .4s var(--soft),box-shadow .4s var(--soft),translate .4s var(--soft)}
+.opt.w{background:linear-gradient(165deg,#fbf0bd,#eed98b);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(120,90,20,.08),0 2px 4px rgba(30,14,4,.12),0 18px 40px -12px rgba(30,14,4,.55)}
+.opt::after{display:none}
+.opt:active{scale:.96;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(30,14,4,.15),0 8px 18px -8px rgba(30,14,4,.5)}
+.opt b{font-size:30px;font-weight:700}
+.opt small{font-size:16px;color:#6b5646;margin-top:8px}
+.opt .ic{flex:1;display:grid;place-items:center}
+.euro{width:min(64%,150px);font-size:clamp(64px,6.6vw,84px);font-weight:700;color:#3f6b3a;background:radial-gradient(circle at 50% 30%,#fffdf8,#f1ebdf);border:9px solid #3f6b3a;
+  box-shadow:inset 0 3px 8px rgba(40,30,10,.16),0 0 0 11px rgba(255,253,246,.75),0 0 0 12px rgba(120,90,60,.1),0 16px 26px -8px rgba(60,40,20,.4)}
+.euro.ph{background:radial-gradient(circle at 50% 30%,#fffbe6,#f6ebbd);border-color:#2b1c12;box-shadow:inset 0 3px 8px rgba(40,30,10,.16),0 0 0 11px rgba(255,250,225,.7),0 0 0 12px rgba(120,90,20,.1),0 16px 26px -8px rgba(60,40,20,.4)}
+.euro.ph svg{width:40%;overflow:visible}
+.euro.ph .scan{animation:scan 2.8s ease-in-out infinite}
+@keyframes scan{0%,100%{translate:0 -14px;opacity:0}15%,85%{opacity:.9}50%{translate:0 14px}}
+/* motion: tiles rise in softly one after the other, then float out of step; badges breathe; the coin turns slowly now and then */
+.opt.in{animation:tilein 1.3s var(--soft) both,tfloat 6s ease-in-out infinite;animation-delay:var(--d,0s),calc(var(--d,0s) + 1.3s)}
+@keyframes tilein{from{opacity:0;translate:0 60px;scale:.94;filter:blur(6px)}to{opacity:1;translate:0 0;scale:1;filter:blur(0)}}
+@keyframes tfloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.opt.w.in{animation-delay:var(--d,0s),calc(var(--d,0s) + 2.8s)}
+.opt .euro{animation:breathe 4s ease-in-out infinite,coin2 9s var(--soft) 2s infinite}
+.opt .euro.ph{animation:breathe 4s ease-in-out 2s infinite}
+@keyframes breathe{0%,100%{scale:1}50%{scale:1.04}}
+@keyframes coin2{0%,78%{transform:perspective(600px) rotateY(0)}100%{transform:perspective(600px) rotateY(360deg)}}
+/* order card: drops in on its ropes and settles; new lines and totals ease in */
+.slipwrap{animation:sway 9s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.opt.in,.opt .euro,.euro.ph .scan,.slipwrap{animation:none!important}}
 </style>
 </head>
 <body>
@@ -464,7 +516,7 @@ function slip() {
       : `<div class="empty">${esc(t('none'))}</div>`}
     ${st.cart.length ? `<div class="tot"><span>${esc(t('total'))}</span><b>${esc(eur(cartTotal()))}</b></div>` : ''}
     ${st.cart.length ? `<button class="go" data-act="topay">${esc(t('pay', {t: eur(cartTotal())}))}</button>
-      <div style="display:flex;gap:8px"><button class="link" data-act="home" style="flex:1">${esc(t('more'))}</button><button class="link" data-act="clear" style="width:auto;padding:0 10px">${esc(t('clear'))}</button></div>` : ''}</div></div></div>`;
+      <div class="acts"><button class="link" data-act="home">${esc(t('more'))}</button><button class="link plain" data-act="clear">${esc(t('clear'))}</button></div>` : ''}</div></div></div>`;
 }
 function drink() {
   const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 26; // portrait: the slip sits above the glasses
@@ -481,13 +533,13 @@ function drink() {
       <p class="lead" style="margin-top:8px">${chips ? esc(t('pickF')) : esc(t('sizeQ')) + ' ' + esc(t('sizeL'))}</p>${chips}</div>
     <div class="layer stand in" data-move="drink-s" style="left:${L ? 7 : 6}%;bottom:7%;--d:.1s">${size(s, t('small'), Math.round(H * .78), -1.4)}</div>
     <div class="layer stand in" data-move="drink-l" style="left:${L ? 30 : 40}%;bottom:7%;--d:.18s">${size(l, t('large'), H, 1.6)}</div>
-    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : `right:7%;top:${chips ? 'max(300px,25%)' : '14%'}`};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
+    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : `right:7%;top:${chips ? 'max(230px,19.5%)' : '14%'}`};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
 }
 const qrSign = () => wero ? `<div class="sign"><img src="${esc(wero)}" alt="Wero QR"></div>` : `<div class="sign"><div class="wait">${esc(t('noQR'))}</div></div>`;
 function pay() {
   const L = land();
   const opt = (id, cls, ic, d) => `<button class="opt in ${cls}" data-act="method" data-id="${id}" style="--d:${d}s"><span class="ic">${ic}</span><span><b>${esc(t(id))}</b><small>${esc(t(id + 'D'))}</small></span></button>`;
-  const phone = `<svg viewBox="0 0 80 120" width="78" height="118" aria-hidden="true"><rect x="4" y="4" width="72" height="112" rx="14" fill="none" stroke="#24160d" stroke-width="6"/><rect x="20" y="30" width="16" height="16" fill="#24160d"/><rect x="44" y="30" width="16" height="16" fill="#24160d"/><rect x="20" y="54" width="16" height="16" fill="#24160d"/><rect x="46" y="56" width="6" height="6" fill="#24160d"/><rect x="54" y="64" width="6" height="6" fill="#24160d"/><rect x="30" y="98" width="20" height="5" rx="2.5" fill="#24160d"/></svg>`;
+  const phone = `<svg viewBox="0 0 60 92" width="60" height="92" aria-hidden="true"><rect x="3" y="3" width="54" height="86" rx="11" fill="none" stroke="#2b1c12" stroke-width="5"/><g fill="#2b1c12"><rect x="15" y="22" width="12" height="12" rx="1.5"/><rect x="33" y="22" width="12" height="12" rx="1.5"/><rect x="15" y="40" width="12" height="12" rx="1.5"/><rect x="34" y="41" width="4.5" height="4.5"/><rect x="40.5" y="47.5" width="4.5" height="4.5"/><rect x="34" y="47.5" width="4.5" height="4.5" opacity=".5"/></g><rect x="22" y="74" width="16" height="4" rx="2" fill="#2b1c12"/><rect class="scan" x="11" y="36" width="38" height="2.4" rx="1.2" fill="#6a9a5c"/></svg>`;
   const opts = opt('cash', '', '<span class="euro"><span>€</span></span>', .12) + (wero ? opt('wero', 'w', `<span class="euro ph">${phone}</span>`, .22) : '');
   return `${logo}
     <div class="layer wallcopy in" style="${afterLogo}"><p class="lead" style="margin:0 0 8px">${esc(t('how'))}</p><div class="big" data-count="${cartTotal()}">${esc(eur(cartTotal()))}</div></div>

@@ -1,7 +1,9 @@
 {
 'use strict';
-const P = window.SIP_PEOPLE, DAYS = window.SIP_DAYS, MENU = window.SIP_MENU, CATS = window.SIP_CATS.map(c => c[0]), I18N = window.SIP_I18N;
+const P = window.SIP_PEOPLE, DAYS = window.SIP_DAYS, CATS = window.SIP_CATS.map(c => c[0]), I18N = window.SIP_I18N;
 const PBY = Object.fromEntries(P.map(p => [p.id, p]));
+// prices and flavours live in the team database (menu); everything here, the till, the display and the Desk read the same menu
+let M = window.SipMenu(null), MENU = M.sizes;
 const CAP = 100, FLOAT = 20;
 const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg
 const PHOTOS = new Set(['matcha','protein','tea','milk','sugar','water','ice','papercups','cups250','cups500','straws','napkins','scoop','spoons','jugs','shaker','whisk','scale','mjug','coolbox','wero','cashbox','float','saleslist','poster','deco','table','fridge','cloth','sign','tape','gloves','sanitiser','cleaning','hairties','binbags','kitchenroll','canister','marker','ipad','board']);
@@ -45,7 +47,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}, board: v.board || {}}; }
+function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}, board: v.board || {}, menu: v.menu || null}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -120,6 +122,7 @@ function topbar() {
 
 /* ---------- render ---------- */
 function render() {
+  M = window.SipMenu(S.menu); MENU = M.sizes;
   topbar();
   if (!ui.loaded) return;
   if (!me) return pick();
@@ -259,8 +262,28 @@ function money() {
   <div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('saleDay'))}</h2><span class="sp muted small">${esc(t('drinks', {n: T.sales.length}))}</span>${T.sales.length ? `<button class="btn ghost" data-act="sreset" data-id="all" style="margin-left:10px">↺ ${esc(t('resetAll'))}</button>` : ''}</div>
     <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(FLOAT + T.cash)}</b></div></div>
     <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: FLOAT}))}</p>
-    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin:16px 0 6px">${esc(t('perFl'))}</h3><table><tbody>${M.byFlavour(T.sales).map(r => `<tr><td>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, lang) : t('noFl'))}</td><td class="n">${r.n}${M.hasLf(r.kind) && r.lf ? ` <span class="muted small">(${r.lf} ${esc(t('lfS'))})</span>` : ''}</td><td class="n">${eur(r.rev)}</td></tr>`).join('')}</tbody></table></div>
+  ${menuCard()}`;
 }
+
+const KN = {tea: 'Ice Tea', matcha: 'Matcha'};
+// menu editor: prices per size, flavours (names in FR/EN/DE + supplement), lactose-free option. Every edit writes the whole menu.
+function menuCard() {
+  const v = x => esc(String(x ?? '').replace('.', lang === 'en' ? '.' : ','));
+  const sizes = MENU.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.size)}</td><td class="n"><span class="euro"><input class="in mi" data-menu="size/${m.id}" inputmode="decimal" value="${v(m.price.toFixed(2))}" aria-label="${esc(m.name + ' ' + m.size)}"></span></td></tr>`).join('');
+  const fl = Object.keys(M.fl).map(k => `<h3 style="margin:16px 0 6px">${esc(KN[k])} · ${esc(t('flavours'))}</h3><table class="flt"><thead><tr><th>FR</th><th>EN</th><th>DE</th><th class="n">${esc(t('supp'))}</th><th></th></tr></thead><tbody>
+    ${M.fl[k].map(f => `<tr>${['fr', 'en', 'de'].map(l => `<td><input class="in mi" data-menu="fl/${k}/${esc(f.id)}/${l}" value="${esc(f[l])}" aria-label="${esc(l)}"></td>`).join('')}
+      <td class="n"><input class="in mi sm" data-menu="fl/${k}/${esc(f.id)}/add" inputmode="decimal" value="${v(f.add ? f.add.toFixed(2) : '0')}"></td>
+      <td>${M.fl[k].length > 1 ? `<button class="x" data-act="flrm" data-k="${k}" data-id="${esc(f.id)}" title="${esc(t('rmFl'))}" aria-label="${esc(t('rmFl'))}">✕</button>` : ''}</td></tr>`).join('')}</tbody></table>
+    <button class="btn ghost" data-act="fladd" data-k="${k}" style="margin-top:8px">${esc(t('addFl'))}</button>`).join('');
+  const lf = `<h3 style="margin:16px 0 6px">${esc(t('lfT'))} <span class="muted small">· Matcha</span></h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn ${M.lf.on ? '' : 'ghost'}" data-act="lftog">${esc(t(M.lf.on ? 'lfOn' : 'lfOff'))}</button>
+    <label class="small muted">${esc(t('supp'))} <input class="in mi sm" data-menu="lf/add" inputmode="decimal" value="${v(M.lf.add ? M.lf.add.toFixed(2) : '0')}"></label></div>`;
+  return `<div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('menuT'))}</h2></div><p class="muted small" style="margin:0 0 10px">${esc(t('menuS'))}</p>
+    <table><tbody>${sizes}</tbody></table>${fl}${lf}</div>`;
+}
+function saveMenu(change, what) { const m = M.toDb(); change(m); DB.set('menu', m); log('menu', {x: what}); toast(t('t_menu')); }
 
 /* ---------- desk: Lucas's finance terminal (only shown to the RF profile) ---------- */
 const SKU = {'tea-s': 'TEA-S', 'tea-l': 'TEA-L', 'matcha-s': 'MTC-S', 'matcha-l': 'MTC-L'};
@@ -406,6 +429,9 @@ function desk() {
   const mix = D.sku.map(k => `<div class="hb"><span class="nm"><i style="background:${SKUC[k.id]}"></i>${esc(k.name)} ${esc(k.size)}</span><span class="tr2"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${(k.n - k.cash) / mx * 100}%"></i></span><span class="v">${k.n} · ${esc(eur(k.rev))}</span></div>`).join('')
     + `<div class="hb tot"><span class="nm">${L('TND')}</span><span class="tr2"><i class="c" style="width:${cs * 100}%"></i><i class="w" style="width:${D.T.take ? (1 - cs) * 100 : 0}%"></i></span><span class="v">${pc(cs, 0)} / ${D.T.take ? pc(1 - cs, 0) : '—'}</span></div>
     <div class="lg"><span><i style="background:var(--matcha)"></i>Cash ${esc(eur(D.T.cash))}</span><span><i style="background:var(--peach)"></i>Wero ${esc(eur(D.T.wero))}</span></div>`;
+  // 4b · flavour mix (from the same sales; supplements show in the revenue)
+  const fr = M.byFlavour(D.T.sales), fmx = Math.max(1, ...fr.map(r => r.n));
+  const flmix = fr.map(r => `<div class="hb"><span class="nm"><i style="background:${r.kind === 'tea' ? 'var(--tea-l)' : 'var(--matcha)'}"></i>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, 'en') : 'not recorded')}</span><span class="tr2"><i class="c" style="width:${r.cash / fmx * 100}%"></i><i class="w" style="width:${(r.n - r.cash) / fmx * 100}%"></i></span><span class="v">${r.n}${r.lf ? ` (${r.lf} LF)` : ''} · ${esc(eur(r.rev))}</span></div>`).join('');
   // 5 · price split into cost and margin, per drink
   const pmax = Math.max(...MENU.map(m => m.price));
   const split = D.sku.map(k => `<div class="hb"><span class="nm">${esc(k.code)}</span><span class="tr2 big"><i class="cost${k.gaps.length ? ' gap' : ''}" style="width:${k.cogs / pmax * 100}%"></i><i class="mrg" style="width:${Math.max(0, k.cm) / pmax * 100}%"></i></span><span class="v">${esc(eur(k.cm))} · ${pc(k.cmp, 0)}</span></div>`).join('')
@@ -454,6 +480,7 @@ function desk() {
     ${card(`Takings vs break-even <span class="muted">· ${D.T.take >= D.committed && D.sold ? 'cleared ✓' : esc(eur(Math.max(0, D.committed - D.T.take))) + ' to go'}</span>`, cumChart, 'wide')}
     ${card(`Sales speed <span class="muted">· ${L('VEL')} per 15 min · dotted = ${L('MA')}</span>`, vel, 'wide')}
     ${card(`Drink mix <span class="muted">· ${L('MIX')}</span>`, mix)}
+    ${card('Flavour mix <span class="muted">· sales per flavour</span>', flmix)}
     ${card(`Price split <span class="muted">· ${L('COGS')} vs ${L('CM')}</span>`, split)}
     ${card(`Unit economics <span class="muted">· tap a row for the formula</span>`, `<div class="sx"><table class="ut"><thead><tr><th></th><th class="n">${L('PX')}</th><th class="n">${L('COGS')}</th><th class="n">${L('CM')}</th><th class="n">${L('CMP')}</th><th class="n">${L('Q')}</th><th class="n">${L('REV')}</th></tr></thead><tbody>${ue}</tbody></table></div>`, 'wide')}
     ${card('Where the money went', donut)}
@@ -470,6 +497,15 @@ document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.bom) { const v = el.value.trim(), n = num(v), p = 'finance/bom/' + el.dataset.bom; if (v === '' || n == null) DB.remove(p); else DB.set(p, n); }
   if (el.dataset.plan) { setPlan(el.dataset.plan, num(el.value)); render(); }
+  if (el.dataset.menu) { const [kind, a, b, c] = el.dataset.menu.split('/'), raw = el.value.trim();
+    if (kind === 'size' || c === 'add' || kind === 'lf') { const n = raw === '' && kind !== 'size' ? 0 : num(raw);
+      if (n == null || n < 0 || n > 50) { toast(t('t_badPrice')); render(); return; }
+      if (kind === 'size') { const m = MENU.find(x => x.id === a); saveMenu(d => { d.sizes[a].price = n; }, `${m.name} ${m.size} → ${eur(n)}`); }
+      else if (kind === 'lf') saveMenu(d => { d.lf.add = n; }, `${t('lfT')} +${eur(n)}`);
+      else saveMenu(d => { d.flavours[a][b].add = n; }, `${KN[a]} ${M.fname(a, b, lang)} +${eur(n)}`); }
+    else if (raw) saveMenu(d => { d.flavours[a][b][c] = raw; }, `${KN[a]} ${raw}`);
+    else render();
+    return; }
   if (el.dataset.recon) { const v = el.value.trim(), n = num(v); if (v === '' || n == null) DB.remove('finance/recon'); else DB.set('finance/recon', {counted: n, at: Date.now(), by: me}); }
 });
 
@@ -552,14 +588,17 @@ function saveItem() {
 function resizePhoto(file) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = 320, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s);
   const k = Math.min(s / im.width, s / im.height), w = im.width * k, h = im.height * k; x.drawImage(im, (s - w) / 2, (s - h) / 2, w, h); ok(c.toDataURL('image/jpeg', .72)); }; im.onerror = no; im.src = r.result; }; r.onerror = no; r.readAsDataURL(file); }); }
 
+const sfl = k => ui.fl && ui.fl[k] && M.flavour(k, ui.fl[k]) ? ui.fl[k] : (M.fl[k] && M.fl[k][0] ? M.fl[k][0].id : null);
 function sale(refresh) {
+  M = window.SipMenu(S.menu); MENU = M.sizes;
   const T = totals(), last = T.sales.sort((a, b) => b.at - a.at);
   const html = `<h2>${esc(t('saleTitle'))}</h2><p class="muted small" style="margin:4px 0 0">${esc(t('saleSub'))}</p>
     <div class="paytog"><button class="${ui.pay === 'cash' ? 'on' : ''}" data-act="pay" data-id="cash">${esc(t('cash'))}</button><button class="${ui.pay === 'wero' ? 'on' : ''}" data-act="pay" data-id="wero">Wero</button></div>
-    <div class="drinks">${MENU.map(m => `<button class="drink ${m.kind}" data-act="sell" data-id="${m.id}"><span class="cnt">${T.sales.filter(s => s.m === m.id).length}</span><b>${esc(m.name)}<br>${esc(m.size)}</b><span class="pr">${eur(m.price)}</span></button>`).join('')}</div>
+    ${Object.keys(M.fl).map(k => (M.fl[k].length > 1 || M.hasLf(k)) ? `<div class="seg flseg">${M.fl[k].length > 1 ? M.fl[k].map(f => `<button class="${sfl(k) === f.id ? 'on' : ''}" data-act="sfl" data-k="${k}" data-id="${esc(f.id)}">${esc(f[lang] || f.en)}</button>`).join('') : ''}${M.hasLf(k) ? `<button class="${ui.lf ? 'on' : ''}" data-act="slf">${esc(t('lfT'))}</button>` : ''}</div>` : '').join('')}
+    <div class="drinks">${MENU.map(m => { const fl = sfl(m.kind), lf = M.hasLf(m.kind) && ui.lf; return `<button class="drink ${m.kind}" data-act="sell" data-id="${m.id}"><span class="cnt">${T.sales.filter(s => s.m === m.id).length}</span><b>${esc(m.name)} ${esc(M.fname(m.kind, fl, lang))}<br>${esc(m.size)}${lf ? ' · ' + esc(t('lfS')) : ''}</b><span class="pr">${eur(M.unit(m.id, fl, lf))}</span></button>`; }).join('')}</div>
     <div class="tot"><div><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div><small>${esc(t('cash'))}</small><b>${eur(T.cash)}</b></div><div><small>Wero</small><b>${eur(T.wero)}</b></div></div>
     <div class="acts"><button class="btn ghost" data-act="undo"${last.length ? '' : ' disabled'}>${esc(t('undo'))}</button><span class="sp"></span><button class="btn" data-act="close">${esc(t('done'))}</button></div>
-    <div class="feed" style="margin-top:14px">${last.slice(0, 5).map(s => { const m = MENU.find(x => x.id === s.m) || {}; return `<div class="small muted">${esc(m.name || '')} ${esc(m.size || '')} · ${eur(s.price)} · ${esc(s.pay === 'cash' ? t('cash') : 'Wero')} · ${esc(pname(s.by))} · ${esc(ago(s.at))}</div>`; }).join('')}</div>`;
+    <div class="feed" style="margin-top:14px">${last.slice(0, 5).map(s => { const m = MENU.find(x => x.id === s.m) || {}; return `<div class="small muted">${esc(m.name || '')}${s.f ? ' ' + esc(M.fname(m.kind, s.f, lang)) : ''} ${esc(m.size || '')}${s.lf ? ' · ' + esc(t('lfS')) : ''} · ${eur(s.price)} · ${esc(s.pay === 'cash' ? t('cash') : 'Wero')} · ${esc(pname(s.by))} · ${esc(ago(s.at))}</div>`; }).join('')}</div>`;
   if (refresh) { const y = $('#sheet').scrollTop; $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = y; } else openSheet(html, 'sale');
 }
 
@@ -608,10 +647,18 @@ document.addEventListener('click', ev => {
         if (cur > 0) MENU.forEach(m => setPlan(m.id, Math.ceil((+ui.plan[m.id] || 0) * c / cur)));
         else { const k = Math.ceil(c / MENU.reduce((a, m) => a + m.price, 0)); MENU.forEach(m => setPlan(m.id, k)); } }
       render(); break; }
+    case 'fladd': { const k = b.dataset.k, fid = 'f' + Date.now().toString(36);
+      saveMenu(d => { const n = Object.keys(d.flavours[k]).length; d.flavours[k][fid] = {fr: I18N.fr.newFl, en: I18N.en.newFl, de: I18N.de.newFl, add: 0, ord: n}; }, `${KN[k]} + ${t('newFl')}`); break; }
+    case 'flrm': { if (!b.dataset.arm) { b.dataset.arm = 1; b.style.color = '#b4655c'; toast(t('t_tapRm')); setTimeout(() => { delete b.dataset.arm; b.style.color = ''; }, 3000); break; }
+      const k = b.dataset.k, nm = M.fname(k, id, lang); saveMenu(d => { delete d.flavours[k][id]; }, `${KN[k]} − ${nm}`); break; }
+    case 'lftog': saveMenu(d => { d.lf.on = !M.lf.on; }, `${t('lfT')}: ${t(M.lf.on ? 'lfOff' : 'lfOn')}`); break;
+    case 'sfl': ui.fl = {...ui.fl, [b.dataset.k]: id}; sale(true); break;
+    case 'slf': ui.lf = !ui.lf; sale(true); break;
     case 'drow': ui.deskRow = ui.deskRow === id ? null : id; render(); break;
     case 'pay': ui.pay = id; ls.set('sip-pay', id); sale(true); break;
-    case 'sell': { const m = MENU.find(x => x.id === id); DB.push('sales', {m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()});
-      const f = document.createElement('span'); f.className = 'float'; f.textContent = '+' + eur(m.price); f.style.left = '16px'; f.style.top = '40px'; b.appendChild(f); setTimeout(() => f.remove(), 900);
+    case 'sell': { const m = MENU.find(x => x.id === id), fl = sfl(m.kind), lf = M.hasLf(m.kind) && ui.lf || null, price = M.unit(id, fl, lf);
+      DB.push('sales', {m: id, price, f: fl, lf, pay: ui.pay, by: me, at: Date.now()});
+      const f = document.createElement('span'); f.className = 'float'; f.textContent = '+' + eur(price); f.style.left = '16px'; f.style.top = '40px'; b.appendChild(f); setTimeout(() => f.remove(), 900);
       if (mode === 'local') sale(true); break; }
     // reset all sales (plus display orders and their numbering) or one drink's sales; second tap within 3 s confirms
     case 'sreset': { if (!b.dataset.arm) { b.dataset.arm = 1; b.style.color = '#b4655c'; toast(t('t_tapR')); setTimeout(() => { delete b.dataset.arm; b.style.color = ''; }, 3000); break; }

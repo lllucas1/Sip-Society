@@ -18,6 +18,46 @@ window.SIP_MENU = [
   {id:'matcha-s', kind:'matcha', name:'Matcha',   size:'200 ml', price:2.00},
   {id:'matcha-l', kind:'matcha', name:'Matcha',   size:'350 ml', price:3.00}
 ];
+// Flavours (from the printed price poster). The team can change all of this in the app's Money tab:
+// the database's `menu` node then wins over these defaults on every page (display, till, team app, Desk).
+window.SIP_FLAVOURS = {
+  tea:    [{id:'peach', fr:'Pêche', en:'Peach', de:'Pfirsich', add:0}, {id:'lemon', fr:'Citron', en:'Lemon', de:'Zitrone', add:0}, {id:'hibiscus', fr:'Hibiscus', en:'Hibiscus', de:'Hibiskus', add:0}],
+  matcha: [{id:'classic', fr:'Classique', en:'Classic', de:'Klassisch', add:0}, {id:'strawberry', fr:'Fraise', en:'Strawberry', de:'Erdbeere', add:0}]
+};
+// lactose-free milk, only for drinks with milk
+window.SIP_LF = {kinds:['matcha'], add:0};
+// One menu for every page: sizes with prices, flavours per kind, the lactose-free option, and the price of a drink.
+window.SipMenu = function (db) {
+  db = db || {};
+  const num = v => (v === '' || v == null || !isFinite(+v)) ? null : Math.round(+v * 100) / 100;
+  const sizes = window.SIP_MENU.map((m, i) => { const o = (db.sizes || {})[m.id] || {}; return {...m, price: num(o.price) ?? m.price, size: o.size || m.size, ord: i}; });
+  const fl = {};
+  Object.keys(window.SIP_FLAVOURS).forEach(k => {
+    const d = db.flavours && db.flavours[k];
+    fl[k] = d ? Object.entries(d).map(([id, v]) => ({id, fr: v.fr || v.en || id, en: v.en || v.fr || id, de: v.de || v.en || v.fr || id, add: num(v.add) || 0, ord: +v.ord || 0})).sort((a, b) => a.ord - b.ord)
+      : window.SIP_FLAVOURS[k].map((f, i) => ({...f, ord: i}));
+  });
+  const lf = {kinds: window.SIP_LF.kinds, add: num(db.lf && db.lf.add) ?? window.SIP_LF.add, on: !(db.lf && db.lf.on === false)};
+  const M = {sizes, fl, lf,
+    size: id => sizes.find(m => m.id === id),
+    flavour: (kind, id) => (fl[kind] || []).find(f => f.id === id),
+    hasLf: kind => lf.on && lf.kinds.includes(kind),
+    // price of one drink: size + flavour supplement + lactose-free supplement
+    unit: (id, f, l) => { const m = sizes.find(x => x.id === id); if (!m) return 0; const fv = (fl[m.kind] || []).find(x => x.id === f);
+      return Math.round(((m.price || 0) + (fv ? fv.add : 0) + (l && lf.kinds.includes(m.kind) ? lf.add : 0)) * 100) / 100; },
+    fname: (kind, id, lang) => { const f = (fl[kind] || []).find(x => x.id === id); return f ? (f[lang] || f.en) : id || ''; },
+    // sales per flavour: one row per kind + flavour (sales made before flavours existed get f = null)
+    byFlavour: sales => { const rows = []; Object.entries(fl).forEach(([k, a]) => { [...a.map(f => f.id), null].forEach(f => {
+      const ss = sales.filter(x => { const m = sizes.find(y => y.id === x.m); return m && m.kind === k && (a.some(z => z.id === x.f) ? x.f : null) === f; });
+      if (f !== null || ss.length) rows.push({kind: k, f, n: ss.length, lf: ss.filter(x => x.lf).length, cash: ss.filter(x => x.pay === 'cash').length, rev: Math.round(ss.reduce((t, x) => t + (+x.price || 0), 0) * 100) / 100}); }); });
+      return rows; },
+    // the whole menu as it is stored in the database (written in full on every edit)
+    toDb: () => ({sizes: Object.fromEntries(sizes.map(m => [m.id, {price: m.price, size: m.size}])),
+      flavours: Object.fromEntries(Object.entries(fl).map(([k, a]) => [k, Object.fromEntries(a.map((f, i) => [f.id, {fr: f.fr, en: f.en, de: f.de, add: f.add, ord: i}]))])),
+      lf: {add: lf.add, on: lf.on}})
+  };
+  return M;
+};
 window.SIP_CATS = [
   ['ing','Ingredients'],['serve','Serving'],['prep','Prep tools'],['money','Money'],['stand','Stand'],['hyg','Hygiene']
 ];

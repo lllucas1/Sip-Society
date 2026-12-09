@@ -62,6 +62,7 @@ header small{display:block;color:var(--mute);font-weight:600;font-size:14px}
 .seg{display:flex;background:var(--cream);border-radius:99px;padding:4px;gap:4px;margin-bottom:10px;width:max-content}
 .seg button{height:42px;padding:0 18px;border-radius:99px;font-weight:800;color:var(--mute)}
 .seg button.on{background:var(--milk);color:var(--ink);box-shadow:var(--sh)}
+.seg.fl{flex-wrap:wrap;width:auto;max-width:100%}.seg.fl button.lfon{background:#cfe3b9}
 table{width:100%;border-collapse:collapse;font-size:16px}
 td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
@@ -102,13 +103,15 @@ tr.tot td{font-weight:800;border-bottom:0}
 <script>
 {
 'use strict';
-const MENU = window.SIP_MENU, PEOPLE = window.SIP_PEOPLE, FLOAT = 20;
+const PEOPLE = window.SIP_PEOPLE, FLOAT = 20;
 const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg, same as the team app
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const list = o => Object.entries(o || {}).map(([id, v]) => ({id, ...v}));
+// prices and flavours come from the team database (edited in the team app's Money tab)
+let M = window.SipMenu(ls.get('sip-menu', null)), MENU = M.sizes;
 const mById = id => MENU.find(m => m.id === id) || {name: id, size: '', price: 0, kind: ''};
 const r2 = n => Math.round(n * 100) / 100;
 
@@ -119,10 +122,10 @@ const W = {
     quick:'Quick sale (no display)', cash:'Cash', wero:'Wero', takings:'Takings', drinks:'Drinks', box:'Cash box should hold', boxS:'€{f} float + cash sales',
     profit:'Profit so far', profitS:'takings − spent on materials', spent:'Spent', perDrink:'Per drink', drink:'Drink', size:'Size', qty:'Qty', rev:'Revenue',
     log:'Sales', del:'Delete', done:'Done orders', reopen:'Reopen', export:'Excel', price:'Price', teamApp:'Team app', voided:'Cancelled', dispLink:'Display', arrange:'✥ Arrange', arranged:'✓ Done', resetL:'Reset layout', resetAll:'↺ Reset all sales', resetOne:'Reset {x}', tapAgain:'Tap again to reset', t_reset:'Sales reset: {x}', allSales:'all sales', photos:'Display photos', photosS:'Tap a slot to add a photo. The drink is cut out of its background so it stands on the display’s table. The first one takes about a minute.',
-    remove:'Remove', small:'small', large:'large', setup:'Customer display link (open it on the other iPad, then Share → Add to Home Screen)',
+    remove:'Remove', small:'small', large:'large', flav:'Flavour', perFl:'Per flavour', lf:'Lactose-free', lfS:'lactose-free', noFl:'flavour not recorded', setup:'Customer display link (open it on the other iPad, then Share → Add to Home Screen)',
     noKey:'Open this page with the team link (#k=…).', t_paid:'Order #{n} counted', t_void:'Order #{n} cancelled', t_sale:'{d} sold', t_del:'Sale deleted', t_reopen:'Order #{n} is waiting again', t_photo:'Photo saved. Cutting out the drink…', t_cut:'Cut-out ready on the display', t_cutNo:'Could not cut it out. The display shows the photo instead.', cutting:'Cutting out…', t_xlsx:'Excel needs internet once to load. Try again in a few seconds.',
     // Excel
-    xSum:'Summary', xSales:'Sales log', xDrink:'Per drink', xTime:'Per 15 min', xBuy:'Purchases', xOrd:'Orders', date:'Date', time:'Time', payM:'Payment', order:'Order #', by:'By',
+    xSum:'Summary', xSales:'Sales log', xDrink:'Per drink', xFl:'Per flavour', xTime:'Per 15 min', xBuy:'Purchases', xOrd:'Orders', date:'Date', time:'Time', payM:'Payment', order:'Order #', by:'By',
     item:'Item', cat:'Category', paidE:'Paid', plan:'Planned (not bought)', total:'Total', status:'Status', confirmed:'Confirmed at', items:'Items', share:'Share of takings',
     s_sale:'Sale window', s_drinks:'Drinks sold', s_take:'Takings', s_cash:'of which cash', s_wero:'of which Wero', s_float:'Float (coins at start)', s_box:'Cash box should hold', s_count:'Cash counted (Desk)', s_diff:'Difference counted − expected',
     s_spent:'Spent on materials', s_toBuy:'Still planned, not bought', s_profit:'Profit (takings − spent)', s_profit2:'Profit if planned items are bought too', s_avg:'Average per drink', s_open:'Orders still unpaid', s_void:'Orders cancelled', s_gen:'Exported'},
@@ -131,9 +134,9 @@ const W = {
     quick:'Vente rapide (sans écran)', cash:'Espèces', wero:'Wero', takings:'Recettes', drinks:'Boissons', box:'La caisse doit contenir', boxS:'{f} € de fond + ventes en espèces',
     profit:'Bénéfice actuel', profitS:'recettes − dépenses matériel', spent:'Dépensé', perDrink:'Par boisson', drink:'Boisson', size:'Taille', qty:'Qté', rev:'Recette',
     log:'Ventes', del:'Supprimer', done:'Commandes terminées', reopen:'Rouvrir', export:'Excel', price:'Prix', teamApp:'App équipe', voided:'Annulée', dispLink:'Écran client', arrange:'✥ Arranger', arranged:'✓ Terminé', resetL:'Disposition par défaut', resetAll:'↺ Tout remettre à zéro', resetOne:'Remettre {x} à zéro', tapAgain:'Touche encore pour remettre à zéro', t_reset:'Ventes remises à zéro : {x}', allSales:'toutes les ventes', photos:'Photos de l’écran', photosS:'Touche une case pour ajouter une photo. La boisson est détourée pour tenir sur la table de l’écran. La première prend environ une minute.',
-    remove:'Retirer', small:'petit', large:'grand', setup:'Lien de l’écran client (ouvre-le sur l’autre iPad, puis Partager → Sur l’écran d’accueil)',
+    remove:'Retirer', small:'petit', large:'grand', flav:'Parfum', perFl:'Par parfum', lf:'Sans lactose', lfS:'sans lactose', noFl:'parfum non noté', setup:'Lien de l’écran client (ouvre-le sur l’autre iPad, puis Partager → Sur l’écran d’accueil)',
     noKey:'Ouvre cette page avec le lien de l’équipe (#k=…).', t_paid:'Commande #{n} comptée', t_void:'Commande #{n} annulée', t_sale:'{d} vendu', t_del:'Vente supprimée', t_reopen:'Commande #{n} de nouveau en attente', t_photo:'Photo enregistrée. Détourage en cours…', t_cut:'Détourage prêt sur l’écran', t_cutNo:'Détourage impossible. L’écran montre la photo.', cutting:'Détourage…', t_xlsx:'Excel doit charger une fois avec internet. Réessaie dans quelques secondes.',
-    xSum:'Résumé', xSales:'Journal des ventes', xDrink:'Par boisson', xTime:'Par 15 min', xBuy:'Achats', xOrd:'Commandes', date:'Date', time:'Heure', payM:'Paiement', order:'Commande n°', by:'Par',
+    xSum:'Résumé', xSales:'Journal des ventes', xDrink:'Par boisson', xFl:'Par parfum', xTime:'Par 15 min', xBuy:'Achats', xOrd:'Commandes', date:'Date', time:'Heure', payM:'Paiement', order:'Commande n°', by:'Par',
     item:'Article', cat:'Catégorie', paidE:'Payé', plan:'Prévu (pas acheté)', total:'Total', status:'Statut', confirmed:'Confirmé à', items:'Articles', share:'Part des recettes',
     s_sale:'Période de vente', s_drinks:'Boissons vendues', s_take:'Recettes', s_cash:'dont espèces', s_wero:'dont Wero', s_float:'Fond de caisse (pièces au départ)', s_box:'La caisse doit contenir', s_count:'Espèces comptées (Desk)', s_diff:'Écart compté − attendu',
     s_spent:'Dépenses matériel', s_toBuy:'Encore prévu, pas acheté', s_profit:'Bénéfice (recettes − dépenses)', s_profit2:'Bénéfice si les achats prévus sont faits', s_avg:'Moyenne par boisson', s_open:'Commandes encore impayées', s_void:'Commandes annulées', s_gen:'Exporté le'}
@@ -143,6 +146,10 @@ const t = (k, v = {}) => String(W[lang][k] ?? W.en[k] ?? k).replace(/\{(\w+)\}/g
 const eur = n => { n = +n || 0; const a = Math.abs(n).toFixed(2), sg = n < 0 ? '−' : ''; return lang === 'en' ? sg + '€' + a : sg + a.replace('.', ',') + ' €'; };
 const hm = ts => new Date(ts).toLocaleTimeString('en-GB', {timeZone: 'Europe/Luxembourg', hour: '2-digit', minute: '2-digit', second: '2-digit'});
 const dn = m => `${m.name} ${m.size}`;
+// a drink as sold: "Ice Tea Peach 500 ml (lactose-free)"
+const lab = (id, f, lf) => { const m = mById(id); return `${m.name}${f ? ' ' + M.fname(m.kind, f, lang) : ''} ${m.size}${lf ? ' (' + t('lfS') + ')' : ''}`; };
+const qf = k => ui.fl[k] && M.flavour(k, ui.fl[k]) ? ui.fl[k] : (M.fl[k] && M.fl[k][0] ? M.fl[k][0].id : null);
+const flLab = r => r.f ? M.fname(r.kind, r.f, lang) : t('noFl');
 
 /* ---------- data ---------- */
 const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
@@ -150,7 +157,7 @@ if (hashKey) ls.set('sip-key', hashKey);
 const KEY = hashKey || ls.get('sip-key', null);
 const me = ls.get('sip-me', null) || 'till';
 const S = {sales: {}, orders: {}, items: {}, recon: null, photos: {}, cuts: {}, busy: {}, loaded: 0};
-let root = null, ui = {pay: ls.get('sip-pay', 'cash'), arm: null};
+let root = null, ui = {pay: ls.get('sip-pay', 'cash'), arm: null, fl: {}, lf: false};
 // layout is saved on this iPad only
 const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-tlayout', {}), save: l => ls.set('sip-tlayout', l)});
 function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -171,6 +178,7 @@ if (KEY && window.SIP_FIREBASE) {
   const sub = (p, k) => root.child(p).on('value', s => { S[k] = s.val() || (k === 'recon' ? null : {}); S.loaded++;
     if (k === 'orders') { const open = list(S.orders).filter(o => o.st === 'new').map(o => o.id); if (known && open.some(id => !known.includes(id))) chime(); known = open; }
     render(); });
+  root.child('menu').on('value', s => { ls.set('sip-menu', s.val()); M = window.SipMenu(s.val()); MENU = M.sizes; render(); });
   sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('display/photos', 'photos'); sub('display/cuts', 'cuts');
   setInterval(render, 30000); // refresh the "x min ago" labels
 }
@@ -181,7 +189,7 @@ function totals() {
   const spent = items.reduce((s, i) => s + (+i.paid || 0), 0);
   const toBuy = items.filter(i => i.status === 'buy' && i.paid == null).reduce((s, i) => s + (+i.plan || 0), 0);
   const per = MENU.map(m => { const ss = sales.filter(s => s.m === m.id); return {...m, n: ss.length, cash: ss.filter(s => s.pay === 'cash').length, rev: ss.reduce((s, x) => s + (+x.price || 0), 0)}; });
-  return {sales, items, take: r2(take), cash: r2(cash), wero: r2(take - cash), spent: r2(spent), toBuy: r2(toBuy), per};
+  return {sales, items, take: r2(take), cash: r2(cash), wero: r2(take - cash), spent: r2(spent), toBuy: r2(toBuy), per, fl: M.byFlavour(sales)};
 }
 
 /* ---------- render ---------- */
@@ -190,7 +198,7 @@ function render() {
   const T = totals(), orders = list(S.orders), open = orders.filter(o => o.st === 'new').sort((a, b) => a.at - b.at);
   const closed = orders.filter(o => o.st !== 'new').sort((a, b) => (b.paidAt || b.at) - (a.paidAt || a.at)).slice(0, 12);
   const mins = ts => { const m = Math.floor((Date.now() - ts) / 60000); return m < 1 ? t('now') : t('ago', {n: m}); };
-  const itemsTxt = its => (its || []).map(c => `${c.q}× ${dn(mById(c.m))}`).join(', ');
+  const itemsTxt = its => (its || []).map(c => `${c.q}× ${lab(c.m, c.f, c.lf)}`).join(', ');
   const ordHtml = o => `<div class="ord ${o.pay}"><div class="no">#${esc(o.n)}</div><div class="it">${esc(itemsTxt(o.items))}</div><div class="am">${esc(eur(o.total))}</div>
     <div class="sub"><span class="tag ${o.pay}">${esc(t(o.pay))}</span> · ${esc(mins(o.at))} · ${esc(t(o.pay === 'wero' ? 'weroChk' : 'cashChk'))}</div>
     <div class="acts"><button class="b ok" data-act="paid" data-id="${o.id}">✓ ${esc(t('paid'))} ${esc(eur(o.total))}</button>
@@ -204,9 +212,10 @@ function render() {
     <section class="card" data-move="wait"><h2>${esc(t('wait'))} ${open.length ? `<span class="n">${open.length}</span>` : ''}</h2>${open.length ? open.map(ordHtml).join('') : `<div class="empty">${esc(t('none'))}</div>`}</section>
     <section class="card" data-move="quick"><h2>${esc(t('quick'))}</h2>
       <div class="seg">${['cash', 'wero'].map(p => `<button class="${ui.pay === p ? 'on' : ''}" data-act="pay" data-id="${p}">${esc(t(p))}</button>`).join('')}</div>
-      <div class="quick">${MENU.map(m => `<button class="qd ${m.kind}" data-act="sell" data-id="${m.id}"><span>${esc(m.name)}</span><b>${esc(m.size)}</b><span>${esc(eur(m.price))}</span></button>`).join('')}</div></section>
+      ${Object.keys(M.fl).map(k => (M.fl[k].length > 1 || M.hasLf(k)) ? `<div class="seg fl">${M.fl[k].length > 1 ? M.fl[k].map(f => `<button class="${qf(k) === f.id ? 'on' : ''}" data-act="qfl" data-k="${k}" data-id="${esc(f.id)}">${esc(f[lang] || f.en)}</button>`).join('') : ''}${M.hasLf(k) ? `<button class="${ui.lf ? 'on lfon' : ''}" data-act="qlf">${esc(t('lf'))}</button>` : ''}</div>` : '').join('')}
+      <div class="quick">${MENU.map(m => `<button class="qd ${m.kind}" data-act="sell" data-id="${m.id}"><span>${esc(m.name)} ${esc(M.fname(m.kind, qf(m.kind), lang))}</span><b>${esc(m.size)}</b><span>${esc(eur(M.unit(m.id, qf(m.kind), M.hasLf(m.kind) && ui.lf)))}</span></button>`).join('')}</div></section>
     <section class="card" data-move="log"><h2>${esc(t('log'))} <span class="muted small">${T.sales.length}</span></h2><div class="log"><table><tbody>
-      ${recent.map(s => { const m = mById(s.m); return `<tr><td class="muted">${esc(hm(s.at).slice(0, 5))}</td><td><b>${esc(dn(m))}</b>${s.n ? ` <span class="muted small">#${esc(s.n)}</span>` : ''}</td><td><span class="tag ${s.pay}">${esc(t(s.pay))}</span></td><td class="n">${esc(eur(s.price))}</td>
+      ${recent.map(s => { return `<tr><td class="muted">${esc(hm(s.at).slice(0, 5))}</td><td><b>${esc(lab(s.m, s.f, s.lf))}</b>${s.n ? ` <span class="muted small">#${esc(s.n)}</span>` : ''}</td><td><span class="tag ${s.pay}">${esc(t(s.pay))}</span></td><td class="n">${esc(eur(s.price))}</td>
         <td class="n"><button class="x ${ui.arm === 'd' + s.id ? 'arm' : ''}" data-act="del" data-id="${s.id}" aria-label="${esc(t('del'))}">${ui.arm === 'd' + s.id ? esc(t('del')) : '✕'}</button></td></tr>`; }).join('') || `<tr><td class="empty">—</td></tr>`}
     </tbody></table></div></section>
   </div><div>
@@ -219,6 +228,8 @@ function render() {
     <section class="card" data-move="per"><h2>${esc(t('perDrink'))}<span class="sp"></span>${T.sales.length ? `<button class="pill ${ui.arm === 'rall' ? 'dark' : ''}" style="height:40px;font-size:14px" data-act="reset" data-id="all">${esc(ui.arm === 'rall' ? t('tapAgain') : t('resetAll'))}</button>` : ''}</h2><table><thead><tr><th>${esc(t('drink'))}</th><th class="n">${esc(t('qty'))}</th><th class="n">${esc(t('cash'))}</th><th class="n">${esc(t('wero'))}</th><th class="n">${esc(t('rev'))}</th><th></th></tr></thead><tbody>
       ${T.per.map(p => `<tr><td><b>${esc(p.name)}</b> ${esc(p.size)}</td><td class="n">${p.n}</td><td class="n">${p.cash}</td><td class="n">${p.n - p.cash}</td><td class="n">${esc(eur(p.rev))}</td><td class="n">${p.n ? `<button class="x ${ui.arm === 'r' + p.id ? 'arm' : ''}" data-act="reset" data-id="${p.id}" aria-label="${esc(t('resetOne', {x: dn(p)}))}">${ui.arm === 'r' + p.id ? '↺ ?' : '↺'}</button>` : ''}</td></tr>`).join('')}
       <tr class="tot"><td>${esc(t('total'))}</td><td class="n">${T.sales.length}</td><td class="n">${T.per.reduce((s, p) => s + p.cash, 0)}</td><td class="n">${T.per.reduce((s, p) => s + p.n - p.cash, 0)}</td><td class="n">${esc(eur(T.take))}</td><td></td></tr></tbody></table></section>
+    <section class="card" data-move="perfl"><h2>${esc(t('perFl'))}</h2><table><thead><tr><th>${esc(t('drink'))}</th><th class="n">${esc(t('qty'))}</th><th class="n">${esc(t('lf'))}</th><th class="n">${esc(t('rev'))}</th></tr></thead><tbody>
+      ${T.fl.map(r => `<tr><td><b>${esc(r.kind === 'tea' ? 'Ice Tea' : 'Matcha')}</b> ${esc(flLab(r))}</td><td class="n">${r.n}</td><td class="n">${M.hasLf(r.kind) ? r.lf : ''}</td><td class="n">${esc(eur(r.rev))}</td></tr>`).join('')}</tbody></table></section>
     <section class="card" data-move="done"><h2>${esc(t('done'))}</h2>${closed.length ? `<table><tbody>${closed.map(o => `<tr><td><b>#${esc(o.n)}</b></td><td class="small">${esc(itemsTxt(o.items))}</td><td><span class="tag ${o.st === 'paid' ? 'paid' : 'void'}">${esc(o.st === 'paid' ? t('paid') : t('voided'))}</span></td><td class="n">${esc(eur(o.total))}</td>
       <td class="n"><button class="pill" style="height:38px;padding:0 12px;font-size:14px" data-act="reopen" data-id="${o.id}">${esc(t('reopen'))}</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty">—</div>`}</section>
     <section class="card" data-move="photos"><h2>${esc(t('photos'))}</h2><p class="muted small" style="margin:-4px 0 12px">${esc(t('photosS'))}</p>
@@ -235,7 +246,9 @@ function confirmOrder(id) {
   const o = S.orders[id]; if (!o || o.st !== 'new') return;
   const now = Date.now(), up = {[`orders/${id}/st`]: 'paid', [`orders/${id}/paidAt`]: now, [`orders/${id}/by`]: me};
   // one sales entry per drink, same shape the team app and the Desk already read
-  (o.items || []).forEach(c => { const m = mById(c.m); for (let i = 0; i < c.q; i++) up['sales/' + root.child('sales').push().key] = {m: c.m, price: m.price, pay: o.pay, by: me, at: now, o: id, n: o.n}; });
+  // the price the customer saw on the display (stored in the order), else today's menu price
+  (o.items || []).forEach(c => { const price = c.p != null ? +c.p : M.unit(c.m, c.f, c.lf);
+    for (let i = 0; i < c.q; i++) up['sales/' + root.child('sales').push().key] = {m: c.m, price, f: c.f || null, lf: c.lf || null, pay: o.pay, by: me, at: now, o: id, n: o.n}; });
   root.update(up); toast(t('t_paid', {n: o.n}));
 }
 function reopen(id) {
@@ -257,7 +270,10 @@ document.addEventListener('click', e => {
     case 'void': if (arm('v' + id)) { root.child('orders/' + id).update({st: 'void', by: me, paidAt: Date.now()}); toast(t('t_void', {n: S.orders[id].n})); } break;
     case 'reopen': reopen(id); break;
     case 'pay': ui.pay = id; ls.set('sip-pay', id); render(); break;
-    case 'sell': { const m = mById(id); root.child('sales').push({m: id, price: m.price, pay: ui.pay, by: me, at: Date.now()}); toast(t('t_sale', {d: dn(m)})); break; }
+    case 'sell': { const m = mById(id), f = qf(m.kind), lf = M.hasLf(m.kind) && ui.lf || null;
+      root.child('sales').push({m: id, price: M.unit(id, f, lf), f, lf, pay: ui.pay, by: me, at: Date.now()}); toast(t('t_sale', {d: lab(id, f, lf)})); break; }
+    case 'qfl': ui.fl[b.dataset.k] = id; render(); break;
+    case 'qlf': ui.lf = !ui.lf; render(); break;
     case 'del': if (arm('d' + id)) { root.child('sales/' + id).remove(); toast(t('t_del')); } break;
     case 'rmph': root.update({['display/photos/' + id]: null, ['display/cuts/' + id]: null}); break;
     case 'xlsx': exportXlsx(); break;
@@ -304,13 +320,13 @@ async function cutOut(id, file) {
 /* ---------- Excel export ---------- */
 function exportXlsx() {
   if (!window.XLSX) { toast(t('t_xlsx')); return; }
-  const T = totals(), orders = list(S.orders).sort((a, b) => a.at - b.at), M = '#,##0.00 €', P = '0%';
+  const T = totals(), orders = list(S.orders).sort((a, b) => a.at - b.at), FM = '#,##0.00 €', P = '0%';
   const day = ts => new Date(ts).toLocaleDateString('en-CA', {timeZone: 'Europe/Luxembourg'});
   const counted = S.recon && S.recon.counted != null ? +S.recon.counted : null, box = r2(FLOAT + T.cash);
   const itemName = i => (lang === 'fr' && i.tr && i.tr.fr && i.tr.fr.name) || i.name || i.id;
   const sheet = (rows, money = [], widths = [], pct = []) => {
     const ws = XLSX.utils.aoa_to_sheet(rows), rg = XLSX.utils.decode_range(ws['!ref']);
-    for (let r = 1; r <= rg.e.r; r++) { money.forEach(c => { const a = XLSX.utils.encode_cell({r, c}); if (ws[a] && ws[a].t === 'n') ws[a].z = M; });
+    for (let r = 1; r <= rg.e.r; r++) { money.forEach(c => { const a = XLSX.utils.encode_cell({r, c}); if (ws[a] && ws[a].t === 'n') ws[a].z = FM; });
       pct.forEach(c => { const a = XLSX.utils.encode_cell({r, c}); if (ws[a] && ws[a].t === 'n') ws[a].z = P; }); }
     ws['!cols'] = widths.map(w => ({wch: w})); return ws; };
   const sum = [[t('xSum'), ''],
@@ -322,11 +338,14 @@ function exportXlsx() {
     [t('s_gen'), new Date().toLocaleString('en-GB', {timeZone: 'Europe/Luxembourg'})]];
   // money rows in the summary (column B)
   const sumWs = XLSX.utils.aoa_to_sheet(sum);
-  [3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16].forEach(r => { const a = 'B' + (r + 1); if (sumWs[a] && sumWs[a].t === 'n') sumWs[a].z = M; });
+  [3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16].forEach(r => { const a = 'B' + (r + 1); if (sumWs[a] && sumWs[a].t === 'n') sumWs[a].z = FM; });
   sumWs['!cols'] = [{wch: 40}, {wch: 24}];
-  const sales = [['#', t('date'), t('time'), t('drink'), t('size'), t('payM'), t('price'), t('order'), t('by')],
-    ...T.sales.map((s, i) => { const m = mById(s.m); return [i + 1, day(s.at), hm(s.at), m.name, m.size, t(s.pay), +s.price || 0, s.n || '', s.by || '']; }),
-    ['', '', '', '', '', t('total'), T.take, '', '']];
+  const sales = [['#', t('date'), t('time'), t('drink'), t('flav'), t('size'), t('lf'), t('payM'), t('price'), t('order'), t('by')],
+    ...T.sales.map((s, i) => { const m = mById(s.m); return [i + 1, day(s.at), hm(s.at), m.name, s.f ? M.fname(m.kind, s.f, lang) : '', m.size, s.lf ? '✓' : '', t(s.pay), +s.price || 0, s.n || '', s.by || '']; }),
+    ['', '', '', '', '', '', '', t('total'), T.take, '', '']];
+  const perFl = [[t('drink'), t('flav'), t('qty'), t('lf'), t('cash'), t('wero'), t('rev'), t('share')],
+    ...T.fl.map(r => [r.kind === 'tea' ? 'Ice Tea' : 'Matcha', flLab(r), r.n, M.hasLf(r.kind) ? r.lf : '', r.cash, r.n - r.cash, r.rev, T.take ? r.rev / T.take : 0]),
+    [t('total'), '', T.sales.length, '', '', '', T.take, T.take ? 1 : 0]];
   const per = [[t('drink'), t('size'), t('price'), t('qty'), t('cash'), t('wero'), t('rev'), t('share')],
     ...T.per.map(p => [p.name, p.size, p.price, p.n, p.cash, p.n - p.cash, p.rev, T.take ? p.rev / T.take : 0]),
     [t('total'), '', '', T.sales.length, T.per.reduce((s, p) => s + p.cash, 0), T.per.reduce((s, p) => s + p.n - p.cash, 0), T.take, T.take ? 1 : 0]];
@@ -338,11 +357,12 @@ function exportXlsx() {
   const buys = T.items.filter(i => +i.paid > 0 || (i.status === 'buy' && i.paid == null && +i.plan > 0)).sort((a, b) => (+b.paid || 0) - (+a.paid || 0));
   const buy = [[t('item'), t('cat'), t('paidE'), t('plan')], ...buys.map(i => [itemName(i), i.cat || '', i.paid == null ? '' : +i.paid, i.paid == null ? (+i.plan || 0) : '']), [t('total'), '', T.spent, T.toBuy]];
   const ords = [[t('order'), t('date'), t('time'), t('items'), t('payM'), t('total'), t('status'), t('confirmed')],
-    ...orders.map(o => [o.n, day(o.at), hm(o.at), (o.items || []).map(c => `${c.q}× ${dn(mById(c.m))}`).join(', '), t(o.pay), +o.total || 0, o.st === 'paid' ? t('paid') : o.st === 'void' ? t('voided') : t('wait'), o.paidAt && o.st === 'paid' ? hm(o.paidAt) : ''])];
+    ...orders.map(o => [o.n, day(o.at), hm(o.at), (o.items || []).map(c => `${c.q}× ${lab(c.m, c.f, c.lf)}`).join(', '), t(o.pay), +o.total || 0, o.st === 'paid' ? t('paid') : o.st === 'void' ? t('voided') : t('wait'), o.paidAt && o.st === 'paid' ? hm(o.paidAt) : ''])];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, sumWs, t('xSum'));
-  XLSX.utils.book_append_sheet(wb, sheet(sales, [6], [6, 12, 10, 10, 9, 10, 12, 12, 10]), t('xSales'));
+  XLSX.utils.book_append_sheet(wb, sheet(sales, [8], [6, 12, 10, 10, 12, 9, 12, 10, 12, 12, 10]), t('xSales'));
   XLSX.utils.book_append_sheet(wb, sheet(per, [2, 6], [12, 9, 12, 6, 8, 8, 12, 14], [7]), t('xDrink'));
+  XLSX.utils.book_append_sheet(wb, sheet(perFl, [6], [12, 22, 6, 12, 8, 8, 12, 14], [7]), t('xFl'));
   XLSX.utils.book_append_sheet(wb, sheet([[t('time'), t('drinks'), t('rev')], ...slots], [2], [18, 10, 12]), t('xTime'));
   XLSX.utils.book_append_sheet(wb, sheet(buy, [2, 3], [34, 10, 12, 18]), t('xBuy'));
   XLSX.utils.book_append_sheet(wb, sheet(ords, [5], [12, 12, 10, 44, 10, 10, 14, 12]), t('xOrd'));

@@ -224,7 +224,7 @@ body.still .drink .glass{animation:bob 3.5s ease-in-out infinite;animation-delay
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
 /* leaving screen fades and sinks away under the new one */
 .view.out{pointer-events:none}
-@media (orientation:portrait){.opt{width:min(40vw,330px)}}
+@media (orientation:portrait){.opt{width:min(40vw,330px)}.qb{width:48px;height:48px}.line{padding-top:4px;padding-bottom:4px}.slip{padding:16px 18px 14px}.go{min-height:60px;margin-top:12px}}
 @media (prefers-reduced-motion:reduce){.in{animation:none}.bulb{animation:none}body.still .drink .glass,body.still .drink .glass>img{animation:none}.waitline::before{animation:none}}
 </style>
 </head>
@@ -260,21 +260,21 @@ const W = {
   fr: {head:'Qu’est‑ce que tu bois ?', tap:'Touche une boisson pour commander.', tea:'Thé glacé, bien frais', matcha:'Matcha glacé au lait',
     small:'Petit', large:'Grand', sizeQ:'Quelle taille ?', sizeL:'Touche un verre pour l’ajouter.', order:'Ta commande', none:'Rien pour l’instant.',
     total:'Total', pay:'Payer {t}', more:'Ajouter une autre boisson', back:'Retour', cancel:'Annuler', how:'Comment tu paies ?',
-    cash:'Espèces', cashD:'à la personne du stand', wero:'Wero', weroD:'avec ton téléphone',
+    cash:'Espèces', cashTop:'Paie en espèces', cashD:'à la personne du stand', wero:'Wero', weroD:'avec ton téléphone',
     cashH:'Paie {t} à la personne du stand.', cashP:'Ta boisson arrive tout de suite.', weroH:'Envoie {t} avec Wero',
     steps:['Ouvre Wero ou ton app bancaire.', 'Scanne le code et envoie {t}.', 'Montre l’écran «\u00a0envoyé\u00a0» à la personne du stand.'],
     done:'Terminé', clear:'Vider', drinks:'boisson|boissons', waiting:'La personne du stand confirme ton paiement…', thanks:'Merci !', merry:'Joyeux Noël', noQR:'Le code Wero n’est pas encore chargé. Demande à la personne du stand.', unset:'Cet écran n’est pas encore configuré.'},
   en: {head:'What are you drinking?', tap:'Tap a drink to order.', tea:'Iced tea, nice and cold', matcha:'Iced matcha with milk',
     small:'Small', large:'Large', sizeQ:'Which size?', sizeL:'Tap a glass to add it.', order:'Your order', none:'Nothing yet.',
     total:'Total', pay:'Pay {t}', more:'Add another drink', back:'Back', cancel:'Cancel', how:'How are you paying?',
-    cash:'Cash', cashD:'to the person at the stand', wero:'Wero', weroD:'with your phone',
+    cash:'Cash', cashTop:'Pay in cash', cashD:'to the person at the stand', wero:'Wero', weroD:'with your phone',
     cashH:'Pay {t} to the person at the stand.', cashP:'Your drink is coming right up.', weroH:'Send {t} with Wero',
     steps:['Open Wero or your banking app.', 'Scan the code and send {t}.', 'Show the “sent” screen to the person at the stand.'],
     done:'Done', clear:'Clear', drinks:'drink|drinks', waiting:'The stand will confirm your payment…', thanks:'Thank you!', merry:'Merry Christmas', noQR:'The Wero code hasn’t loaded yet. Ask the person at the stand.', unset:'This screen isn’t set up yet.'},
   de: {head:'Was trinkst du?', tap:'Tippe auf ein Getränk.', tea:'Eistee, schön kalt', matcha:'Eis-Matcha mit Milch',
     small:'Klein', large:'Groß', sizeQ:'Welche Größe?', sizeL:'Tippe auf ein Glas.', order:'Deine Bestellung', none:'Noch nichts.',
     total:'Summe', pay:'{t} bezahlen', more:'Noch ein Getränk', back:'Zurück', cancel:'Abbrechen', how:'Wie bezahlst du?',
-    cash:'Bar', cashD:'bei der Person am Stand', wero:'Wero', weroD:'mit deinem Handy',
+    cash:'Bar', cashTop:'Bar bezahlen', cashD:'bei der Person am Stand', wero:'Wero', weroD:'mit deinem Handy',
     cashH:'Zahl {t} bei der Person am Stand.', cashP:'Dein Getränk kommt sofort.', weroH:'Sende {t} mit Wero',
     steps:['Öffne Wero oder deine Banking-App.', 'Scanne den Code und sende {t}.', 'Zeig der Person am Stand den „gesendet“-Bildschirm.'],
     done:'Fertig', clear:'Leeren', drinks:'Getränk|Getränke', waiting:'Der Stand bestätigt gleich deine Zahlung…', thanks:'Danke!', merry:'Frohe Weihnachten', noQR:'Der Wero-Code ist noch nicht geladen. Frag die Person am Stand.', unset:'Dieser Bildschirm ist noch nicht eingerichtet.'}
@@ -348,7 +348,7 @@ function slip() {
       <div style="display:flex;gap:8px"><button class="link" data-act="home" style="flex:1">${esc(t('more'))}</button><button class="link" data-act="clear" style="width:auto;padding:0 10px">${esc(t('clear'))}</button></div>` : ''}</div></div>`;
 }
 function drink() {
-  const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 36;
+  const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 26; // portrait: the slip sits above the glasses
   const n = id => st.cart.filter(c => c.m === id).reduce((a, c) => a + c.q, 0);
   const size = (m, lab, h, r) => `<button class="drink" data-act="add" data-id="${m.id}" aria-label="${esc(lab + ' ' + m.size)}">${glass(m, h + 'vh')}
     <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(m.price))}</div>
@@ -374,7 +374,7 @@ function cash() {
   const L = land();
   return `${logo}
     <div class="layer wallcopy in" style="left:max(44px,env(safe-area-inset-left));top:${L ? '26%' : 'max(190px,20%)'};max-width:${L ? '80%' : '86%'}">
-      <p class="lead" style="margin:0 0 14px;font-size:clamp(26px,2.8vw,34px);font-weight:800">${esc(t('cash'))}</p>
+      <p class="lead" style="margin:0 0 14px;font-size:clamp(26px,2.8vw,34px);font-weight:800">${esc(t('cashTop'))}</p>
       <div style="display:flex;align-items:center;gap:clamp(18px,2.4vw,32px)"><span class="euro" style="width:clamp(110px,13vw,150px);font-size:clamp(64px,7.6vw,88px)"><span>€</span></span><div class="big" data-count="${st.order.total}">${esc(eur(st.order.total))}</div></div>
       <p class="lead" style="font-size:clamp(26px,2.8vw,34px);font-weight:800;margin-top:22px">${esc(t('cashD'))}</p>
       <div class="waitline">${esc(t('waiting'))}</div></div>`;
@@ -382,7 +382,7 @@ function cash() {
 function weroV() {
   const L = land(), tt = eur(st.order.total);
   return `${logo}
-    <div class="layer stand in" data-move="wero-qr" style="${L ? 'left:7%' : 'left:0;right:0;display:flex;justify-content:center'};bottom:7%;--d:.05s"><div class="glass" style="height:${L ? '66vh' : '38vh'}">${qrSign()}</div></div>
+    <div class="layer stand in" data-move="wero-qr" style="${L ? 'left:7%' : 'left:0;right:0;display:flex;justify-content:center'};bottom:${L ? 7 : 5}%;--d:.05s"><div class="glass" style="height:${L ? '66vh' : '45vh'}">${qrSign()}</div></div>
     <div class="layer wallcopy in" data-move="wero-copy" style="${L ? 'left:48%;top:15%;max-width:46%' : 'left:8%;top:max(190px,17%);max-width:84%'};--d:.15s"><h1 style="font-size:clamp(44px,5.4vw,70px)">${esc(t('weroH', {t: tt}))}</h1>
       <ol class="steps">${W[lang].steps.map(s => `<li>${esc(s.replace('{t}', tt))}</li>`).join('')}</ol>
       <div class="waitline">${esc(t('waiting'))}</div></div>`;

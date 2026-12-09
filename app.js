@@ -14,7 +14,7 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 let lang = ls.get('sip-lang', null) || ((navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : (navigator.language || '').slice(0, 2) === 'de' ? 'de' : 'en');
 if (!I18N[lang]) lang = 'en';
 const t = (k, v = {}) => String(I18N[lang][k] ?? I18N.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
-const eur = n => lang === 'en' ? '€' + (Number(n) || 0).toFixed(2) : (Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
+const eur = n => { const v = Number(n) || 0, a = Math.abs(v).toFixed(2), s = v < -0.004 ? '−' : ''; return lang === 'en' ? s + '€' + a : s + a.replace('.', ',') + ' €'; };
 const num = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? Math.round(n * 100) / 100 : null; };
 const tr = (o, f) => (o.tr && o.tr[lang] && (f ? o.tr[lang][f] : o.tr[lang])) || o[f || 'text'] || '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -45,7 +45,7 @@ const DB = {
 };
 let bc; try { bc = new BroadcastChannel('sip'); bc.onmessage = () => { S = norm(ls.get('sip-demo', null)); render(); }; } catch {}
 function localSave() { ls.set('sip-demo', S); bc && bc.postMessage(1); render(); }
-function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}}; }
+function norm(v) { v = v || {}; return {items: v.items || {}, tasks: v.tasks || {}, notes: v.notes || {}, sales: v.sales || {}, log: v.log || {}, meta: v.meta || {}, stand: v.stand || {}, finance: v.finance || {}, cuts: v.cuts || {}, receipts: v.receipts || {}, board: v.board || {}}; }
 // log entries are stored as a key + values so each iPad shows them in its own language
 function log(k, v) { DB.push('log', {k, v: v || {}, by: me, at: Date.now()}); }
 
@@ -113,6 +113,8 @@ function topbar() {
   document.documentElement.lang = lang;
   document.body.classList.toggle('rf', me === 'lucas');
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  // the sale-day pages share this team key
+  document.querySelectorAll('[data-site]').forEach(a => a.href = a.dataset.site + location.hash);
   if (syncState) setSync(syncState);
 }
 
@@ -124,8 +126,10 @@ function render() {
   document.querySelector('.pick')?.remove();
   if (view === 'stand' && PHONE.matches) view = 'today';
   if (view === 'desk' && me !== 'lucas') view = 'today';
-  const st = view === 'stand';
-  $('#app').hidden = st; $('#stage').hidden = !st;
+  const st = view === 'stand', wb = view === 'board';
+  $('#app').hidden = st || wb; $('#stage').hidden = !st; $('#board').hidden = !wb;
+  if (wb) { window.SipStand.hide(); window.SipBoard.show(); window.SipBoard.sync(); document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.v === view)); movePill(); if (sheetOpen === 'sale') sale(true); return; }
+  window.SipBoard.hide();
   if (st) { window.SipStand.show(); window.SipStand.sync(); document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.v === view)); movePill(); if (sheetOpen === 'sale') sale(true); ui.anim = view; return; }
   window.SipStand.hide();
   const a = document.activeElement, fid = a && a.id, sel = a && a.selectionStart;
@@ -575,7 +579,7 @@ document.addEventListener('click', ev => {
   if (act !== 'edel') ui.delArm = false;
   switch (act) {
     case 'iam': me = id; ls.set('sip-me', me); ui.anim = null; render(); break;
-    case 'lang': lang = id; ls.set('sip-lang', lang); ui.anim = view; render(); window.SipStand.relabel(); break;
+    case 'lang': lang = id; ls.set('sip-lang', lang); ui.anim = view; render(); window.SipStand.relabel(); window.SipBoard.relabel(); break;
     case 'day': ui.day = id; render(); break;
     case 'mode': ui.mode = id; render(); break;
     case 'teamsel': ui.teamSel = ui.teamSel === id ? null : id; render(); break;
@@ -634,7 +638,7 @@ document.addEventListener('change', async ev => { if (ev.target.id === 'newWho')
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 $('#tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (!x) return; view = x.dataset.v; render(); scrollTo({top: 0, behavior: 'smooth'}); });
 $('#meBtn').addEventListener('click', () => { if (!ui.loaded) return; me = null; render(); });
-$('#langBtn').addEventListener('click', () => { const ks = Object.keys(I18N); lang = ks[(ks.indexOf(lang) + 1) % ks.length]; ls.set('sip-lang', lang); render(); window.SipStand.relabel(); if (sheetOpen === 'item') { grabEdit(); drawItem(); } });
+$('#langBtn').addEventListener('click', () => { const ks = Object.keys(I18N); lang = ks[(ks.indexOf(lang) + 1) % ks.length]; ls.set('sip-lang', lang); render(); window.SipStand.relabel(); window.SipBoard.relabel(); if (sheetOpen === 'item') { grabEdit(); drawItem(); } });
 $('#fab').addEventListener('click', () => { if (me && !PHONE.matches) sale(false); });
 setInterval(() => { if ((view === 'today' || view === 'desk') && !sheetOpen && !document.activeElement?.matches('input,textarea,select')) render(); }, 60000);
 

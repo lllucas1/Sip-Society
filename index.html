@@ -412,16 +412,35 @@ body.stand-on{overflow:hidden}
 .rv-top{display:flex;align-items:center;gap:12px;padding:14px 18px;color:#fff;font-weight:700}.rv-top span{flex:1}
 .rv-img{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px;text-align:center}.rv-img img{max-width:min(100%,720px);border-radius:10px}
 @keyframes fade{from{opacity:0}}
+.sites{display:flex;gap:6px;margin-left:auto}
+.sites a{display:inline-flex;align-items:center;height:38px;padding:0 13px;border-radius:999px;background:#fff8;border:1.5px solid var(--line,#eadfce);font-weight:800;font-size:14px;color:inherit;text-decoration:none;cursor:pointer}
+.sites a:active{transform:scale(.96)}
+.wb{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top));bottom:0;z-index:5;overflow:hidden;background:#e9e0d1;touch-action:none;-webkit-user-select:none;user-select:none}
+.wb-cv{display:block;touch-action:none}
+.wb-bar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:20px;background:#fffaf2ee;box-shadow:0 8px 24px rgba(107,68,40,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.wb-bar>div{display:flex;flex:none;align-items:center;gap:4px;padding:0 6px;border-right:1.5px solid #eadfce}.wb-bar>div:last-child{border:0}
+.wb-bar button,.wb-pic{width:44px;height:44px;flex:none;border:0;border-radius:13px;background:none;display:grid;place-items:center;color:#5a3d28;cursor:pointer}
+.wb-bar svg{width:22px;height:22px}
+.wb-tools .on{background:#5a3d28;color:#fff}
+.wb-cols button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #0001}
+.wb-cols .on{box-shadow:0 0 0 3px #fffaf2,0 0 0 5px #5a3d28}
+.wb-sizes button i{display:block;border-radius:50%;background:#5a3d28}.wb-sizes .on{background:#efe4d0}
+.wb-acts .wb-clear{width:auto;padding:0 12px;font-weight:800;font-size:13px;white-space:nowrap}.wb-clear.arm{background:#b4655c;color:#fff}
+.wb-hint{position:absolute;left:16px;bottom:96px;padding:8px 14px;border-radius:999px;background:#fffaf2d9;font-size:13px;color:#7a6250;pointer-events:none}
+.wb-del{position:absolute;padding:8px 14px;border:0;border-radius:999px;background:#b4655c;color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18);cursor:pointer}
+@media(max-width:640px){.top .brandmark .logo{display:none}.top .wrap{gap:8px}.sites a{height:34px;padding:0 10px;font-size:13px}.wb-hint{display:none}.wb-bar{top:8px;flex-wrap:wrap;justify-content:center;width:calc(100% - 16px);row-gap:4px}.wb-bar>div{border:0}.wb-bar button,.wb-pic{width:40px;height:40px}.wb-cols button{width:28px;height:28px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand" id="brand"></div>
+  <nav class="sites" aria-label="Sale day pages"><a data-site="till.html"><span data-t="siteTill">Till</span></a><a data-site="display.html"><span data-t="siteDisplay">Display</span></a></nav>
   <span class="sync" id="sync" title="Live sync"></span>
   <button class="me lang" id="langBtn" aria-label="Language">EN</button>
   <button class="me" id="meBtn" aria-label="Switch person"></button>
 </div></header>
 <div class="stage" id="stage" hidden></div>
+<div class="wb" id="board" hidden></div>
 <main><div class="wrap" id="app"><p class="muted" style="padding:40px 0">Loading Sip Society…</p></div></main>
 
 <nav class="tabs" id="tabs" aria-label="Sections">
@@ -431,6 +450,7 @@ body.stand-on{overflow:hidden}
   <button class="tab" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h9"/></svg><span data-t="money">Money</span></button>
   <button class="tab" data-v="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M4 15l4.5-5 4 3L20 6"/><path d="M16 6h4v4"/></svg><span data-t="tabDesk">Desk</span></button>
   <button class="tab" data-v="stand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11v9M19 11v9"/><path d="M6 11V4h12v7"/></svg><span data-t="tabStand">Stand</span></button>
+  <button class="tab" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M7 13c2-3 3.5-3 5-1s3 2 5-2"/><path d="M9 21l3-4 3 4"/></svg><span data-t="tabBoard">Board</span></button>
 </nav>
 <button class="fab" id="fab" aria-label="Open sale counter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.2 12.2a2 2 0 0 1-2 1.8h-3.6a2 2 0 0 1-2-1.8z"/><path d="M6 7h12M12 7l1.5-4"/><path d="M9.5 12h5"/></svg></button>
 
@@ -444,6 +464,7 @@ body.stand-on{overflow:hidden}
 <script src="i18n.js"></script>
 <script src="seed.js"></script>
 <script src="stand.js"></script>
+<script src="board.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

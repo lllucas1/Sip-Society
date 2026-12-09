@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="img/menu/tea.webp">
 <link rel="preload" as="image" href="img/menu/matcha.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* The screen continues the stand: brown gingham wall (the logo's), the team's real Christmas
    wrapping paper as the tablecloth, and real cut-out drinks standing on it. */
@@ -24,7 +24,7 @@
   --wall:#2e1d12;--check:rgba(158,114,76,.24);--paper:#f0e4c9;--paper2:#e6d5b2;--ink:#24160d;--ink2:#5b3b24;
   --cream:#f3ead6;--wero:#fff48d;--red:#a8322b;--green:#3f5a36;--sage:#8fae7e;--pink:#f2c4c4;--amber:#d88a2c;
   --px:0;--py:0;
-  --head:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;--hand:"Caveat","Bradley Hand",cursive;
+  --head:"Fredoka","Avenir Next Rounded",system-ui,-apple-system,sans-serif;--hand:"Caveat","Bradley Hand",cursive;
   --out:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,8 +57,8 @@ img{-webkit-user-drag:none;pointer-events:none;display:block}
 #app{position:absolute;inset:0}
 .view{position:absolute;inset:0}
 .layer{position:absolute;will-change:transform;transform:translate3d(calc(var(--px)*var(--z,1)*16px),calc(var(--py)*var(--z,1)*9px),0)}
-.in{animation:in .7s var(--out) both;animation-delay:var(--d,0s)}
-@keyframes in{from{opacity:0;translate:0 -26px}}
+.in{animation:in .8s var(--out) both;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;translate:0 22px;scale:.97}}
 .logo{left:max(34px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));width:128px;--z:.4}
 .logo .print{width:128px;height:128px;overflow:hidden;border-radius:3px;box-shadow:0 0 0 5px var(--paper),0 2px 3px 5px rgba(0,0,0,.25),0 16px 26px -6px rgba(0,0,0,.6)}
 .logo .print img{width:100%;height:100%;object-fit:cover}
@@ -179,14 +179,61 @@ canvas.confetti{position:fixed;inset:0;z-index:31;pointer-events:none}
 .arr a{height:46px;padding:0 16px;border-radius:12px;font-weight:800;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .arr button.lite{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 
+
+/* ---------- round 3: Christmas room, soft colours with depth ---------- */
+/* fairy lights strung along the top of the wall */
+.lights{position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;transform:translate3d(calc(var(--px)*-6px),0,0)}
+.lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bulb{position:absolute;width:14px;height:20px;margin:-2px 0 0 -7px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;background:var(--c);
+  box-shadow:0 0 6px 2px var(--c),0 0 22px 8px color-mix(in srgb,var(--c) 45%,transparent);animation:twinkle var(--t,3s) ease-in-out var(--dl,0s) infinite alternate}
+.bulb::before{content:"";position:absolute;left:3px;top:-5px;width:6px;height:6px;border-radius:1px;background:#3b2a1c}
+@keyframes twinkle{from{opacity:1;filter:brightness(1.1)}to{opacity:.55;filter:brightness(.8)}}
+canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* soft headings */
+h1,.big,.thanks b{font-weight:700;letter-spacing:-.01em;color:#fbf1dc;text-shadow:0 2px 0 rgba(60,30,12,.35),0 10px 30px rgba(0,0,0,.35)}
+h1{line-height:.98;font-size:clamp(50px,6.6vw,88px)}
+.lead{font-weight:500}
+/* paper surfaces: rounded, lit from above, layered soft shadows */
+.card,.slip,.opt,.thanks div,.pill,.arr{--lift:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(120,80,40,.08) inset,0 2px 3px rgba(40,18,6,.22),0 12px 24px -8px rgba(40,18,6,.45),0 34px 60px -30px rgba(20,8,2,.7)}
+.card{border-radius:16px;padding:14px 20px 16px;background:linear-gradient(#fbf3e2,#efe1c3);box-shadow:var(--lift)}
+.card::before{display:none}
+.card b{font-weight:700;letter-spacing:0}
+.card .p{font-weight:600}
+.slip{border-radius:22px;border-top:0;background:linear-gradient(#fbf3e2,#f0e3c6);box-shadow:var(--lift);padding-top:20px}
+.slip h2{font-weight:600;font-size:21px;display:flex;align-items:center;gap:10px}
+.slip h2::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px rgba(143,174,126,.3)}
+.line{font-weight:600;border-bottom-color:rgba(36,22,13,.1)}
+.qb{border-radius:18px;font-weight:600;background:linear-gradient(#f6ead2,#e4d1ab);box-shadow:0 1px 0 #fff9 inset,0 2px 4px rgba(60,30,10,.2)}
+.go,.pill{background:linear-gradient(#5b8150,#3f5a36);border-radius:20px;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 4px 0 #2b3f25,0 16px 26px -10px rgba(30,50,20,.8)}
+.pill{border-radius:40px}
+.opt{border-radius:28px;background:linear-gradient(#fbf3e2,#ecdcbb);box-shadow:var(--lift),0 5px 0 #b59d74}
+.opt.w{background:linear-gradient(#fff7ae,#f4e57a);box-shadow:var(--lift),0 5px 0 #c4b64f}
+.opt b{font-weight:700}
+.thanks div{border-radius:30px;border-top:0;background:linear-gradient(#fbf3e2,#efe1c3);box-shadow:var(--lift)}
+.back{border-radius:20px;font-weight:600;background:rgba(43,26,15,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1.5px rgba(243,234,214,.22),0 10px 24px -10px rgba(0,0,0,.6)}
+.langs button{border-radius:16px;font-weight:600}
+.waitline{font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.logo .print{border-radius:14px;box-shadow:0 0 0 5px #f6ecd6,0 2px 3px 5px rgba(0,0,0,.2),0 18px 30px -6px rgba(0,0,0,.6)}
+.steps li{font-weight:500}
+.steps li::before{font-weight:700}
+/* the drinks turn slowly on their own while nobody touches the screen */
+.glass{perspective:900px}
+body.still .drink .glass>img{animation:turn 7s ease-in-out infinite;animation-delay:var(--td,0s)}
+body.still .drink .glass{animation:bob 3.5s ease-in-out infinite;animation-delay:var(--td,0s)}
+@keyframes turn{0%,100%{rotate:y -18deg}50%{rotate:y 18deg}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+/* leaving screen fades and sinks away under the new one */
+.view.out{pointer-events:none}
 @media (orientation:portrait){.opt{width:min(40vw,330px)}}
-@media (prefers-reduced-motion:reduce){.in{animation:none}.waitline::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.in{animation:none}.bulb{animation:none}body.still .drink .glass,body.still .drink .glass>img{animation:none}.waitline::before{animation:none}}
 </style>
 </head>
 <body>
 <div id="scene">
   <div class="wall"></div>
   <div class="light"></div>
+  <div class="lights" id="lights"></div>
+  <canvas class="snow" id="snow"></canvas>
   <div class="tablewrap"><div class="table"></div><div class="edge"></div></div>
   <main id="app"></main>
 </div>
@@ -210,7 +257,7 @@ const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == nu
 
 /* ---------- words (customers: FR / EN / DE) ---------- */
 const W = {
-  fr: {head:'Qu’est-ce que tu bois ?', tap:'Touche une boisson pour commander.', tea:'Thé glacé, bien frais', matcha:'Matcha glacé au lait',
+  fr: {head:'Qu’est‑ce que tu bois ?', tap:'Touche une boisson pour commander.', tea:'Thé glacé, bien frais', matcha:'Matcha glacé au lait',
     small:'Petit', large:'Grand', sizeQ:'Quelle taille ?', sizeL:'Touche un verre pour l’ajouter.', order:'Ta commande', none:'Rien pour l’instant.',
     total:'Total', pay:'Payer {t}', more:'Ajouter une autre boisson', back:'Retour', cancel:'Annuler', how:'Comment tu paies ?',
     cash:'Espèces', cashD:'à la personne du stand', wero:'Wero', weroD:'avec ton téléphone',
@@ -261,6 +308,7 @@ if (KEY && window.SIP_FIREBASE) {
 // the drink picture: the team's cut-out for this size (or the other size), else their photo as a print, else the stand-in cut-out
 function glass(m, h) {
   const [s, l] = byKind(m.kind), src = cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
+  h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks turn out of step with each other
   if (src) return `<div class="glass" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
   if (photos[m.id]) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
   return `<div class="glass stock-${m.kind}" style="height:${h}"><img src="img/menu/${m.kind}.webp" alt=""></div>`;
@@ -280,7 +328,7 @@ function home() {
       <div class="card"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
       <div class="p"><span>${esc(s.size)}</span> ${esc(eur(s.price))}<br><span>${esc(l.size)}</span> ${esc(eur(l.price))}</div></div></button>`; };
   return `${logo}${langs()}
-    <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '28%' : '16%'};max-width:${L ? '40%' : '80%'};--d:.05s">
+    <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '28%' : '16%'};max-width:${L ? '43%' : '80%'};--d:.05s">
       <h1>${esc(t('head'))}</h1><p class="lead">${esc(t('tap'))}</p></div>
     <div class="layer stand in" data-move="home-tea" style="${L ? 'left:46%' : 'left:7%'};bottom:7%;--d:.15s">${drink('tea', 0)}</div>
     <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:72%' : 'left:53%'};bottom:7%;--d:.25s">${drink('matcha', 1)}</div>
@@ -349,6 +397,11 @@ if (root) root.child('display/layout').on('value', s => { const l = s.val() || {
 let shown = null;
 function render() {
   const animate = shown !== st.screen; shown = st.screen;
+  // the old screen fades and sinks away while the new one rises in
+  const old = animate && $('#app .view');
+  if (old && !calm()) { const ghost = old.cloneNode(true); ghost.classList.add('out'); ghost.querySelectorAll('.in').forEach(e => e.classList.remove('in'));
+    $('#app').after(ghost); ghost.style.position = 'absolute'; ghost.style.zIndex = '3';
+    ghost.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(18px) scale(.985)'}], {duration: 320, easing: 'cubic-bezier(.4,0,.2,1)'}).onfinish = () => ghost.remove(); }
   $('#app').innerHTML = `<div class="view">${KEY ? VIEWS[st.screen]() : `${logo}<div class="layer wallcopy" style="left:44px;top:34%"><h1>Sip Society</h1><p class="lead">${esc(t('unset'))}</p></div>`}</div>`;
   if (!animate) document.querySelectorAll('#app .in').forEach(e => e.classList.remove('in'));
   // back / cancel live outside the scene so nothing can cover them
@@ -501,7 +554,7 @@ function paidFx() {
   requestAnimationFrame(step);
 }
 // back to the start after a quiet minute (payment screens wait longer, Wero takes time)
-function idle() { clearTimeout(timer); if (st.paid || mv.on) return; const ms = {drink: 60000, pay: 60000, cash: 60000, wero: 150000}[st.screen]; if (ms) timer = setTimeout(reset, ms); }
+function idle() { clearTimeout(timer); if (st.paid || mv.on) return; const ms = {home: st.cart.length ? 45000 : 0, drink: 35000, pay: 35000, cash: 90000, wero: 150000}[st.screen]; if (ms) timer = setTimeout(reset, ms); }
 document.addEventListener('pointerdown', () => { if (!st.paid) idle(); }, {passive: true});
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -549,7 +602,42 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+// nobody touching for 4 s: the drinks start turning; any touch stops them
+let stillT = null;
+const touched = () => { document.body.classList.remove('still'); clearTimeout(stillT); stillT = setTimeout(() => document.body.classList.add('still'), 4000); };
+document.addEventListener('pointerdown', touched, {passive: true}); touched();
+
+/* ---------- Christmas: fairy lights along the top, slow snow ---------- */
+function lights() {
+  const W = innerWidth, span = W < 900 ? 210 : 260, n = Math.ceil(W / span) + 1, sag = 46, top = 8, cols = ['#ffd88a', '#ff9d7a', '#ffe9b8', '#b9e08f', '#ffc36b', '#ff8f8f'];
+  let path = '', bulbs = '', k = 0;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * span - 20, x1 = x0 + span;
+    path += `M${x0} ${top}Q${x0 + span / 2} ${top + sag * 2} ${x1} ${top}`;
+    for (let j = 1; j < 5; j++) { const u = j / 5, x = x0 + span * u, y = top + sag * 2 * 2 * u * (1 - u) * .5 + 4;
+      bulbs += `<i class="bulb" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--c:${cols[k % cols.length]};--t:${(2.2 + (k * 7 % 10) / 5).toFixed(1)}s;--dl:${-(k * 0.37 % 3).toFixed(2)}s"></i>`; k++; }
+  }
+  $('#lights').innerHTML = `<svg aria-hidden="true"><path d="${path}" fill="none" stroke="#1d130b" stroke-width="2.2" opacity=".85"/></svg>${bulbs}`;
+}
+const snow = (() => {
+  const cv = $('#snow'), g = cv.getContext('2d'); let W, H, F = [];
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    F = Array.from({length: Math.round(W * H / 16000)}, () => ({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 12 + Math.random() * 26, w: Math.random() * 6.28, o: .35 + Math.random() * .5})); };
+  size(); let last = performance.now();
+  const step = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; g.clearRect(0, 0, W, H);
+    for (const f of F) {
+      if (!calm()) { f.y += f.v * dt; f.w += dt * .8; f.x += Math.sin(f.w) * 10 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } }
+      g.globalAlpha = f.o; g.fillStyle = '#fff6e6'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.29); g.fill();
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  return {size};
+})();
+lights();
+
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { render(); lights(); snow.size(); }, 150); });
 render(); requestAnimationFrame(tick);
 }
 </script>

@@ -57,12 +57,9 @@ img{-webkit-user-drag:none;pointer-events:none;display:block}
 .layer{position:absolute;will-change:transform;transform:translate3d(calc(var(--px)*var(--z,1)*16px),calc(var(--py)*var(--z,1)*9px),0)}
 .in{animation:in .7s var(--out) both;animation-delay:var(--d,0s)}
 @keyframes in{from{opacity:0;translate:0 -26px}}
-.logo{left:max(34px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));width:112px;rotate:-3deg;--z:.4}
+.logo{left:max(34px,env(safe-area-inset-left));top:max(26px,env(safe-area-inset-top));width:112px;--z:.4}
 .logo .print{width:112px;height:112px;overflow:hidden;border-radius:3px;box-shadow:0 0 0 5px var(--paper),0 2px 3px 5px rgba(0,0,0,.25),0 16px 26px -6px rgba(0,0,0,.6)}
 .logo .print img{width:100%;height:100%;object-fit:cover}
-.tape{position:absolute;z-index:2;width:64px;height:22px;background:rgba(232,220,186,.72);box-shadow:0 1px 2px rgba(0,0,0,.18);
-  clip-path:polygon(2% 10%,98% 0,100% 88%,0 100%)}
-.logo .tape{left:24px;top:-14px;rotate:4deg}
 .langs{position:absolute;right:max(30px,env(safe-area-inset-right));top:max(30px,env(safe-area-inset-top));display:flex;gap:4px;z-index:5}
 .langs button{min-width:52px;height:48px;border-radius:12px;font-weight:800;font-size:17px;text-align:center;color:rgba(243,234,214,.55);transition:color .2s,background-color .2s}
 .langs button.on{color:var(--ink);background:var(--paper)}
@@ -76,14 +73,16 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .drink{position:relative;display:flex;flex-direction:column;align-items:center;transition:scale .18s var(--out)}
 .drink:active{scale:.97}
 .glass{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.glass>img{height:100%;width:auto;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.glass>img{height:100%;width:auto;max-width:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+/* stock matcha photo carries a tall straw above the glass */
+.stock-matcha>img{height:128%}
 .glass::after{content:"";position:absolute;left:10%;right:10%;bottom:-12px;height:28px;border-radius:50%;z-index:-1;
   background:radial-gradient(closest-side,rgba(10,3,0,.8),rgba(10,3,0,.3) 60%,transparent)}
-.print2{height:100%;aspect-ratio:3/4;padding:10px 10px 34px;background:#fbf6ea;box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 30px -14px rgba(0,0,0,.7);rotate:-2deg}
+.print2{height:100%;aspect-ratio:3/4;padding:10px 10px 34px;background:#fbf6ea;box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 30px -14px rgba(0,0,0,.7)}
 .print2 img{width:100%;height:100%;object-fit:cover}
 /* folded paper price card in front of each glass */
 .card{position:relative;margin-top:-6px;min-width:200px;padding:12px 18px 14px;background:var(--paper);color:var(--ink);border-radius:3px;text-align:left;
-  box-shadow:inset 0 1px 0 #fff8,inset 0 -3px 0 rgba(0,0,0,.06),0 3px 4px rgba(0,0,0,.25),0 18px 22px -12px rgba(0,0,0,.6);rotate:var(--r,-1.5deg)}
+  box-shadow:inset 0 1px 0 #fff8,inset 0 -3px 0 rgba(0,0,0,.06),0 3px 4px rgba(0,0,0,.25),0 18px 22px -12px rgba(0,0,0,.6)}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(rgba(0,0,0,.08),transparent)}
 .card b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .card .d{font-size:16px;font-weight:500;color:var(--ink2);margin:4px 0 6px}
@@ -92,12 +91,11 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .card .n{position:absolute;right:12px;top:4px;font-family:var(--hand);font-weight:700;font-size:36px;color:var(--red)}
 
 /* order slip pinned to the wall */
-.slip{width:390px;--z:.7;background:var(--paper);color:var(--ink);padding:22px 22px 30px;rotate:1.2deg;
+.slip{width:390px;--z:.7;background:var(--paper);color:var(--ink);padding:22px 22px 30px;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(0 18px 18px rgba(0,0,0,.45));
   -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 7px 0,transparent 6px,#000 6.5px) bottom/14px 10px repeat-x;
   mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 7px 0,transparent 6px,#000 6.5px) bottom/14px 10px repeat-x}
 .slipwrap{position:relative}
-.slipwrap>.tape{left:50%;top:-12px;translate:-50% 0;rotate:-3deg}
 .slip h2{margin:0 0 8px;font-size:22px;font-weight:800;letter-spacing:-.01em}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px;font-family:var(--hand);font-size:25px;line-height:1.05;padding:5px 0;border-bottom:1px dashed rgba(36,22,13,.2)}
 .line>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -128,7 +126,7 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 /* thank-you */
 .thanks{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(24,12,5,.62);opacity:0;pointer-events:none;transition:opacity .35s}
 .thanks.on{opacity:1}
-.thanks div{background:var(--paper);color:var(--ink);padding:36px 56px 40px;text-align:center;rotate:-2deg;box-shadow:0 30px 60px -20px #000;translate:0 30px;transition:translate .6s var(--out)}
+.thanks div{background:var(--paper);color:var(--ink);padding:36px 56px 40px;text-align:center;box-shadow:0 30px 60px -20px #000;translate:0 30px;transition:translate .6s var(--out)}
 .thanks.on div{translate:0 0}
 .thanks b{display:block;font-size:72px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .thanks span{font-family:var(--hand);font-size:36px;color:var(--ink2)}
@@ -233,13 +231,13 @@ function glass(m, h) {
   const [s, l] = byKind(m.kind), src = cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
   if (src) return `<div class="glass" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
   if (photos[m.id]) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
-  return `<div class="glass" style="height:${h}"><img src="img/menu/${m.kind}.webp" alt=""></div>`;
+  return `<div class="glass stock-${m.kind}" style="height:${h}"><img src="img/menu/${m.kind}.webp" alt=""></div>`;
 }
 
 /* ---------- views ---------- */
 const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + mById(c.m).price * c.q, 0) * 100) / 100;
 const land = () => innerWidth > innerHeight;
-const logo = `<div class="layer logo in" data-move="logo"><span class="tape"></span><div class="print"><img src="img/logo-mark.jpg" alt="Sip Society"></div></div>`;
+const logo = `<div class="layer logo in" data-move="logo"><div class="print"><img src="img/logo-mark.jpg" alt="Sip Society"></div></div>`;
 const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button class="${l === lang ? 'on' : ''}" data-act="lang" data-id="${l}" aria-pressed="${l === lang}">${l.toUpperCase()}</button>`).join('')}</div>`;
 const afterLogo = 'left:max(176px,calc(env(safe-area-inset-left) + 176px));top:max(36px,env(safe-area-inset-top))';
 
@@ -247,7 +245,7 @@ function home() {
   const L = land(), hL = L ? '44vh' : '40vh';
   const drink = (k, i) => { const [s, l] = byKind(k);
     return `<button class="drink" data-act="kind" data-id="${k}" aria-label="${esc(NAME[k])}">${glass(l, hL)}
-      <div class="card" style="--r:${i ? 1.8 : -1.6}deg"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
+      <div class="card"><b>${esc(NAME[k])}</b><div class="d">${esc(t(k))}</div>
       <div class="p"><span>${esc(s.size)}</span> ${esc(eur(s.price))}<br><span>${esc(l.size)}</span> ${esc(eur(l.price))}</div></div></button>`; };
   return `${logo}${langs()}
     <div class="layer wallcopy in" data-move="home-head" style="left:max(44px,env(safe-area-inset-left));top:${L ? '28%' : '16%'};max-width:${L ? '40%' : '80%'};--d:.05s">
@@ -256,7 +254,7 @@ function home() {
     <div class="layer stand in" data-move="home-matcha" style="${L ? 'left:72%;bottom:8%' : 'left:53%;bottom:8%'};--d:.25s">${drink('matcha', 1)}</div>`;
 }
 function slip() {
-  return `<div class="slipwrap"><span class="tape"></span><div class="slip"><h2>${esc(t('order'))}</h2>
+  return `<div class="slipwrap"><div class="slip"><h2>${esc(t('order'))}</h2>
     ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m); return `<div class="line"><span>${c.q}× ${esc(m.name)} ${esc(m.size)}</span>
       <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><span class="q">${esc(eur(m.price * c.q))}</span></div>`; }).join('')
       : `<div class="empty">${esc(t('none'))}</div>`}
@@ -268,7 +266,7 @@ function drink() {
   const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 36;
   const n = id => st.cart.filter(c => c.m === id).reduce((a, c) => a + c.q, 0);
   const size = (m, lab, h, r) => `<button class="drink" data-act="add" data-id="${m.id}" aria-label="${esc(lab + ' ' + m.size)}">${glass(m, h + 'vh')}
-    <div class="card" style="--r:${r}deg;min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(m.price))}</div>
+    <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(m.price))}</div>
     ${n(m.id) ? `<span class="n">×${n(m.id)}</span>` : ''}</div></button>`;
   return `${logo}
     <div class="layer wallcopy in" style="${afterLogo}"><h1 style="font-size:clamp(48px,6vw,78px)">${esc(NAME[k])}</h1>
@@ -284,10 +282,10 @@ function pay() {
     <div class="layer wallcopy in" style="${afterLogo}"><p class="lead" style="margin:0 0 8px">${esc(t('how'))}</p><div class="big">${esc(eur(cartTotal()))}</div></div>
     <div class="layer stand in" data-move="pay-cash" style="left:${L ? 13 : 7}%;bottom:8%;--d:.1s"><button class="drink" data-act="method" data-id="cash">
       <div class="glass" style="height:${L ? '30vh' : '24vh'}"><img src="img/cut/cashbox.png" alt=""></div>
-      <div class="card" style="--r:-1.5deg"><b>${esc(t('cash'))}</b><div class="d" style="margin:4px 0 0">${esc(t('cashD'))}</div></div></button></div>
+      <div class="card"><b>${esc(t('cash'))}</b><div class="d" style="margin:4px 0 0">${esc(t('cashD'))}</div></div></button></div>
     <div class="layer stand in" data-move="pay-wero" style="left:${L ? 55 : 52}%;bottom:7%;--d:.18s"><button class="drink" data-act="method" data-id="wero">
       <div class="glass" style="height:${L ? '42vh' : '36vh'}">${qrSign()}</div>
-      <div class="card" style="--r:1.6deg"><b>${esc(t('wero'))}</b><div class="d" style="margin:4px 0 0">${esc(t('weroD'))}</div></div></button></div>`;
+      <div class="card"><b>${esc(t('wero'))}</b><div class="d" style="margin:4px 0 0">${esc(t('weroD'))}</div></div></button></div>`;
 }
 function cash() {
   const L = land();

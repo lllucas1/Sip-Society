@@ -64,8 +64,6 @@ header small{display:flex;align-items:center;gap:8px;color:#ead9bd;font-weight:5
 .more:active{transform:scale(.88) rotate(-8deg)}
 
 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
-@media (orientation:portrait),(max-width:900px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr);gap:10px}.tile img,.tile.big img{height:84px}.tile .pr{font-size:15px;right:6px;top:6px}}
-@media (max-width:600px){.tiles{grid-template-columns:1fr 1fr}}
 .h2{display:flex;align-items:center;gap:10px;margin:0 0 12px 4px;font-size:24px;font-weight:700;color:#fff4de;text-shadow:0 2px 0 rgba(60,30,12,.45),0 8px 22px rgba(0,0,0,.5)}
 .h2 .cnt{min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:var(--red);color:#fff;font-size:18px;display:inline-grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
 .h2 .cnt.bump{animation:pop .6s var(--spring)}
@@ -162,7 +160,7 @@ header small{display:flex;align-items:center;gap:8px;color:#ead9bd;font-weight:5
 table{width:100%;border-collapse:collapse;font-size:16px}
 td,th{padding:8px 6px;border-bottom:1px solid #eadbbd;text-align:left}
 th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.tot td{font-weight:700;border-bottom:0}
 .tag{display:inline-block;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}
 .tag.cash{background:var(--sage)}.tag.wero{background:var(--wero)}.tag.void{background:#e8e0d2;color:#776}.tag.paid{background:var(--green);color:#fff}
@@ -223,6 +221,12 @@ tr.tot td{font-weight:700;border-bottom:0}
   .paper .ph img{width:40px;height:40px}.paper h2{font-size:20px}.sig i{height:40px}.paper .foot{margin-top:10px}.sigs{break-inside:avoid}
 }
 @media (max-width:700px){.paper{padding:22px 18px}.paper .two,.sigs{grid-template-columns:1fr}}
+/* iPad portrait: quick sale (4 small tiles) goes above the order list so it never scrolls away; the header wraps instead of squeezing the takings */
+/* portrait layout sits after the base rules so it actually wins */
+@media (orientation:portrait),(max-width:900px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr);gap:10px}.tile img,.tile.big img{height:84px}.tile .pr{font-size:15px;right:6px;top:6px}}
+@media (max-width:600px){.tiles{grid-template-columns:1fr 1fr}}
+@media (orientation:portrait),(max-width:900px){.grid>[data-move=quick]{order:-1}}
+@media (max-width:860px){header{flex-wrap:wrap}.total{order:3;width:100%}}
 @media (max-width:600px){header{flex-wrap:wrap}.total{order:3;width:100%}.photos{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -269,7 +273,7 @@ const W = {
     s_spent:'Spent on materials', s_toBuy:'Still planned, not bought', s_profit:'Profit (takings − spent)', s_profit2:'Profit if planned items are bought too', s_avg:'Average per drink', s_open:'Orders still unpaid', s_void:'Orders cancelled', s_gen:'Exported',
     orders:'Orders', emptyO:'No orders right now', emptyS:'Orders from the display pop up here with a ding.', quickS:'Someone orders at the stand without the display? Tap their drink.',
     more:'More', which:'Which flavour?', how:'How do they pay?', inBox:'In the cash box now', inBoxS:'€{f} float + cash', drinksN:'{n} drinks', online:'Live', offline:'Offline: will sync', t_sold:'{d} · {p}',
-    cashD:'Take the cash, then tap Paid', weroD:'Look at their phone: <b>sent</b>? Then tap Paid', sales:'Sales', lang:'Français', admin:'Settings'},
+    cashD:'Take the cash, then tap Paid', weroD:'Look at their phone: <b>sent</b>? Then tap Paid', sales:'Sales', lang:'Français', admin:'Settings', close:'Close'},
   fr: {till:'Caisse', sub:'Jour de vente · jeu. 10 déc. · 08:55–13:25', wait:'En attente de paiement', none:'Aucune commande ouverte. Les commandes de l’écran client arrivent ici.',
     paid:'Payé', cancel:'Annuler', sure:'Sûr ?', weroChk:'Vérifie d’abord la notification Wero sur le téléphone', cashChk:'Prends l’argent, puis touche Payé', ago:'il y a {n} min', now:'à l’instant',
     quick:'Vente rapide (sans écran)', cash:'Espèces', wero:'Wero', takings:'Recettes', drinks:'Boissons', box:'La caisse doit contenir', boxS:'{f} € de fond + ventes en espèces',
@@ -283,7 +287,7 @@ const W = {
     s_spent:'Dépenses matériel', s_toBuy:'Encore prévu, pas acheté', s_profit:'Bénéfice (recettes − dépenses)', s_profit2:'Bénéfice si les achats prévus sont faits', s_avg:'Moyenne par boisson', s_open:'Commandes encore impayées', s_void:'Commandes annulées', s_gen:'Exporté le',
     orders:'Commandes', emptyO:'Aucune commande pour l’instant', emptyS:'Les commandes de l’écran arrivent ici avec un ding.', quickS:'Quelqu’un commande au stand sans l’écran ? Touche sa boisson.',
     more:'Plus', which:'Quel parfum ?', how:'Comment il paie ?', inBox:'Dans la caisse maintenant', inBoxS:'{f} € de fond + espèces', drinksN:'{n} boissons', online:'En ligne', offline:'Hors ligne : ça se synchronise', t_sold:'{d} · {p}',
-    cashD:'Prends l’argent, puis touche Payé', weroD:'Regarde son téléphone : <b>envoyé</b> ? Puis touche Payé', sales:'Ventes', lang:'English', admin:'Réglages'}
+    cashD:'Prends l’argent, puis touche Payé', weroD:'Regarde son téléphone : <b>envoyé</b> ? Puis touche Payé', sales:'Ventes', lang:'English', admin:'Réglages', close:'Fermer'}
 };
 let lang = ls.get('sip-tlang', ls.get('sip-lang', 'en') === 'fr' ? 'fr' : 'en');
 const t = (k, v = {}) => String(W[lang][k] ?? W.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');

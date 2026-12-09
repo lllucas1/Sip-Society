@@ -25,9 +25,9 @@ window.SipMove = function (opts) {
   }, true);
   root.addEventListener('pointermove', e => {
     if (!drag) return;
-    const {l} = drag;
+    const {l} = drag, k = root.getBoundingClientRect().width / (root.offsetWidth || 1) || 1; // the stage may be scaled
     if (drag.size) l.s = Math.max(.4, Math.min(2.5, drag.s0 * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0));
-    else { l.x = Math.round(drag.x0 + e.clientX - drag.sx); l.y = Math.round(drag.y0 + e.clientY - drag.sy); }
+    else { l.x = Math.round(drag.x0 + (e.clientX - drag.sx) / k); l.y = Math.round(drag.y0 + (e.clientY - drag.sy) / k); }
     drag.el.style.translate = `${l.x || 0}px ${l.y || 0}px`; drag.el.style.scale = String(l.s || 1);
   }, true);
   const end = () => { if (!drag) return; drag = null; save(layout); };

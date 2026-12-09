@@ -307,7 +307,7 @@ function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('o
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // a drink picture: the team's cut-out of that size (or the other size), else the stand-in cut-out
-const pic = id => { const m = mById(id), o = MENU.find(x => x.kind === m.kind && x.id !== id); return S.cuts[id] || (o && S.cuts[o.id]) || `img/menu/${m.kind || 'tea'}.webp`; };
+const pic = (id, f) => { const m = mById(id), o = MENU.find(x => x.kind === m.kind && x.id !== id); return S.cuts[id] || (o && S.cuts[o.id]) || sipPhoto(m.kind, f); };
 const seen = new Set(); let firstPaint = true, lastTake = null, lastOpen = 0;
 let known = null;
 function chime() { // soft two-note ding when a new order arrives
@@ -349,7 +349,7 @@ function render() {
   const ticket = o => { const fresh = !seen.has(o.id) && !firstPaint; seen.add(o.id);
     return `<article class="tk ${o.pay}${fresh ? ' new' : ''}${ui.leaving[o.id] ? ' ' + ui.leaving[o.id] : ''}" data-oid="${o.id}">${fresh ? '<span class="glow"></span>' : ''}
     <div class="tk-top"><span class="pm ${o.pay}">${o.pay === 'wero' ? '📱' : '💶'} ${esc(t(o.pay))}</span><span>#${esc(o.n)} · ${esc(mins(o.at))}</span></div>
-    <ul>${(o.items || []).map(c => { const m = mById(c.m); return `<li><img class="th" src="${esc(pic(c.m))}" alt=""><span class="q">${c.q}×</span><span>${esc(m.name)} ${c.f ? `<em>${esc(M.fname(m.kind, c.f, lang))}</em>` : ''} ${esc(m.size)}${c.lf ? `<small>${esc(t('lfS'))}</small>` : ''}</span></li>`; }).join('')}</ul>
+    <ul>${(o.items || []).map(c => { const m = mById(c.m); return `<li><img class="th" src="${esc(pic(c.m, c.f))}" alt=""><span class="q">${c.q}×</span><span>${esc(m.name)} ${c.f ? `<em>${esc(M.fname(m.kind, c.f, lang))}</em>` : ''} ${esc(m.size)}${c.lf ? `<small>${esc(t('lfS'))}</small>` : ''}</span></li>`; }).join('')}</ul>
     <p class="hint">${o.pay === 'wero' ? t('weroD') : esc(t('cashD'))}</p>
     <div class="acts"><button class="go" data-act="paid" data-id="${o.id}">✓ ${esc(t('paid'))} · ${esc(eur(o.total))}</button>
       <button class="nope ${ui.arm === 'v' + o.id ? 'arm' : ''}" data-act="void" data-id="${o.id}">${esc(ui.arm === 'v' + o.id ? t('sure') : t('cancel'))}</button></div></article>`; };
@@ -380,7 +380,7 @@ function render() {
 function sheetHtml(fresh) {
   const m = mById(ui.sheet), fl = M.fl[m.kind] || [], f = qf(m.kind), lf = M.hasLf(m.kind) && ui.lf, p = M.unit(m.id, f, lf);
   return `<div class="veil${fresh ? ' fresh' : ''}" data-act="close"><div class="sheet" data-stop="1"><button class="x" data-act="close" aria-label="${esc(t('close') || '✕')}">✕</button>
-    <h3><img src="${esc(pic(m.id))}" alt="">${esc(m.name)} ${esc(m.size)}</h3>
+    <h3><img src="${esc(pic(m.id, f))}" alt="">${esc(m.name)} ${esc(m.size)}</h3>
     ${fl.length > 1 ? `<div class="lbl">${esc(t('which'))}</div><div class="chips">${fl.map(x => `<button class="chip ${x.id === f ? 'on' : ''}" data-act="qfl" data-k="${m.kind}" data-id="${esc(x.id)}">${esc(x[lang] || x.en)}${x.add ? ` +${esc(eur(x.add))}` : ''}</button>`).join('')}</div>` : ''}
     ${M.hasLf(m.kind) ? `<div class="chips" style="margin-top:10px"><button class="chip ${lf ? 'on' : ''}" data-act="qlf">🥛 ${esc(t('lf'))}${M.lf.add ? ` +${esc(eur(M.lf.add))}` : ''}</button></div>` : ''}
     <div class="lbl">${esc(t('how'))}</div>

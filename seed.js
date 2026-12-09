@@ -24,6 +24,11 @@ window.SIP_FLAVOURS = {
   tea:    [{id:'peach', fr:'Pêche', en:'Peach', de:'Pfirsich', add:0}, {id:'lemon', fr:'Citron', en:'Lemon', de:'Zitrone', add:0}, {id:'hibiscus', fr:'Hibiscus', en:'Hibiscus', de:'Hibiskus', add:0}],
   matcha: [{id:'classic', fr:'Classique', en:'Classic', de:'Klassisch', add:0}, {id:'strawberry', fr:'Fraise', en:'Strawberry', de:'Erdbeere', add:0}]
 };
+// Stand-in drink photos, one per default flavour (credits in README). A flavour added later in the Desk
+// gets its kind's first photo until the team uploads their own cut-out in the till.
+window.SIP_PHOTOS = {tea: ['peach', 'lemon', 'hibiscus'], matcha: ['classic', 'strawberry']};
+window.sipPhoto = (kind, f) => { const l = window.SIP_PHOTOS[kind] || window.SIP_PHOTOS.tea;
+  return `img/menu/${kind in window.SIP_PHOTOS ? kind : 'tea'}-${l.includes(f) ? f : l[0]}.webp`; };
 // lactose-free milk, only for drinks with milk
 window.SIP_LF = {kinds:['matcha'], add:0};
 // One menu for every page: sizes with prices, flavours per kind, the lactose-free option, and the price of a drink.

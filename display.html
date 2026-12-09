@@ -13,14 +13,14 @@
 <title>Sip Society</title>
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="icon" href="img/favicon.png" type="image/png">
-<link rel="preload" as="image" href="img/menu/tea.webp">
-<link rel="preload" as="image" href="img/menu/matcha.webp">
+<link rel="preload" as="image" href="img/menu/tea-peach.webp">
+<link rel="preload" as="image" href="img/menu/matcha-classic.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* The screen is a real place: a photographed Christmas room (blurred like a shallow-focus shot) behind a real
-   wooden table, with the real drinks standing on it as turning 3D cups (cups.js).
-   Photos: room by Vitaly Gariev, table wood by Jon Moore, both Unsplash (free licence). */
+   wooden table, with real photographed drinks (background removed) standing on it, one photo per flavour.
+   Photos: room by Vitaly Gariev, table wood by Jon Moore (Unsplash); drink credits in README. */
 :root{
   --wall:#2e1d12;--check:rgba(158,114,76,.24);--paper:#f0e4c9;--paper2:#e6d5b2;--ink:#24160d;--ink2:#5b3b24;
   --cream:#f3ead6;--wero:#fff48d;--red:#a8322b;--green:#3f5a36;--sage:#8fae7e;--pink:#f2c4c4;--amber:#d88a2c;
@@ -79,12 +79,14 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .drink{position:relative;display:flex;flex-direction:column;align-items:center;transition:scale .18s var(--out)}
 .drink:active{scale:.97}
 .glass{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.glass>img,.glass>canvas{height:100%;width:auto;max-width:none;display:block}
-.glass>img{filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
-.glass>img[data-cup]{display:none}
-/* stock matcha photo carries a tall straw above the glass */
-.stock-matcha>img,.stock-matcha>canvas{height:128%}
-.stock-tea>img,.stock-tea>canvas{height:92%}
+.glass>img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+/* home: the flavours take turns, cross-fading in place */
+.glass.rot{aspect-ratio:.72}
+.glass.rot>img{position:absolute;bottom:0;left:50%;translate:-50% 0;opacity:0;scale:.94;transform-origin:50% 100%;transition:opacity 1s ease,scale 1.2s var(--out)}
+.glass.rot>img.on{opacity:1;scale:1}
+/* drink screen: a new flavour's photo settles in */
+.glass>img.swap{animation:swap .6s var(--out)}
+@keyframes swap{from{opacity:0;scale:.9;translate:0 14px}to{opacity:1;scale:1;translate:0 0}}
 .glass::after{content:"";position:absolute;left:10%;right:10%;bottom:-12px;height:28px;border-radius:50%;z-index:-1;
   background:radial-gradient(closest-side,rgba(10,3,0,.8),rgba(10,3,0,.3) 60%,transparent)}
 .print2{height:100%;aspect-ratio:3/4;padding:10px 10px 34px;background:#fbf6ea;box-shadow:0 2px 3px rgba(0,0,0,.3),0 20px 30px -14px rgba(0,0,0,.7)}
@@ -250,7 +252,7 @@ h1{line-height:.98;font-size:clamp(50px,6.6vw,88px)}
 .waitline{font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .steps li{font-weight:500}
 .steps li::before{font-weight:700}
-/* while nobody touches the screen the cups turn all the way round (cups.js) and float a little */
+/* while nobody touches the screen the drinks float a little */
 body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:var(--td,0s)}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
 /* leaving screen fades and sinks away under the new one */
@@ -310,7 +312,6 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 <script src="config.js"></script>
 <script src="seed.js"></script>
 <script src="movable.js"></script>
-<script type="module" src="cups.js"></script>
 <script>
 {
 'use strict';
@@ -375,15 +376,31 @@ if (KEY && window.SIP_FIREBASE) {
     Object.keys(st.fl).forEach(k => { if (!M.flavour(k, st.fl[k])) delete st.fl[k]; }); if (quiet()) render(); });
 }
 
-// the drink picture: the team's cut-out for this size (or the other size), else their photo as a print, else the stand-in cut-out
-function glass(m, h) {
+// the drink picture: the team's cut-out for this size (or the other size), else their photo as a print,
+// else the stand-in photo of the flavour f; without f (home) every flavour's photo takes a turn
+let swapFl = null; // set when the picked flavour changes, so only then the new photo animates in
+function glass(m, h, f) {
   const [s, l] = byKind(m.kind), src = cuts[m.id] || cuts[m.id === s.id ? l.id : s.id];
-  h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks turn out of step with each other
+  h += `;--td:${-(m.kind === 'matcha' ? 3.5 : 0) - (m.id === s.id ? 1.7 : 0)}s`; // drinks float out of step with each other
   if (src) return `<div class="glass" style="height:${h}"><img src="${esc(src)}" alt=""></div>`;
   if (photos[m.id]) return `<div class="glass" style="height:${h}"><div class="print2"><img src="${esc(photos[m.id])}" alt=""></div></div>`;
-  return `<div class="glass stock-${m.kind}" style="height:${h}"><img src="img/menu/${m.kind}.webp" alt=""></div>`;
+  if (f) return `<div class="glass" style="height:${h}"><img class="${swapFl === m.kind ? 'swap' : ''}" src="${esc(sipPhoto(m.kind, f))}" alt=""></div>`;
+  const fls = [...new Set((M.fl[m.kind] || []).map(x => sipPhoto(m.kind, x.id)))];
+  if (!fls.length) fls.push(sipPhoto(m.kind));
+  return `<div class="glass${fls.length > 1 ? ' rot' : ''}" style="height:${h}">${fls.map((p, i) => `<img class="${i === rotAt(m.kind, fls.length) ? 'on' : ''}" src="${esc(p)}" alt="">`).join('')}</div>`;
 }
-const cupSrc = k => { const [s, l] = byKind(k); return cuts[l.id] || cuts[s.id] || `img/menu/${k}.webp`; };
+// home rotation: tea and matcha change in turn every few seconds, without a re-render
+const rot = {tea: 0, matcha: 0}; let rotTick = 0;
+const rotAt = (k, n) => (rot[k] || 0) % n;
+setInterval(() => {
+  if (st.screen !== 'home' || document.hidden) return;
+  const k = rotTick++ % 2 ? 'matcha' : 'tea'; rot[k] = (rot[k] || 0) + 1;
+  document.querySelectorAll(`[data-act=kind][data-id="${k}"] .glass.rot`).forEach(g => { const im = g.children; [...im].forEach((e, i) => e.classList.toggle('on', i === rot[k] % im.length)); });
+}, 2600);
+// thanks screen: the flavour that was just ordered, else the one on show
+const cupSrc = k => { const [s, l] = byKind(k), c = (st.order && st.order.items || st.cart).find(x => (mById(x.m) || {}).kind === k);
+  const fls = (M.fl[k] || []).map(x => x.id);
+  return cuts[l.id] || cuts[s.id] || sipPhoto(k, c && c.f || fls[(rot[k] || 0) % (fls.length || 1)]); };
 
 /* ---------- views ---------- */
 const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + c.p * c.q, 0) * 100) / 100;
@@ -425,7 +442,7 @@ function drink() {
   const plus = v => v > 0 ? ` <i>+${esc(eur(v))}</i>` : '';
   const chips = fls.length > 1 || M.hasLf(k) ? `<div class="fls">${fls.length > 1 ? fls.map(x => `<button class="chip${x.id === f ? ' on' : ''}" data-act="fl" data-id="${esc(x.id)}" aria-pressed="${x.id === f}">${esc(x[lang] || x.en)}${plus(x.add)}</button>`).join('') : ''}
     ${M.hasLf(k) ? `<button class="chip lf${st.lf ? ' on' : ''}" data-act="lf" aria-pressed="${st.lf}">${esc(t('lf'))}${plus(M.lf.add)}</button>` : ''}</div>` : '';
-  const size = (m, lab, h, r) => `<button class="drink" data-act="add" data-id="${m.id}" aria-label="${esc(lab + ' ' + m.size)}">${glass(m, h + 'vh')}
+  const size = (m, lab, h, r) => `<button class="drink" data-act="add" data-id="${m.id}" aria-label="${esc(lab + ' ' + m.size)}">${glass(m, h + 'vh', f)}
     <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(M.unit(m.id, f, st.lf)))}</div>
     ${n(m.id) ? `<span class="n">×${n(m.id)}</span>` : ''}</div></button>`;
   return `${logo}
@@ -476,11 +493,10 @@ function render() {
   const old = animate && $('#app .view');
   if (old && !calm()) { const ghost = old.cloneNode(true); ghost.classList.add('out'); ghost.querySelectorAll('.in').forEach(e => e.classList.remove('in'));
     $('#app').after(ghost); ghost.style.position = 'absolute'; ghost.style.zIndex = '3';
-    const oc = old.querySelectorAll('canvas.cup3d'); ghost.querySelectorAll('canvas.cup3d').forEach((c, i) => { try { c.getContext('2d').drawImage(oc[i], 0, 0); } catch {} });
     ghost.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(30px) scale(.95)'}], {duration: 460, easing: 'cubic-bezier(.4,0,.2,1)'}).onfinish = () => ghost.remove(); }
   $('#app').innerHTML = `<div class="view">${KEY ? VIEWS[st.screen]() : `${logo}<div class="layer wallcopy" style="left:44px;top:34%"><h1>Sip Society</h1><p class="lead">${esc(t('unset'))}</p></div>`}</div>`;
   if (!animate) document.querySelectorAll('#app .in').forEach(e => e.classList.remove('in'));
-  if (window.SipCups) SipCups.sync(); // the 3D cups take the photos' place straight away
+  swapFl = null;
   // back / cancel live outside the scene so nothing can cover them
   let bk = KEY && !st.paid && BACK[st.screen]; if (typeof bk === 'function') bk = bk();
   const ui = (bk ? `<button class="back" data-act="${bk[0]}">${esc(t(bk[1]))}</button>` : '')
@@ -507,7 +523,7 @@ async function placeOrder(method) {
   try {
     // each line keeps the price it was added at, so a menu change mid-order can't change what the customer pays
     const ref = root.child('orders').push(), items = st.cart.map(c => ({m: c.m, q: c.q, p: c.p, f: c.f || null, lf: c.lf || null})), total = cartTotal();
-    const o = {id: ref.key, total, written: false};
+    const o = {id: ref.key, total, written: false, items};
     st.order = o; st.paid = false; go(method);
     const n = await nextNo();
     if (st.order !== o) return; // cancelled before it was written: nothing reaches the till
@@ -532,13 +548,13 @@ document.addEventListener('click', e => {
     case 'kind': st.kind = id; go('drink'); break;
     case 'add': {
       const m = mById(id), f = pickedFl(m.kind), lf = M.hasLf(m.kind) && st.lf;
-      const vis = b.querySelector('.glass>canvas') || b.querySelector('.glass>img'), from = vis && vis.getBoundingClientRect(), c = st.cart.find(x => x.m === id && x.f === f && !!x.lf === lf);
+      const vis = b.querySelector('.glass>img'), from = vis && vis.getBoundingClientRect(), c = st.cart.find(x => x.m === id && x.f === f && !!x.lf === lf);
       if (c && c.q >= 9) { shake(b); break; }
       // the flying copy is the cup exactly as it looks right now
-      let fly = null; if (vis) { if (vis.tagName === 'CANVAS') { fly = document.createElement('canvas'); fly.width = vis.width; fly.height = vis.height; fly.getContext('2d').drawImage(vis, 0, 0); } else { fly = document.createElement('img'); fly.src = vis.currentSrc || vis.src; } }
+      let fly = null; if (vis) { fly = document.createElement('img'); fly.src = vis.currentSrc || vis.src; }
       const was = cartTotal(); if (c) c.q++; else st.cart.push({m: id, f, lf, q: 1, p: M.unit(id, f, lf)});
       render(); addFx(id, fly, from, !c, was, st.cart.indexOf(c || st.cart[st.cart.length - 1])); break; }
-    case 'fl': st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
+    case 'fl': if (st.fl[st.kind] !== id) swapFl = st.kind; st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
     case 'lf': st.lf = !st.lf; render(); pickFx('[data-act=lf]'); break;
     case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
     case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
@@ -578,7 +594,7 @@ function addFx(id, fly, from, fresh, was, idx) {
   const slow = !calm() && fly && from && from.width && line;
   const go = $('.slip .go');
   if (slow) { if (fresh) line.style.opacity = '0'; if (tot) tot.textContent = eur(was); if (go) { if (first) go.style.opacity = '0'; else go.textContent = t('pay', {t: eur(was)}); } }
-  ani(btn && (btn.querySelector('.glass>canvas') || btn.querySelector('.glass>img')), [{transform: 'scale(1,1)'}, {transform: 'scale(1.1,.88)', offset: .25}, {transform: 'scale(.95,1.07) translateY(-10px)', offset: .55}, {transform: 'scale(1,1)'}], {duration: 620, easing: 'ease-in-out'});
+  ani(btn && btn.querySelector('.glass>img'), [{transform: 'scale(1,1)'}, {transform: 'scale(1.1,.88)', offset: .25}, {transform: 'scale(.95,1.07) translateY(-10px)', offset: .55}, {transform: 'scale(1,1)'}], {duration: 620, easing: 'ease-in-out'});
   ani(btn && btn.querySelector('.n'), [{transform: 'scale(.4)', opacity: 0}, {transform: 'scale(1.08)', opacity: 1, offset: .6}, {transform: 'scale(1)', opacity: 1}], {duration: 480, easing: 'cubic-bezier(.3,.7,.4,1)'});
   // the first drink brings the sign down on its ropes
   if (first && sw && !calm()) ani(sw, [{transform: 'translateY(-75vh)'}, {transform: 'translateY(0)'}], {duration: 760, easing: 'cubic-bezier(.22,1,.36,1)'});

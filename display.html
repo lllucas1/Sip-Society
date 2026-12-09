@@ -118,6 +118,16 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .go:active{scale:.97}
 .link{display:block;width:100%;min-height:52px;margin-top:6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(91,59,36,.35);border-radius:12px;font-weight:800;font-size:18px;color:var(--ink2);text-align:center}
 
+/* flavour chips: frosted on the wall, the picked one lights up cream */
+.fls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chip{min-height:56px;padding:0 22px;border-radius:30px;display:inline-flex;align-items:center;gap:6px;font-size:20px;font-weight:600;color:var(--cream);
+  background:rgba(36,22,13,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1.5px rgba(243,234,214,.3);transition:background-color .25s,color .25s,box-shadow .25s,scale .15s var(--out)}
+.chip i{font-style:normal;font-size:16px;opacity:.75}
+.chip.on{background:var(--cream);color:var(--ink);box-shadow:0 1px 0 #fff9 inset,0 8px 18px -8px rgba(0,0,0,.6)}
+.chip.lf.on{background:linear-gradient(#a9c79a,#8fae7e);color:#1d2b17}
+.chip:active{scale:.96}
+.line>span:first-child b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.line>span:first-child small{display:block;font-size:14px;font-weight:500;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
 /* pay */
 .big{font-weight:800;font-size:clamp(86px,12vw,150px);letter-spacing:-.05em;line-height:.85;font-variant-numeric:tabular-nums}
 .sign{height:100%;background:var(--wero);padding:10px;border-radius:6px;box-shadow:0 3px 4px rgba(0,0,0,.3),0 24px 30px -14px rgba(0,0,0,.75)}
@@ -273,29 +283,30 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 <script>
 {
 'use strict';
-const MENU = window.SIP_MENU;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+// the menu (prices, flavours) comes from the team database, so a change in the team app shows here at once
+let M = window.SipMenu(ls.get('sip-menu', null)), MENU = M.sizes;
 
 /* ---------- words (customers: FR / EN / DE) ---------- */
 const W = {
-  fr: {head:'Qu’est‑ce que tu bois ?', tap:'Touche une boisson pour commander.', tea:'Thé glacé, bien frais', matcha:'Matcha glacé au lait',
+  fr: {flav:'Parfum', lf:'Sans lactose', pickF:'Choisis ton parfum, puis touche un verre.', lfS:'sans lactose', head:'Qu’est‑ce que tu bois ?', tap:'Touche une boisson pour commander.', tea:'Thé glacé, bien frais', matcha:'Matcha glacé au lait',
     small:'Petit', large:'Grand', sizeQ:'Quelle taille ?', sizeL:'Touche un verre pour l’ajouter.', order:'Ta commande', none:'Rien pour l’instant.',
     total:'Total', pay:'Payer {t}', more:'Ajouter une autre boisson', back:'Retour', cancel:'Annuler', how:'Comment tu paies ?',
     cash:'Espèces', cashTop:'Paie en espèces', cashD:'à la personne du stand', wero:'Wero', weroD:'avec ton téléphone',
     cashH:'Paie {t} à la personne du stand.', cashP:'Ta boisson arrive tout de suite.', weroH:'Envoie {t} avec Wero',
     steps:['Ouvre Wero ou ton app bancaire.', 'Scanne le code et envoie {t}.', 'Montre l’écran «\u00a0envoyé\u00a0» à la personne du stand.'],
     done:'Terminé', clear:'Vider', drinks:'boisson|boissons', waiting:'La personne du stand confirme ton paiement…', thanks:'Merci !', merry:'Joyeux Noël', noQR:'Le code Wero n’est pas encore chargé. Demande à la personne du stand.', unset:'Cet écran n’est pas encore configuré.'},
-  en: {head:'What are you drinking?', tap:'Tap a drink to order.', tea:'Iced tea, nice and cold', matcha:'Iced matcha with milk',
+  en: {flav:'Flavour', lf:'Lactose-free', pickF:'Pick a flavour, then tap a glass.', lfS:'lactose-free', head:'What are you drinking?', tap:'Tap a drink to order.', tea:'Iced tea, nice and cold', matcha:'Iced matcha with milk',
     small:'Small', large:'Large', sizeQ:'Which size?', sizeL:'Tap a glass to add it.', order:'Your order', none:'Nothing yet.',
     total:'Total', pay:'Pay {t}', more:'Add another drink', back:'Back', cancel:'Cancel', how:'How are you paying?',
     cash:'Cash', cashTop:'Pay in cash', cashD:'to the person at the stand', wero:'Wero', weroD:'with your phone',
     cashH:'Pay {t} to the person at the stand.', cashP:'Your drink is coming right up.', weroH:'Send {t} with Wero',
     steps:['Open Wero or your banking app.', 'Scan the code and send {t}.', 'Show the “sent” screen to the person at the stand.'],
     done:'Done', clear:'Clear', drinks:'drink|drinks', waiting:'The stand will confirm your payment…', thanks:'Thank you!', merry:'Merry Christmas', noQR:'The Wero code hasn’t loaded yet. Ask the person at the stand.', unset:'This screen isn’t set up yet.'},
-  de: {head:'Was trinkst du?', tap:'Tippe auf ein Getränk.', tea:'Eistee, schön kalt', matcha:'Eis-Matcha mit Milch',
+  de: {flav:'Sorte', lf:'Laktosefrei', pickF:'Wähl deine Sorte, dann tippe auf ein Glas.', lfS:'laktosefrei', head:'Was trinkst du?', tap:'Tippe auf ein Getränk.', tea:'Eistee, schön kalt', matcha:'Eis-Matcha mit Milch',
     small:'Klein', large:'Groß', sizeQ:'Welche Größe?', sizeL:'Tippe auf ein Glas.', order:'Deine Bestellung', none:'Noch nichts.',
     total:'Summe', pay:'{t} bezahlen', more:'Noch ein Getränk', back:'Zurück', cancel:'Abbrechen', how:'Wie bezahlst du?',
     cash:'Bar', cashTop:'Bar bezahlen', cashD:'bei der Person am Stand', wero:'Wero', weroD:'mit deinem Handy',
@@ -316,7 +327,8 @@ const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
 if (hashKey) ls.set('sip-key', hashKey);
 const KEY = hashKey || ls.get('sip-key', null);
 let root = null, wero = ls.get('sip-wero', null), photos = ls.get('sip-photos', {}), cuts = ls.get('sip-cuts', {});
-const st = {screen: 'home', kind: null, cart: [], order: null, paid: false};
+const st = {screen: 'home', kind: null, cart: [], order: null, paid: false, fl: {}, lf: false};
+const pickedFl = k => st.fl[k] || (M.fl[k] && M.fl[k][0] ? M.fl[k][0].id : null);
 const quiet = () => st.screen === 'home' || st.screen === 'drink';
 if (KEY && window.SIP_FIREBASE) {
   firebase.initializeApp(window.SIP_FIREBASE);
@@ -327,6 +339,9 @@ if (KEY && window.SIP_FIREBASE) {
   root.child('items/wero/img').on('value', s => { const v = s.val(); if (v && String(v).startsWith('data:image/')) { wero = v; ls.set('sip-wero', v); if (st.screen === 'wero' || st.screen === 'pay') render(); } });
   root.child('display/photos').on('value', s => { photos = s.val() || {}; ls.set('sip-photos', photos); if (quiet()) render(); });
   root.child('display/cuts').on('value', s => { cuts = s.val() || {}; ls.set('sip-cuts', cuts); if (quiet()) render(); });
+  root.child('menu').on('value', s => { ls.set('sip-menu', s.val()); M = window.SipMenu(s.val()); MENU = M.sizes;
+    // a flavour that was removed can't stay picked
+    Object.keys(st.fl).forEach(k => { if (!M.flavour(k, st.fl[k])) delete st.fl[k]; }); if (quiet()) render(); });
 }
 
 // the drink picture: the team's cut-out for this size (or the other size), else their photo as a print, else the stand-in cut-out
@@ -340,7 +355,7 @@ function glass(m, h) {
 const cupSrc = k => { const [s, l] = byKind(k); return cuts[l.id] || cuts[s.id] || `img/menu/${k}.webp`; };
 
 /* ---------- views ---------- */
-const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + mById(c.m).price * c.q, 0) * 100) / 100;
+const cartTotal = () => Math.round(st.cart.reduce((s, c) => s + c.p * c.q, 0) * 100) / 100;
 const land = () => innerWidth > innerHeight;
 const logo = `<div class="layer logo in" data-move="logo"><div class="hang"><svg viewBox="0 0 136 34" aria-hidden="true"><path d="M16 36 68 5 120 36" fill="none" stroke="#d8bd8a" stroke-width="2.4" stroke-linecap="round"/><circle cx="68" cy="5" r="4.5" fill="#6b4c2a"/><circle cx="66.6" cy="3.6" r="1.4" fill="#c9a06a"/></svg><div class="print"><img src="img/logo-mark.jpg" alt="Sip Society"></div></div></div>`;
 const langs = () => `<div class="langs">${['fr', 'en', 'de'].map(l => `<button class="${l === lang ? 'on' : ''}" data-act="lang" data-id="${l}" aria-pressed="${l === lang}">${l.toUpperCase()}</button>`).join('')}</div>`;
@@ -365,8 +380,8 @@ function basket() {
 }
 function slip() {
   return `<div class="slipwrap"><div class="swing"><i class="rope l"></i><i class="rope r"></i><div class="slip"><h2>${esc(t('order'))}</h2>
-    ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m); return `<div class="line"><span>${c.q}× ${esc(m.name)} ${esc(m.size)}</span>
-      <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><span class="q">${esc(eur(m.price * c.q))}</span></div>`; }).join('')
+    ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m) || {}; return `<div class="line"><span><b>${c.q}× ${esc(c.f ? M.fname(m.kind, c.f, lang) : NAME[m.kind] || '')}</b><small>${esc(NAME[m.kind] || '')} ${esc(m.size || '')}${c.lf ? ' · ' + esc(t('lfS')) : ''}</small></span>
+      <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><span class="q">${esc(eur(c.p * c.q))}</span></div>`; }).join('')
       : `<div class="empty">${esc(t('none'))}</div>`}
     ${st.cart.length ? `<div class="tot"><span>${esc(t('total'))}</span><b>${esc(eur(cartTotal()))}</b></div>` : ''}
     ${st.cart.length ? `<button class="go" data-act="topay">${esc(t('pay', {t: eur(cartTotal())}))}</button>
@@ -374,16 +389,20 @@ function slip() {
 }
 function drink() {
   const k = st.kind, [s, l] = byKind(k), L = land(), H = L ? 46 : 26; // portrait: the slip sits above the glasses
-  const n = id => st.cart.filter(c => c.m === id).reduce((a, c) => a + c.q, 0);
+  const n = id => st.cart.filter(c => c.m === id).reduce((a, c) => a + c.q, 0), f = pickedFl(k), fls = M.fl[k] || [];
+  // flavour chips (and lactose-free for milk drinks): picked first, then a tap on a glass adds that drink
+  const plus = v => v > 0 ? ` <i>+${esc(eur(v))}</i>` : '';
+  const chips = fls.length > 1 || M.hasLf(k) ? `<div class="fls">${fls.length > 1 ? fls.map(x => `<button class="chip${x.id === f ? ' on' : ''}" data-act="fl" data-id="${esc(x.id)}" aria-pressed="${x.id === f}">${esc(x[lang] || x.en)}${plus(x.add)}</button>`).join('') : ''}
+    ${M.hasLf(k) ? `<button class="chip lf${st.lf ? ' on' : ''}" data-act="lf" aria-pressed="${st.lf}">${esc(t('lf'))}${plus(M.lf.add)}</button>` : ''}</div>` : '';
   const size = (m, lab, h, r) => `<button class="drink" data-act="add" data-id="${m.id}" aria-label="${esc(lab + ' ' + m.size)}">${glass(m, h + 'vh')}
-    <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(m.price))}</div>
+    <div class="card" style="min-width:170px"><b>${esc(lab)}</b><div class="p"><span>${esc(m.size)}</span> ${esc(eur(M.unit(m.id, f, st.lf)))}</div>
     ${n(m.id) ? `<span class="n">×${n(m.id)}</span>` : ''}</div></button>`;
   return `${logo}
     <div class="layer wallcopy in" style="${afterLogo};max-width:${L ? 'calc(100% - 700px)' : 'calc(100% - 230px)'}"><h1 style="font-size:clamp(48px,6vw,78px)">${esc(NAME[k])}</h1>
-      <p class="lead" style="margin-top:8px">${esc(t('sizeQ'))} ${esc(t('sizeL'))}</p></div>
+      <p class="lead" style="margin-top:8px">${chips ? esc(t('pickF')) : esc(t('sizeQ')) + ' ' + esc(t('sizeL'))}</p>${chips}</div>
     <div class="layer stand in" data-move="drink-s" style="left:${L ? 7 : 6}%;bottom:7%;--d:.1s">${size(s, t('small'), Math.round(H * .78), -1.4)}</div>
     <div class="layer stand in" data-move="drink-l" style="left:${L ? 30 : 40}%;bottom:7%;--d:.18s">${size(l, t('large'), H, 1.6)}</div>
-    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : 'right:7%;top:14%'};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
+    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : `right:7%;top:${chips ? 'max(300px,25%)' : '14%'}`};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
 }
 const qrSign = () => wero ? `<div class="sign"><img src="${esc(wero)}" alt="Wero QR"></div>` : `<div class="sign"><div class="wait">${esc(t('noQR'))}</div></div>`;
 function pay() {
@@ -440,7 +459,7 @@ function render() {
   mv.apply();
 }
 function go(s) { st.screen = s; render(); idle(); }
-function reset() { if (orderOff) orderOff(); orderOff = null; st.cart = []; st.kind = null; st.order = null; st.paid = false; $('#thanks').classList.remove('on'); go('home'); }
+function reset() { if (orderOff) orderOff(); orderOff = null; st.cart = []; st.kind = null; st.order = null; st.paid = false; st.fl = {}; st.lf = false; $('#thanks').classList.remove('on'); go('home'); }
 
 // order numbers are for the team's till only; customers never see them
 // shortcut: offline falls back to this iPad's own counter (+500 so it can't clash), fine for one morning
@@ -455,7 +474,8 @@ let placing = false, orderOff = null, timer = null;
 async function placeOrder(method) {
   if (placing || !root || !st.cart.length) return; placing = true;
   try {
-    const ref = root.child('orders').push(), items = st.cart.map(c => ({m: c.m, q: c.q})), total = cartTotal();
+    // each line keeps the price it was added at, so a menu change mid-order can't change what the customer pays
+    const ref = root.child('orders').push(), items = st.cart.map(c => ({m: c.m, q: c.q, p: c.p, f: c.f || null, lf: c.lf || null})), total = cartTotal();
     const o = {id: ref.key, total, written: false};
     st.order = o; st.paid = false; go(method);
     const n = await nextNo();
@@ -480,12 +500,15 @@ document.addEventListener('click', e => {
     case 'lang': lang = id; ls.set('sip-dlang', id); document.documentElement.lang = id; render(); break;
     case 'kind': st.kind = id; go('drink'); break;
     case 'add': {
-      const vis = b.querySelector('.glass>canvas') || b.querySelector('.glass>img'), from = vis && vis.getBoundingClientRect(), c = st.cart.find(x => x.m === id);
+      const m = mById(id), f = pickedFl(m.kind), lf = M.hasLf(m.kind) && st.lf;
+      const vis = b.querySelector('.glass>canvas') || b.querySelector('.glass>img'), from = vis && vis.getBoundingClientRect(), c = st.cart.find(x => x.m === id && x.f === f && !!x.lf === lf);
       if (c && c.q >= 9) { shake(b); break; }
       // the flying copy is the cup exactly as it looks right now
       let fly = null; if (vis) { if (vis.tagName === 'CANVAS') { fly = document.createElement('canvas'); fly.width = vis.width; fly.height = vis.height; fly.getContext('2d').drawImage(vis, 0, 0); } else { fly = document.createElement('img'); fly.src = vis.currentSrc || vis.src; } }
-      const was = cartTotal(); if (c) c.q++; else st.cart.push({m: id, q: 1});
-      render(); addFx(id, fly, from, !c, was); break; }
+      const was = cartTotal(); if (c) c.q++; else st.cart.push({m: id, f, lf, q: 1, p: M.unit(id, f, lf)});
+      render(); addFx(id, fly, from, !c, was, st.cart.indexOf(c || st.cart[st.cart.length - 1])); break; }
+    case 'fl': st.fl[st.kind] = id; render(); break;
+    case 'lf': st.lf = !st.lf; render(); break;
     case 'inc': st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); break;
     case 'dec': if (--st.cart[id].q <= 0) st.cart.splice(id, 1); render(); break;
     case 'home': go('home'); break;
@@ -518,8 +541,8 @@ function burst(x, y, cols, n) {
 }
 // the sign swings gently on its ropes, like a real one that was touched
 const swing = (el, amp) => ani(el, [0, 1, -.62, .36, -.18, .07, 0].map(k => ({rotate: k * amp + 'deg'})), {duration: 1700, easing: 'ease-in-out'});
-function addFx(id, fly, from, fresh, was) {
-  const btn = document.querySelector(`[data-act=add][data-id="${id}"]`), idx = st.cart.findIndex(x => x.m === id);
+function addFx(id, fly, from, fresh, was, idx) {
+  const btn = document.querySelector(`[data-act=add][data-id="${id}"]`);
   const line = document.querySelectorAll('.slip .line')[idx], tot = $('.slip .tot b'), now = cartTotal(), first = fresh && st.cart.length === 1, sw = $('.slipwrap .swing');
   const slow = !calm() && fly && from && from.width && line;
   const go = $('.slip .go');

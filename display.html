@@ -403,6 +403,12 @@ body.still .hero .glass{animation:bob 5s ease-in-out infinite;animation-delay:va
 .opt b{font-size:clamp(25px,2.3vw,30px)}
 .opt .euro{font-family:var(--head);font-size:clamp(66px,6.3vw,80px);font-weight:600}
 .opt .euro,.opt .euro.ph{width:clamp(82px,7.4vw,96px)}
+/* Long receipts scroll their rows, not their checkout controls. */
+.slip{--slip-bottom:24px;display:flex;flex-direction:column;max-height:calc(100vh - var(--slip-top) - var(--slip-bottom));max-height:calc(100dvh - var(--slip-top) - var(--slip-bottom))}
+@media (orientation:portrait){.slip{--slip-bottom:clamp(24px,calc(100vh - var(--slip-top) - 260px),37vh)}}
+.slip > :not(.slip-lines){flex-shrink:0}
+.slip-lines{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 2px}
+.slip .slip-lines .line{margin-inline:0}
 /* pay screen header sized like the mockup */
 .big{font-size:clamp(72px,7vw,112px)}
 .view .lead:has(+ .big){font-size:clamp(17px,1.6vw,21px)!important}
@@ -474,7 +480,7 @@ const mById = id => MENU.find(m => m.id === id);
 const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
 if (hashKey) ls.set('sip-key', hashKey);
 const KEY = hashKey || ls.get('sip-key', null);
-let root = null, wero = ls.get('sip-wero', null), photos = ls.get('sip-photos', {}), cuts = ls.get('sip-cuts', {});
+let root = null, wero = null, photos = ls.get('sip-photos', {}), cuts = ls.get('sip-cuts', {});
 const st = {screen: 'home', kind: null, cart: [], order: null, paid: false, fl: {}, lf: false};
 const pickedFl = k => st.fl[k] || (M.fl[k] && M.fl[k][0] ? M.fl[k][0].id : null);
 const quiet = () => st.screen === 'home' || st.screen === 'drink';
@@ -483,8 +489,13 @@ if (KEY && window.SIP_FIREBASE) {
   const db = firebase.database();
   root = db.ref('t/' + KEY);
   db.ref('.info/connected').on('value', s => $('#dot').classList.toggle('off', !s.val()));
-  // the Wero QR only lives in the team database, never in the public code
-  root.child('items/wero/img').on('value', s => { const v = s.val(); if (v && String(v).startsWith('data:image/')) { wero = v; ls.set('sip-wero', v); if (st.screen === 'wero' || st.screen === 'pay') render(); } });
+  // Never reuse a previous team's or removed payment code on this iPad.
+  root.child('items/wero/img').on('value', s => {
+    const v = s.val(), next = typeof v === 'string' && v.startsWith('data:image/') ? v : null;
+    if (next === wero) return;
+    wero = next;
+    if (st.screen === 'wero' || st.screen === 'pay') render();
+  });
   root.child('display/photos').on('value', s => { photos = s.val() || {}; ls.set('sip-photos', photos); if (quiet()) render(); });
   root.child('display/cuts').on('value', s => { cuts = s.val() || {}; ls.set('sip-cuts', cuts); if (quiet()) render(); });
   root.child('menu').on('value', s => { ls.set('sip-menu', s.val()); M = window.SipMenu(s.val()); MENU = M.sizes;
@@ -547,9 +558,9 @@ function basket() {
 }
 function slip() {
   return `<div class="slipwrap"><div class="swing"><i class="rope l"></i><i class="rope r"></i><div class="slip"><h2>${esc(t('order'))}</h2>
-    ${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m) || {}; return `<div class="line"><span><b>${c.q}× ${esc(c.f ? M.fname(m.kind, c.f, lang) : NAME[m.kind] || '')}</b><small>${esc(NAME[m.kind] || '')} ${esc(m.size || '')}${c.lf ? ' · ' + esc(t('lfS')) : ''}</small></span>
+    <div class="slip-lines" tabindex="0" role="region" aria-label="${esc(t('order'))}">${st.cart.length ? st.cart.map((c, i) => { const m = mById(c.m) || {}; return `<div class="line"><span><b>${c.q}× ${esc(c.f ? M.fname(m.kind, c.f, lang) : NAME[m.kind] || '')}</b><small>${esc(NAME[m.kind] || '')} ${esc(m.size || '')}${c.lf ? ' · ' + esc(t('lfS')) : ''}</small></span>
       <button class="qb" data-act="dec" data-id="${i}" aria-label="−">−</button><button class="qb" data-act="inc" data-id="${i}" aria-label="+">+</button><span class="q">${esc(eur(c.p * c.q))}</span></div>`; }).join('')
-      : `<div class="empty">${esc(t('none'))}</div>`}
+      : `<div class="empty">${esc(t('none'))}</div>`}</div>
     ${st.cart.length ? `<div class="tot"><span>${esc(t('total'))}</span><b>${esc(eur(cartTotal()))}</b></div>` : ''}
     ${st.cart.length ? `<button class="go" data-act="topay">${esc(t('pay', {t: eur(cartTotal())}))}</button>
       <div class="acts"><button class="link" data-act="home">${esc(t('more'))}</button><button class="link plain" data-act="clear">${esc(t('clear'))}</button></div>` : ''}</div></div></div>`;
@@ -569,7 +580,7 @@ function drink() {
       <p class="lead" style="margin-top:8px">${chips ? esc(t('pickF')) : esc(t('sizeQ')) + ' ' + esc(t('sizeL'))}</p>${chips}</div>
     <div class="layer stand in" data-move="drink-s" style="left:${L ? 7 : 6}%;bottom:7%;--d:.1s">${size(s, t('small'), Math.round(H * .78), -1.4)}</div>
     <div class="layer stand in" data-move="drink-l" style="left:${L ? 30 : 40}%;bottom:7%;--d:.18s">${size(l, t('large'), H, 1.6)}</div>
-    <div class="layer in" data-move="drink-slip" style="${L ? 'right:max(44px,env(safe-area-inset-right));top:max(150px,19%)' : `right:7%;top:${chips ? 'max(230px,19.5%)' : '14%'}`};--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
+    <div class="layer in" data-move="drink-slip" style="right:${L ? 'max(44px,env(safe-area-inset-right))' : '7%'};--slip-top:${L ? 'max(150px,19vh)' : chips ? 'max(230px,19.5vh)' : '14vh'};top:var(--slip-top);--z:.7;--d:.24s">${st.cart.length ? slip() : ''}</div>`;
 }
 const qrSign = () => wero ? `<div class="sign"><img src="${esc(wero)}" alt="Wero QR"></div>` : `<div class="sign"><div class="wait">${esc(t('noQR'))}</div></div>`;
 function pay() {
@@ -607,11 +618,13 @@ if (root) root.child('display/layout').on('value', s => { const l = s.val() || {
 
 let shown = null;
 function render(source) {
+  const slipScroll = shown === st.screen ? $('#app .slip-lines')?.scrollTop : 0;
   document.querySelectorAll('.fly').forEach(el => el.remove());
   const animate = shown !== st.screen, entered = shown !== null && animate; shown = st.screen;
   $('#app').innerHTML = `<div class="view">${KEY ? VIEWS[st.screen]() : `${logo}<div class="layer wallcopy" style="left:44px;top:34%"><h1>Sip Society</h1><p class="lead">${esc(t('unset'))}</p></div>`}</div>`;
   if (!animate || entered) document.querySelectorAll('#app .in').forEach(e => e.classList.remove('in'));
   if (entered || !animate) $('#app .view').classList.add('fast');
+  const rows = $('#app .slip-lines'); if (slipScroll && rows) rows.scrollTop = slipScroll;
   swapFl = null;
   // back / cancel live outside the scene so nothing can cover them
   let bk = KEY && !st.paid && BACK[st.screen]; if (typeof bk === 'function') bk = bk();
@@ -642,7 +655,7 @@ function nextNo() {
 }
 let placing = false, orderOff = null, timer = null;
 async function placeOrder(method) {
-  if (placing || !root || !st.cart.length) return; placing = true;
+  if (placing || !root || !st.cart.length || (method === 'wero' && !wero)) return; placing = true;
   try {
     // each line keeps the price it was added at, so a menu change mid-order can't change what the customer pays
     const ref = root.child('orders').push(), items = st.cart.map(c => ({m: c.m, q: c.q, p: c.p, f: c.f || null, lf: c.lf || null})), total = cartTotal();

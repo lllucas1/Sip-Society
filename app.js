@@ -4,7 +4,7 @@ const P = window.SIP_PEOPLE, DAYS = window.SIP_DAYS, CATS = window.SIP_CATS.map(
 const PBY = Object.fromEntries(P.map(p => [p.id, p]));
 // prices and flavours live in the team database (menu); everything here, the till, the display and the Desk read the same menu
 let M = window.SipMenu(null), MENU = M.sizes;
-const CAP = 100, FLOAT = 20;
+const CAP = 100;
 const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg
 const PHOTOS = new Set(['matcha','protein','tea','milk','sugar','water','ice','papercups','cups250','cups500','straws','napkins','scoop','spoons','jugs','shaker','whisk','scale','mjug','coolbox','wero','cashbox','float','saleslist','poster','deco','table','fridge','cloth','sign','tape','gloves','sanitiser','cleaning','hairties','binbags','kitchenroll','canister','marker','ipad','board']);
 const $ = s => document.querySelector(s);
@@ -235,7 +235,8 @@ function totals() {
   const toBuy = items.filter(i => i.status === 'buy' && i.paid == null).reduce((s, i) => s + (Number(i.plan) || 0), 0);
   const take = sales.reduce((s, x) => s + (Number(x.price) || 0), 0);
   const cash = sales.filter(x => x.pay === 'cash').reduce((s, x) => s + (Number(x.price) || 0), 0);
-  return {items, sales, spent, toBuy, take, cash, wero: take - cash};
+  const added = list(S.finance?.cashAdds).reduce((n, a) => n + (Number.isSafeInteger(a.cents) && a.cents > 0 ? a.cents : 0), 0) / 100;
+  return {items, sales, spent, toBuy, take, cash, added, wero: take - cash};
 }
 function money() {
   const T = totals();
@@ -260,8 +261,8 @@ function money() {
     <div class="card"><div class="sec"><h2>${esc(t('stillBuy'))}</h2></div><table><thead><tr><th>${esc(t('item'))}</th><th>${esc(t('who'))}</th><th class="n">${esc(t('planned'))}</th></tr></thead><tbody>${buy.map(i => row(i, i.plan ? eur(i.plan) : '–')).join('') || `<tr><td colspan="3" class="muted">${esc(t('allBought'))}</td></tr>`}</tbody><tfoot><tr><td>${esc(t('total'))}</td><td></td><td class="n">${eur(T.toBuy)}</td></tr></tfoot></table></div>
   </div>
   <div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('saleDay'))}</h2><span class="sp muted small">${esc(t('drinks', {n: T.sales.length}))}</span>${T.sales.length ? `<button class="btn ghost" data-act="sreset" data-id="all" style="margin-left:10px">↺ ${esc(t('resetAll'))}</button>` : ''}</div>
-    <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(FLOAT + T.cash)}</b></div></div>
-    <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: FLOAT}))}</p>
+    <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(T.added + T.cash)}</b></div></div>
+    <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: eur(T.added)}))}</p>
     <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>
     <h3 style="margin:16px 0 6px">${esc(t('perFl'))}</h3><table><tbody>${M.byFlavour(T.sales).map(r => `<tr><td>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, lang) : t('noFl'))}</td><td class="n">${r.n}${M.hasLf(r.kind) && r.lf ? ` <span class="muted small">(${r.lf} ${esc(t('lfS'))})</span>` : ''}</td><td class="n">${eur(r.rev)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -328,7 +329,7 @@ function deskData() {
   const done = now <= SALE_START ? 0 : now >= SALE_END ? NB : Math.floor((now - SALE_START) / BUCKET);
   const ma = b.map((_, i) => i < 2 ? null : (b[i] + b[i - 1] + b[i - 2]) / 3);
   const rr = done ? b.slice(Math.max(0, done - 4), done).reduce((s, x) => s + x, 0) / (Math.min(4, done) / 4) : null;
-  const rec = F.recon && F.recon.counted != null ? +F.recon.counted : null, expCash = FLOAT + T.cash;
+  const rec = F.recon && F.recon.counted != null ? +F.recon.counted : null, expCash = T.added + T.cash;
   const mUse = sku.reduce((s, k) => s + k.n * (use(k.id, 'matcha') || 0), 0), mPack = pack('matcha');
   return {T, F, sku, uc, pack, use, ob, committed, sold, eqMix, tkt, bep, b, oow, elapsed, done, ma, rr, rec, expCash,
     vr: rec == null ? null : rec - expCash, net: T.take - T.spent, mLeft: mPack ? mPack - mUse : null,
@@ -485,7 +486,7 @@ function desk() {
     ${card('Spend by owner', owners)}
     ${card('What-if planner <span class="muted">· only on this iPad</span>', planner, 'wide')}
     ${card('Desk review', `<ul class="rv">${rv.map(x => `<li class="${x.c}"><i>${x.c === 'up' ? '▲' : x.c === 'dn' ? '▼' : '●'}</i>${esc(x.x)}</li>`).join('')}</ul>`)}
-    ${card(`Cash check <span class="muted">· ${L('CASHD')}</span>`, `<div class="rc"><span>Float</span><b>${esc(eur(FLOAT))}</b><span>+ cash sales</span><b>${esc(eur(D.T.cash))}</b><span>= should be in the box</span><b>${esc(eur(D.expCash))}</b></div>
+    ${card(`Cash check <span class="muted">· ${L('CASHD')}</span>`, `<div class="rc"><span>Cash added (not sales)</span><b>${esc(eur(D.T.added))}</b><span>+ cash sales</span><b>${esc(eur(D.T.cash))}</b><span>= should be in the box</span><b>${esc(eur(D.expCash))}</b></div>
       <label class="rcin"><span>Counted</span><span class="euro"><input class="in" id="deskCount" data-recon="1" inputmode="decimal" value="${D.rec == null ? '' : esc(D.rec)}" placeholder="0.00" autocomplete="off"></span></label>
       <div class="rcv ${D.vr == null ? '' : Math.abs(D.vr) > .5 ? 'dn' : 'up'}">${D.vr == null ? 'Type the counted cash to check the box' : `${L('VAR')} ${esc(sg(D.vr))} · ${pc(D.vr / D.expCash)} · ${Math.abs(D.vr) > .5 ? 'recount with a 2nd person' : 'box is right ✓'}`}</div>`)}
     ${card(`Menu &amp; flavours <span class="muted">· the till, the customer display and finance all follow · old sales keep their price</span>`, menuCard(), 'wide')}

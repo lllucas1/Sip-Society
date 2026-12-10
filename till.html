@@ -241,7 +241,7 @@ tr.tot td{font-weight:700;border-bottom:0}
 <script>
 {
 'use strict';
-const PEOPLE = window.SIP_PEOPLE, FLOAT = 20;
+const PEOPLE = window.SIP_PEOPLE;
 const SALE_START = Date.UTC(2026, 11, 10, 7, 55), SALE_END = Date.UTC(2026, 11, 10, 12, 25); // 08:55-13:25 Luxembourg, same as the team app
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -265,10 +265,10 @@ const W = {
     // Excel
     xSum:'Summary', xSales:'Sales log', xDrink:'Per drink', xFl:'Per flavour', xTime:'Per 15 min', xBuy:'Purchases', xOrd:'Orders', date:'Date', time:'Time', payM:'Payment', order:'Order #', by:'By',
     item:'Item', cat:'Category', paidE:'Paid', plan:'Planned (not bought)', total:'Total', status:'Status', confirmed:'Confirmed at', items:'Items', share:'Share of takings',
-    s_sale:'Sale window', s_drinks:'Drinks sold', s_take:'Takings', s_cash:'of which cash', s_wero:'of which Wero', s_float:'Float (coins at start)', s_box:'Cash box should hold', s_count:'Cash counted (Desk)', s_diff:'Difference counted − expected',
+    s_sale:'Sale window', s_drinks:'Drinks sold', s_take:'Takings', s_cash:'of which cash', s_wero:'of which Wero', s_float:'Cash added (not sales)', s_box:'Cash box should hold', s_count:'Cash counted (Desk)', s_diff:'Difference counted − expected',
     s_spent:'Spent on materials', s_toBuy:'Still planned, not bought', s_profit:'Profit (takings − spent)', s_profit2:'Profit if planned items are bought too', s_avg:'Average per drink', s_open:'Orders still unpaid', s_void:'Orders cancelled', s_gen:'Exported',
     orders:'Orders', emptyO:'No orders right now', emptyS:'Orders from the display pop up here with a ding.', quickS:'Someone orders at the stand without the display? Tap their drink.',
-    more:'More', which:'Which flavour?', how:'How do they pay?', inBox:'In the cash box now', inBoxS:'€{f} float + cash', drinksN:'{n} drinks', online:'Live', offline:'Offline: will sync', t_sold:'{d} · {p}', saving:'Saving… please wait', saveFailed:'Not saved. Try again without charging the customer again.',
+    more:'More', which:'Which flavour?', how:'How do they pay?', inBox:'In the cash box now', inBoxS:'{f} added + cash sales', addCash:'Add cash', addAmount:'Amount added (€)', addHelp:'Only enter money you physically put in the box. This is not a sale.', addInvalid:'Enter a positive amount with up to two decimal places.', addFailed:'Cash not recorded. Try saving again; don’t add the money twice.', added:'Cash added: {amount}', drinksN:'{n} drinks', online:'Live', offline:'Offline: will sync', t_sold:'{d} · {p}', saving:'Saving… please wait', saveFailed:'Not saved. Try again without charging the customer again.',
     cashD:'Take the cash, then tap Paid', weroD:'Look at their phone: <b>sent</b>? Then tap Paid', sales:'Sales', lang:'Français', admin:'Settings'},
   fr: {till:'Caisse', sub:'Jour de vente · jeu. 10 déc. · 08:55–13:25', wait:'En attente de paiement', none:'Aucune commande ouverte. Les commandes de l’écran client arrivent ici.',
     paid:'Payé', cancel:'Annuler', sure:'Sûr ?', weroChk:'Vérifie d’abord la notification Wero sur le téléphone', cashChk:'Prends l’argent, puis touche Payé', ago:'il y a {n} min', now:'à l’instant',
@@ -279,10 +279,10 @@ const W = {
     noKey:'Ouvre cette page avec le lien de l’équipe (#k=…).', t_paid:'Commande #{n} comptée', t_void:'Commande #{n} annulée', t_sale:'{d} vendu', t_del:'Vente supprimée', t_reopen:'Commande #{n} de nouveau en attente', t_photo:'Photo enregistrée. Détourage en cours…', t_cut:'Détourage prêt sur l’écran', t_cutNo:'Détourage impossible. L’écran montre la photo.', cutting:'Détourage…', t_xlsx:'Excel doit charger une fois avec internet. Réessaie dans quelques secondes.',
     xSum:'Résumé', xSales:'Journal des ventes', xDrink:'Par boisson', xFl:'Par parfum', xTime:'Par 15 min', xBuy:'Achats', xOrd:'Commandes', date:'Date', time:'Heure', payM:'Paiement', order:'Commande n°', by:'Par',
     item:'Article', cat:'Catégorie', paidE:'Payé', plan:'Prévu (pas acheté)', total:'Total', status:'Statut', confirmed:'Confirmé à', items:'Articles', share:'Part des recettes',
-    s_sale:'Période de vente', s_drinks:'Boissons vendues', s_take:'Recettes', s_cash:'dont espèces', s_wero:'dont Wero', s_float:'Fond de caisse (pièces au départ)', s_box:'La caisse doit contenir', s_count:'Espèces comptées (Desk)', s_diff:'Écart compté − attendu',
+    s_sale:'Période de vente', s_drinks:'Boissons vendues', s_take:'Recettes', s_cash:'dont espèces', s_wero:'dont Wero', s_float:'Espèces ajoutées (hors ventes)', s_box:'La caisse doit contenir', s_count:'Espèces comptées (Desk)', s_diff:'Écart compté − attendu',
     s_spent:'Dépenses matériel', s_toBuy:'Encore prévu, pas acheté', s_profit:'Bénéfice (recettes − dépenses)', s_profit2:'Bénéfice si les achats prévus sont faits', s_avg:'Moyenne par boisson', s_open:'Commandes encore impayées', s_void:'Commandes annulées', s_gen:'Exporté le',
     orders:'Commandes', emptyO:'Aucune commande pour l’instant', emptyS:'Les commandes de l’écran arrivent ici avec un ding.', quickS:'Quelqu’un commande au stand sans l’écran ? Touche sa boisson.',
-    more:'Plus', which:'Quel parfum ?', how:'Comment il paie ?', inBox:'Dans la caisse maintenant', inBoxS:'{f} € de fond + espèces', drinksN:'{n} boissons', online:'En ligne', offline:'Hors ligne : ça se synchronise', t_sold:'{d} · {p}', saving:'Enregistrement… patientez', saveFailed:'Vente non enregistrée. Réessayez sans refaire payer le client.',
+    more:'Plus', which:'Quel parfum ?', how:'Comment il paie ?', inBox:'Dans la caisse maintenant', inBoxS:'{f} ajoutés + ventes en espèces', addCash:'Ajouter des espèces', addAmount:'Montant ajouté (€)', addHelp:'Indiquez seulement l’argent placé dans la caisse. Ce n’est pas une vente.', addInvalid:'Saisissez un montant positif avec deux décimales au maximum.', addFailed:'Ajout non enregistré. Réessayez sans remettre les espèces.', added:'Espèces ajoutées : {amount}', drinksN:'{n} boissons', online:'En ligne', offline:'Hors ligne : ça se synchronise', t_sold:'{d} · {p}', saving:'Enregistrement… patientez', saveFailed:'Vente non enregistrée. Réessayez sans refaire payer le client.',
     cashD:'Prends l’argent, puis touche Payé', weroD:'Regarde son téléphone : <b>envoyé</b> ? Puis touche Payé', sales:'Ventes', lang:'English', admin:'Réglages'}
 };
 let lang = ls.get('sip-tlang', ls.get('sip-lang', 'en') === 'fr' ? 'fr' : 'en');
@@ -300,8 +300,8 @@ const hashKey = (location.hash.match(/k=([\w-]{12,})/) || [])[1];
 if (hashKey) ls.set('sip-key', hashKey);
 const KEY = hashKey || ls.get('sip-key', null);
 const me = ls.get('sip-me', null) || 'till';
-const S = {sales: {}, orders: {}, items: {}, recon: null, chida: {}, photos: {}, cuts: {}, busy: {}, loaded: 0};
-let root = null, ui = {arm: null, fl: {}, lf: false, sheet: null, more: false, chida: false, fresh: false, leaving: {}, saving: false, saleError: false};
+const S = {sales: {}, orders: {}, items: {}, recon: null, chida: {}, cashAdds: {}, photos: {}, cuts: {}, busy: {}, loaded: 0};
+let root = null, ui = {arm: null, fl: {}, lf: false, sheet: null, more: false, chida: false, fresh: false, leaving: {}, saving: false, saleError: false, cashDraft: null, cashError: null, addingCash: false};
 // layout is saved on this iPad only
 const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-tlayout', {}), save: l => ls.set('sip-tlayout', l)});
 function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -327,7 +327,7 @@ if (KEY && window.SIP_FIREBASE) {
     if (k === 'orders') { const open = list(S.orders).filter(o => o.st === 'new').map(o => o.id); if (known && open.some(id => !known.includes(id))) chime(); known = open; }
     render(); });
   root.child('menu').on('value', s => { ls.set('sip-menu', s.val()); M = window.SipMenu(s.val()); MENU = M.sizes; render(); });
-  sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('finance/chida', 'chida'); sub('display/photos', 'photos'); sub('display/cuts', 'cuts');
+  sub('sales', 'sales'); sub('orders', 'orders'); sub('items', 'items'); sub('finance/recon', 'recon'); sub('finance/chida', 'chida'); sub('finance/cashAdds', 'cashAdds'); sub('display/photos', 'photos'); sub('display/cuts', 'cuts');
   setInterval(render, 30000); // refresh the "x min ago" labels
 }
 
@@ -337,7 +337,8 @@ function totals() {
   const spent = items.reduce((s, i) => s + (+i.paid || 0), 0);
   const toBuy = items.filter(i => i.status === 'buy' && i.paid == null).reduce((s, i) => s + (+i.plan || 0), 0);
   const per = MENU.map(m => { const ss = sales.filter(s => s.m === m.id); return {...m, n: ss.length, cash: ss.filter(s => s.pay === 'cash').length, rev: ss.reduce((s, x) => s + (+x.price || 0), 0)}; });
-  return {sales, items, take: r2(take), cash: r2(cash), wero: r2(take - cash), spent: r2(spent), toBuy: r2(toBuy), per, fl: M.byFlavour(sales)};
+  const added = list(S.cashAdds).reduce((n, a) => n + (Number.isSafeInteger(a.cents) && a.cents > 0 ? a.cents : 0), 0) / 100;
+  return {sales, items, added, take: r2(take), cash: r2(cash), wero: r2(take - cash), spent: r2(spent), toBuy: r2(toBuy), per, fl: M.byFlavour(sales)};
 }
 
 /* ---------- render ---------- */
@@ -366,9 +367,9 @@ function render() {
       ${open.length ? open.map(ticket).join('') : `<div class="empty"><svg class="orn" viewBox="0 0 64 84" aria-hidden="true"><line x1="32" y1="0" x2="32" y2="16" stroke="#e8d3a8" stroke-width="2"/><rect x="25" y="14" width="14" height="9" rx="2" fill="#c9a23a"/><circle cx="32" cy="52" r="28" fill="#a8322b"/><path d="M8 46q24 10 48 0" stroke="#f0c46a" stroke-width="4" fill="none"/><path d="M6 58q26 10 52 0" stroke="#f6ecd8" stroke-width="3" fill="none" opacity=".8"/><circle cx="22" cy="40" r="6" fill="#fff" opacity=".35"/></svg>${esc(t('emptyO'))}<small>${esc(t('emptyS'))}</small></div>`}</section>
     <section data-move="quick"><h2 class="h2">${esc(t('quick').replace(/\s*\(.*\)/, ''))}</h2>
       <div class="board"><p>${esc(t('quickS'))}</p><div class="tiles">${MENU.map(tile).join('')}</div></div>
-      <div class="box"><span class="ic">🎁</span><div><small>${esc(t('inBox'))}</small><b>${esc(eur(FLOAT + T.cash))}</b> <span class="muted small">${esc(t('inBoxS', {f: FLOAT}))}</span></div></div></section>
+      <div class="box"><span class="ic">🎁</span><div><small>${esc(t('inBox'))}</small><b>${esc(eur(T.added + T.cash))}</b> <span class="muted small">${esc(t('inBoxS', {f: eur(T.added)}))}</span></div><button class="pill" style="margin-left:auto;flex:none" data-act="cashadd">${esc(t('addCash'))}</button></div></section>
   </div>
-  ${ui.sheet ? sheetHtml(fresh) : ''}${ui.more ? moreHtml(T, fresh) : ''}${ui.chida ? chidaHtml(T, fresh) : ''}
+  ${ui.sheet ? sheetHtml(fresh) : ''}${ui.cashDraft !== null ? cashAddHtml() : ''}${ui.more ? moreHtml(T, fresh) : ''}${ui.chida ? chidaHtml(T, fresh) : ''}
   ${mv && mv.on ? `<div class="mvbar"><button class="pill" data-act="resetl">${esc(t('resetL'))}</button><button class="pill dark" data-act="arrange">${esc(t('arranged'))}</button></div>` : ''}`;
   mv && mv.apply();
   // tickets below one that left glide up instead of jumping (FLIP)
@@ -378,6 +379,29 @@ function render() {
   if (lastTake != null && T.take !== lastTake) countUp($('#take'), lastTake, T.take);
   lastTake = T.take; lastOpen = open.length; firstPaint = false;
 }
+function cashAddHtml() {
+  const locked = ui.addingCash ? 'disabled' : '';
+  return `<div class="veil" data-act="close"><form class="sheet" data-stop="1" id="cashAdd"><button type="button" class="x" data-act="close" aria-label="×" ${locked}>✕</button>
+    <h3>${esc(t('addCash'))}</h3><p class="muted small">${esc(t('addHelp'))}</p>
+    <label class="lbl" for="cashAmount">${esc(t('addAmount'))}</label>
+    <input id="cashAmount" inputmode="decimal" autocomplete="off" maxlength="8" value="${esc(ui.cashDraft)}" style="width:100%;font:inherit;padding:12px;border:1px solid #a49179;border-radius:10px;margin:6px 0 12px" ${locked}>
+    <p class="small" role="status">${esc(ui.addingCash ? t('saving') : ui.cashError ? t(ui.cashError) : '')}</p>
+    <button class="go" type="submit" ${locked}>${esc(t('addCash'))}</button></form></div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'cashAmount') ui.cashDraft = e.target.value; });
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'cashAdd') return;
+  e.preventDefault();
+  if (ui.addingCash || !root) return;
+  const input = e.target.querySelector('#cashAmount');
+  const raw = input.value.trim(), value = Number(raw.replace(',', '.')), cents = Math.round(value * 100);
+  input.blur();
+  if (!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(raw) || cents <= 0) { ui.cashError = 'addInvalid'; render(); return; }
+  ui.addingCash = true; ui.cashError = null; render();
+  try { await root.child('finance/cashAdds').push().set({cents, by: me, at: Date.now()}); }
+  catch { ui.addingCash = false; ui.cashError = 'addFailed'; render(); return; }
+  ui.addingCash = false; ui.cashDraft = null; render(); toast(t('added', {amount: eur(cents / 100)}));
+});
 function sheetHtml(fresh) {
   const m = mById(ui.sheet), fl = M.fl[m.kind] || [], f = qf(m.kind), lf = M.hasLf(m.kind) && ui.lf, p = M.unit(m.id, f, lf);
   return `<div class="veil${fresh ? ' fresh' : ''}" data-act="close"><div class="sheet" data-stop="1"><button class="x" data-act="close" aria-label="${esc(t('close') || '✕')}">✕</button>
@@ -406,7 +430,7 @@ function moreHtml(T, fresh) {
     <h3>${esc(t('admin'))}</h3>
     ${photosHtml()}
     <div class="row"><button class="pill dark" data-act="xlsx">⬇ ${esc(t('export'))}</button><button class="pill" data-act="lang">🌐 ${esc(t('lang'))}</button><a class="pill" href="index.html#k=${esc(KEY)}">${esc(t('teamApp'))}</a><a class="pill" href="display.html#k=${esc(KEY)}">${esc(t('dispLink'))}</a><button class="pill" data-act="arrange">${esc(t('arrange'))}</button></div>
-    <div class="row" style="margin-top:10px"><span class="pill">${esc(t('box'))}: <b>${esc(eur(FLOAT + T.cash))}</b></span><span class="pill">${esc(t('profit'))}: <b>${esc(eur(T.take - T.spent))}</b></span></div>
+    <div class="row" style="margin-top:10px"><span class="pill">${esc(t('box'))}: <b>${esc(eur(T.added + T.cash))}</b></span><span class="pill">${esc(t('profit'))}: <b>${esc(eur(T.take - T.spent))}</b></span></div>
     <h4>${esc(t('sales'))} <span class="muted small">${T.sales.length}</span></h4><div class="log"><table><tbody>
       ${recent.map(s => `<tr><td class="muted">${esc(hm(s.at).slice(0, 5))}</td><td><b>${esc(lab(s.m, s.f, s.lf))}</b>${s.n ? ` <span class="muted small">#${esc(s.n)}</span>` : ''}</td><td><span class="tag ${s.pay}">${esc(t(s.pay))}</span></td><td class="n">${esc(eur(s.price))}</td>
         <td class="n"><button class="sx ${ui.arm === 'd' + s.id ? 'arm' : ''}" data-act="del" data-id="${s.id}" aria-label="${esc(t('del'))}">${ui.arm === 'd' + s.id ? esc(t('del')) : '✕'}</button></td></tr>`).join('') || `<tr><td class="muted">—</td></tr>`}
@@ -436,7 +460,7 @@ function chidaHtml(T, fresh) {
   const slots = []; for (let a = SALE_START; a < SALE_END; a += 3600000) { const b = Math.min(SALE_END, a + 3600000), ss = sold.filter(x => x.at >= a && x.at < b); slots.push([`${hm(a).slice(0, 5)}–${hm(b).slice(0, 5)}`, ss.length, r2(ss.reduce((s, x) => s + (+x.price || 0), 0))]); }
   const out = sold.filter(x => x.at < SALE_START || x.at >= SALE_END); if (out.length) slots.push(['Hors horaires', out.length, r2(out.reduce((s, x) => s + (+x.price || 0), 0))]);
   // 2. cash check: C = B − A, E = C + D, gap = E − CHIDA
-  const A = FLOAT, B = counted, Cc = B == null ? null : r2(B - A), D = weroIn == null ? weroApp : weroIn, E = Cc == null ? null : r2(Cc + D), gap = E == null ? null : r2(E - chida);
+  const A = T.added, B = counted, Cc = B == null ? null : r2(B - A), D = weroIn == null ? weroApp : weroIn, E = Cc == null ? null : r2(Cc + D), gap = E == null ? null : r2(E - chida);
   // 3. result: turnover minus what was really paid for materials
   const bought = T.items.filter(i => +i.paid > 0).sort((a, b) => +b.paid - +a.paid), spent = T.spent;
   const who = (k, lbl) => `<label class="sig"><span>${lbl}</span><select data-chida="${k}"><option value="">—</option>${PEOPLE.map(p => `<option value="${p.id}" ${C[k] === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.code)})</option>`).join('')}</select><i></i></label>`;
@@ -453,7 +477,7 @@ function chidaHtml(T, fresh) {
       <div><h4>Par heure</h4><table><tbody>${slots.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${fe(x[2])}</td></tr>`).join('')}</tbody></table></div></div>
     <h3>2. Contrôle de la caisse <small>(principe des 4 yeux : deux personnes comptent)</small></h3>
     <table class="ck"><tbody>
-      <tr><td>A. Fond de caisse au début</td><td class="n">${fe(A)}</td></tr>
+      <tr><td>A. Espèces ajoutées hors ventes (départ : 0 €)</td><td class="n">${fe(A)}</td></tr>
       <tr><td>B. Espèces comptées à la fin</td><td class="n"><input data-recon="1" inputmode="decimal" placeholder="à compter" value="${B == null ? '' : esc(B.toFixed(2).replace('.', ','))}"></td></tr>
       <tr><td>C. Ventes en espèces (B − A) <small>caisse : ${fe(cashApp)}</small></td><td class="n">${fe(Cc)}</td></tr>
       <tr><td>D. Ventes Wero (capture d’écran Wero) <small>caisse : ${fe(weroApp)}</small></td><td class="n"><input data-chida="wero" inputmode="decimal" placeholder="${esc(fe(weroApp))}" value="${weroIn == null ? '' : esc(weroIn.toFixed(2).replace('.', ','))}"></td></tr>
@@ -589,7 +613,11 @@ document.addEventListener('click', e => {
     case 'void': if (arm('v' + id)) leave(id, 'gone', () => { root.child('orders/' + id).update({st: 'void', by: me, paidAt: Date.now()}); toast(t('t_void', {n: S.orders[id].n})); }); break;
     case 'reopen': reopen(id); break;
     case 'qs': ui.sheet = id; ui.saleError = false; ui.fresh = true; render(); break;
-    case 'close': ui.sheet = null; ui.more = false; render(); break;
+    case 'cashadd': ui.cashDraft = ''; ui.cashError = null; render(); break;
+    case 'close':
+      if (ui.addingCash) break;
+      if (ui.cashDraft !== null) { document.activeElement?.blur(); ui.cashDraft = null; }
+      ui.sheet = null; ui.more = false; render(); break;
     case 'more': ui.more = true; ui.fresh = true; render(); break;
     case 'chida': ui.chida = true; ui.more = false; ui.fresh = true; render(); break;
     case 'chx': ui.chida = false; render(); break;
@@ -645,7 +673,7 @@ function exportXlsx() {
   if (!window.XLSX) { toast(t('t_xlsx')); return; }
   const T = totals(), orders = list(S.orders).sort((a, b) => a.at - b.at), FM = '#,##0.00 €', P = '0%';
   const day = ts => new Date(ts).toLocaleDateString('en-CA', {timeZone: 'Europe/Luxembourg'});
-  const counted = S.recon && S.recon.counted != null ? +S.recon.counted : null, box = r2(FLOAT + T.cash);
+  const counted = S.recon && S.recon.counted != null ? +S.recon.counted : null, box = r2(T.added + T.cash);
   const itemName = i => (lang === 'fr' && i.tr && i.tr.fr && i.tr.fr.name) || i.name || i.id;
   const sheet = (rows, money = [], widths = [], pct = []) => {
     const ws = XLSX.utils.aoa_to_sheet(rows), rg = XLSX.utils.decode_range(ws['!ref']);
@@ -655,7 +683,7 @@ function exportXlsx() {
   const sum = [[t('xSum'), ''],
     [t('s_sale'), '10/12/2026 08:55–13:25'], [t('s_drinks'), T.sales.length], [t('s_take'), T.take], [t('s_cash'), T.cash], [t('s_wero'), T.wero],
     [t('s_avg'), T.sales.length ? r2(T.take / T.sales.length) : 0], ['', ''],
-    [t('s_float'), FLOAT], [t('s_box'), box], [t('s_count'), counted == null ? '—' : counted], [t('s_diff'), counted == null ? '—' : r2(counted - box)], ['', ''],
+    [t('s_float'), T.added], [t('s_box'), box], [t('s_count'), counted == null ? '—' : counted], [t('s_diff'), counted == null ? '—' : r2(counted - box)], ['', ''],
     [t('s_spent'), T.spent], [t('s_toBuy'), T.toBuy], [t('s_profit'), r2(T.take - T.spent)], [t('s_profit2'), r2(T.take - T.spent - T.toBuy)], ['', ''],
     [t('s_open'), orders.filter(o => o.st === 'new').length], [t('s_void'), orders.filter(o => o.st === 'void').length],
     [t('s_gen'), new Date().toLocaleString('en-GB', {timeZone: 'Europe/Luxembourg'})]];

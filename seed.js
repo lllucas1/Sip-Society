@@ -14,7 +14,7 @@ window.SIP_DAYS = [
 ];
 window.SIP_MENU = [
   {id:'tea-s',    kind:'tea',    name:'Ice Tea',  size:'250 ml', price:1.00},
-  {id:'tea-l',    kind:'tea',    name:'Ice Tea',  size:'500 ml', price:1.50},
+  {id:'tea-l',    kind:'tea',    name:'Ice Tea',  size:'450 ml', price:1.50},
   {id:'matcha-s', kind:'matcha', name:'Matcha',   size:'200 ml', price:2.00},
   {id:'matcha-l', kind:'matcha', name:'Matcha',   size:'350 ml', price:3.00}
 ];

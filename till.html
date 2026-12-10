@@ -533,19 +533,28 @@ lights();
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { lights(); snow.size(); }, 150); });
 
 /* ---------- actions ---------- */
+// A ticket unit has the same sale key on every till, unlike a walk-up sale.
+function forOrderUnit(id, items, fn) {
+  (items || []).forEach((item, line) => {
+    for (let unit = 0; unit < item.q; unit++) fn('sales/order-' + id + '_' + line + '_' + unit, item);
+  });
+}
 function confirmOrder(id) {
   const o = S.orders[id]; if (!o || o.st !== 'new') return;
-  const now = Date.now(), up = {[`orders/${id}/st`]: 'paid', [`orders/${id}/paidAt`]: now, [`orders/${id}/by`]: me};
-  // one sales entry per drink, same shape the team app and the Desk already read
-  // the price the customer saw on the display (stored in the order), else today's menu price
-  (o.items || []).forEach(c => { const price = c.p != null ? +c.p : M.unit(c.m, c.f, c.lf);
-    for (let i = 0; i < c.q; i++) up['sales/' + root.child('sales').push().key] = {m: c.m, price, f: c.f || null, lf: c.lf || null, pay: o.pay, by: me, at: now, o: id, n: o.n}; });
+  const now = Date.now(), up = {['orders/' + id + '/st']: 'paid', ['orders/' + id + '/paidAt']: now, ['orders/' + id + '/by']: me};
+  // Keep the price the customer saw; older tickets can fall back to today’s menu.
+  forOrderUnit(id, o.items, (key, c) => {
+    const price = c.p != null ? +c.p : M.unit(c.m, c.f, c.lf);
+    up[key] = {m: c.m, price, f: c.f || null, lf: c.lf || null, pay: o.pay, by: me, at: now, o: id, n: o.n};
+  });
   root.update(up); toast(t('t_paid', {n: o.n}));
 }
 function reopen(id) {
   const o = S.orders[id]; if (!o) return;
-  const up = {[`orders/${id}/st`]: 'new', [`orders/${id}/paidAt`]: null};
-  list(S.sales).filter(s => s.o === id).forEach(s => { up['sales/' + s.id] = null; });
+  const up = {['orders/' + id + '/st']: 'new', ['orders/' + id + '/paidAt']: null};
+  // Remove fixed keys even if the sales subscription has not caught up yet.
+  forOrderUnit(id, o.items, key => { up[key] = null; });
+  list(S.sales).filter(s => s.o === id).forEach(s => { up['sales/' + s.id] = null; }); // legacy sale keys
   root.update(up); toast(t('t_reopen', {n: o.n}));
 }
 // the ticket plays its exit, then the database write follows (the next render drops it)

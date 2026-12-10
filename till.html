@@ -64,7 +64,7 @@ header small{display:flex;align-items:center;gap:8px;color:#ead9bd;font-weight:5
 .more:active{transform:scale(.88) rotate(-8deg)}
 
 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
-@media (orientation:portrait),(max-width:900px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr);gap:10px}.tile img,.tile.big img{height:84px}.tile .pr{font-size:15px;right:6px;top:6px}}
+@media (orientation:portrait),(max-width:900px){.grid{grid-template-columns:1fr}.grid>[data-move="quick"]{grid-row:1}.tiles{grid-template-columns:repeat(4,1fr);gap:10px}.tile img,.tile.big img{height:84px}.tile .pr{font-size:15px;right:6px;top:6px}}
 @media (max-width:600px){.tiles{grid-template-columns:1fr 1fr}}
 .h2{display:flex;align-items:center;gap:10px;margin:0 0 12px 4px;font-size:24px;font-weight:700;color:#fff4de;text-shadow:0 2px 0 rgba(60,30,12,.45),0 8px 22px rgba(0,0,0,.5)}
 .h2 .cnt{min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:var(--red);color:#fff;font-size:18px;display:inline-grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
@@ -268,7 +268,7 @@ const W = {
     s_sale:'Sale window', s_drinks:'Drinks sold', s_take:'Takings', s_cash:'of which cash', s_wero:'of which Wero', s_float:'Float (coins at start)', s_box:'Cash box should hold', s_count:'Cash counted (Desk)', s_diff:'Difference counted − expected',
     s_spent:'Spent on materials', s_toBuy:'Still planned, not bought', s_profit:'Profit (takings − spent)', s_profit2:'Profit if planned items are bought too', s_avg:'Average per drink', s_open:'Orders still unpaid', s_void:'Orders cancelled', s_gen:'Exported',
     orders:'Orders', emptyO:'No orders right now', emptyS:'Orders from the display pop up here with a ding.', quickS:'Someone orders at the stand without the display? Tap their drink.',
-    more:'More', which:'Which flavour?', how:'How do they pay?', inBox:'In the cash box now', inBoxS:'€{f} float + cash', drinksN:'{n} drinks', online:'Live', offline:'Offline: will sync', t_sold:'{d} · {p}',
+    more:'More', which:'Which flavour?', how:'How do they pay?', inBox:'In the cash box now', inBoxS:'€{f} float + cash', drinksN:'{n} drinks', online:'Live', offline:'Offline: will sync', t_sold:'{d} · {p}', saving:'Saving… please wait', saveFailed:'Not saved. Try again without charging the customer again.',
     cashD:'Take the cash, then tap Paid', weroD:'Look at their phone: <b>sent</b>? Then tap Paid', sales:'Sales', lang:'Français', admin:'Settings'},
   fr: {till:'Caisse', sub:'Jour de vente · jeu. 10 déc. · 08:55–13:25', wait:'En attente de paiement', none:'Aucune commande ouverte. Les commandes de l’écran client arrivent ici.',
     paid:'Payé', cancel:'Annuler', sure:'Sûr ?', weroChk:'Vérifie d’abord la notification Wero sur le téléphone', cashChk:'Prends l’argent, puis touche Payé', ago:'il y a {n} min', now:'à l’instant',
@@ -282,7 +282,7 @@ const W = {
     s_sale:'Période de vente', s_drinks:'Boissons vendues', s_take:'Recettes', s_cash:'dont espèces', s_wero:'dont Wero', s_float:'Fond de caisse (pièces au départ)', s_box:'La caisse doit contenir', s_count:'Espèces comptées (Desk)', s_diff:'Écart compté − attendu',
     s_spent:'Dépenses matériel', s_toBuy:'Encore prévu, pas acheté', s_profit:'Bénéfice (recettes − dépenses)', s_profit2:'Bénéfice si les achats prévus sont faits', s_avg:'Moyenne par boisson', s_open:'Commandes encore impayées', s_void:'Commandes annulées', s_gen:'Exporté le',
     orders:'Commandes', emptyO:'Aucune commande pour l’instant', emptyS:'Les commandes de l’écran arrivent ici avec un ding.', quickS:'Quelqu’un commande au stand sans l’écran ? Touche sa boisson.',
-    more:'Plus', which:'Quel parfum ?', how:'Comment il paie ?', inBox:'Dans la caisse maintenant', inBoxS:'{f} € de fond + espèces', drinksN:'{n} boissons', online:'En ligne', offline:'Hors ligne : ça se synchronise', t_sold:'{d} · {p}',
+    more:'Plus', which:'Quel parfum ?', how:'Comment il paie ?', inBox:'Dans la caisse maintenant', inBoxS:'{f} € de fond + espèces', drinksN:'{n} boissons', online:'En ligne', offline:'Hors ligne : ça se synchronise', t_sold:'{d} · {p}', saving:'Enregistrement… patientez', saveFailed:'Vente non enregistrée. Réessayez sans refaire payer le client.',
     cashD:'Prends l’argent, puis touche Payé', weroD:'Regarde son téléphone : <b>envoyé</b> ? Puis touche Payé', sales:'Ventes', lang:'English', admin:'Réglages'}
 };
 let lang = ls.get('sip-tlang', ls.get('sip-lang', 'en') === 'fr' ? 'fr' : 'en');
@@ -301,7 +301,7 @@ if (hashKey) ls.set('sip-key', hashKey);
 const KEY = hashKey || ls.get('sip-key', null);
 const me = ls.get('sip-me', null) || 'till';
 const S = {sales: {}, orders: {}, items: {}, recon: null, chida: {}, photos: {}, cuts: {}, busy: {}, loaded: 0};
-let root = null, ui = {arm: null, fl: {}, lf: false, sheet: null, more: false, chida: false, fresh: false, leaving: {}};
+let root = null, ui = {arm: null, fl: {}, lf: false, sheet: null, more: false, chida: false, fresh: false, leaving: {}, saving: false, saleError: false};
 // layout is saved on this iPad only
 const mv = window.SipMove({root: document.getElementById('app'), load: () => ls.get('sip-tlayout', {}), save: l => ls.set('sip-tlayout', l)});
 function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
@@ -384,8 +384,8 @@ function sheetHtml(fresh) {
     <h3><img src="${esc(pic(m.id, f))}" alt="">${esc(m.name)} ${esc(m.size)}</h3>
     ${fl.length > 1 ? `<div class="lbl">${esc(t('which'))}</div><div class="chips">${fl.map(x => `<button class="chip ${x.id === f ? 'on' : ''}" data-act="qfl" data-k="${m.kind}" data-id="${esc(x.id)}">${esc(x[lang] || x.en)}${x.add ? ` +${esc(eur(x.add))}` : ''}</button>`).join('')}</div>` : ''}
     ${M.hasLf(m.kind) ? `<div class="chips" style="margin-top:10px"><button class="chip ${lf ? 'on' : ''}" data-act="qlf">🥛 ${esc(t('lf'))}${M.lf.add ? ` +${esc(eur(M.lf.add))}` : ''}</button></div>` : ''}
-    <div class="lbl">${esc(t('how'))}</div>
-    <div class="payrow"><button class="pay cash" data-act="sell" data-id="${m.id}" data-pay="cash">💶 ${esc(t('cash'))}<small>${esc(eur(p))}</small></button><button class="pay wero" data-act="sell" data-id="${m.id}" data-pay="wero">📱 Wero<small>${esc(eur(p))}</small></button></div></div></div>`;
+    <div class="lbl" role="status">${esc(t(ui.saving ? 'saving' : ui.saleError ? 'saveFailed' : 'how'))}</div>
+    <div class="payrow"><button class="pay cash" data-act="sell" ${ui.saving ? 'disabled' : ''} data-id="${m.id}" data-pay="cash">💶 ${esc(t('cash'))}<small>${esc(eur(p))}</small></button><button class="pay wero" data-act="sell" ${ui.saving ? 'disabled' : ''} data-id="${m.id}" data-pay="wero">📱 Wero<small>${esc(eur(p))}</small></button></div></div></div>`;
 }
 // one photo slot per flavour: the team's own cup replaces the stock photo on the display
 // (older per-size photos still show here while they exist, so they can be removed)
@@ -539,7 +539,7 @@ function forOrderUnit(id, items, fn) {
     for (let unit = 0; unit < item.q; unit++) fn('sales/order-' + id + '_' + line + '_' + unit, item);
   });
 }
-function confirmOrder(id) {
+async function confirmOrder(id) {
   const o = S.orders[id]; if (!o || o.st !== 'new') return;
   const now = Date.now(), up = {['orders/' + id + '/st']: 'paid', ['orders/' + id + '/paidAt']: now, ['orders/' + id + '/by']: me};
   // Keep the price the customer saw; older tickets can fall back to today’s menu.
@@ -547,7 +547,8 @@ function confirmOrder(id) {
     const price = c.p != null ? +c.p : M.unit(c.m, c.f, c.lf);
     up[key] = {m: c.m, price, f: c.f || null, lf: c.lf || null, pay: o.pay, by: me, at: now, o: id, n: o.n};
   });
-  root.update(up); toast(t('t_paid', {n: o.n}));
+  try { await root.update(up); toast(t('t_paid', {n: o.n})); }
+  catch { delete ui.leaving[id]; render(); toast(t('saveFailed')); }
 }
 function reopen(id) {
   const o = S.orders[id]; if (!o) return;
@@ -557,6 +558,19 @@ function reopen(id) {
   list(S.sales).filter(s => s.o === id).forEach(s => { up['sales/' + s.id] = null; }); // legacy sale keys
   root.update(up); toast(t('t_reopen', {n: o.n}));
 }
+async function sellQuick(id, pay, origin) {
+  const m = mById(id), f = qf(m.kind), lf = M.hasLf(m.kind) && ui.lf || null, price = M.unit(id, f, lf);
+  ui.saving = true; ui.saleError = false; render();
+  try {
+    await root.child('sales').push().set({m: id, price, f, lf, pay, by: me, at: Date.now()});
+  } catch {
+    ui.saving = false; ui.saleError = true; render(); return;
+  }
+  ui.saving = false; ui.sheet = null; ui.lf = false; render();
+  fx(...origin, 30); toast(t('t_sold', {d: lab(id, f, lf), p: eur(price)}));
+  const tl = document.querySelector(`.tile[data-id="${id}"]`);
+  if (tl) { tl.classList.add('zap'); setTimeout(() => tl.classList.remove('zap'), 800); }
+}
 // the ticket plays its exit, then the database write follows (the next render drops it)
 function leave(id, kind, then) { ui.leaving[id] = kind; const el = document.querySelector(`[data-oid="${id}"]`); if (el) el.classList.add(kind);
   setTimeout(() => { then(); setTimeout(() => delete ui.leaving[id], 1500); }, RM ? 0 : kind === 'out' ? 520 : 420); }
@@ -564,6 +578,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) { if (ui.arm) { ui.arm = null; render(); } return; }
   if (b.dataset.act === 'close' && e.target.closest('[data-stop]') && !e.target.closest('.x')) return; // taps inside the sheet don't close it
   const id = b.dataset.id, act = b.dataset.act;
+  if (ui.saving && ['sell', 'qs', 'close', 'qfl', 'qlf'].includes(act)) return;
   if (act === 'rmph') e.preventDefault();
   // destructive taps need a second tap on the same button
   const arm = k => { if (ui.arm === k) { ui.arm = null; return true; } ui.arm = k; render(); return false; };
@@ -573,16 +588,13 @@ document.addEventListener('click', e => {
     case 'paid': if (ui.leaving[id]) break; b.disabled = true; fx(...at(b), 34); leave(id, 'out', () => confirmOrder(id)); break;
     case 'void': if (arm('v' + id)) leave(id, 'gone', () => { root.child('orders/' + id).update({st: 'void', by: me, paidAt: Date.now()}); toast(t('t_void', {n: S.orders[id].n})); }); break;
     case 'reopen': reopen(id); break;
-    case 'qs': ui.sheet = id; ui.fresh = true; render(); break;
+    case 'qs': ui.sheet = id; ui.saleError = false; ui.fresh = true; render(); break;
     case 'close': ui.sheet = null; ui.more = false; render(); break;
     case 'more': ui.more = true; ui.fresh = true; render(); break;
     case 'chida': ui.chida = true; ui.more = false; ui.fresh = true; render(); break;
     case 'chx': ui.chida = false; render(); break;
     case 'print': window.print(); break;
-    case 'sell': { const m = mById(id), f = qf(m.kind), lf = M.hasLf(m.kind) && ui.lf || null, price = M.unit(id, f, lf);
-      fx(...at(b), 30); root.child('sales').push({m: id, price, f, lf, pay: b.dataset.pay, by: me, at: Date.now()});
-      ui.sheet = null; ui.lf = false; toast(t('t_sold', {d: lab(id, f, lf), p: eur(price)})); render();
-      const tl = document.querySelector(`.tile[data-id="${id}"]`); if (tl) { tl.classList.add('zap'); setTimeout(() => tl.classList.remove('zap'), 800); } break; }
+    case 'sell': sellQuick(id, b.dataset.pay, at(b)); break;
     case 'qfl': ui.fl[b.dataset.k] = id; render(); break;
     case 'qlf': ui.lf = !ui.lf; render(); break;
     case 'del': if (arm('d' + id)) { root.child('sales/' + id).remove(); toast(t('t_del')); } break;

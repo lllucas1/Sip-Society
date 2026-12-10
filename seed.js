@@ -54,7 +54,7 @@ window.SipMenu = function (db) {
     // sales per flavour: one row per kind + flavour (sales made before flavours existed get f = null)
     byFlavour: sales => { const rows = []; Object.entries(fl).forEach(([k, a]) => { [...a.map(f => f.id), null].forEach(f => {
       const ss = sales.filter(x => { const m = sizes.find(y => y.id === x.m); return m && m.kind === k && (a.some(z => z.id === x.f) ? x.f : null) === f; });
-      if (f !== null || ss.length) rows.push({kind: k, f, n: ss.length, lf: ss.filter(x => x.lf).length, cash: ss.filter(x => x.pay === 'cash').length, rev: Math.round(ss.reduce((t, x) => t + (+x.price || 0), 0) * 100) / 100}); }); });
+      if (f !== null || ss.length) rows.push({kind: k, f, n: ss.length, lf: ss.filter(x => x.lf).length, cash: ss.filter(x => x.pay === 'cash').length, wero: ss.filter(x => x.pay === 'wero').length, rev: Math.round(ss.reduce((t, x) => t + (+x.price || 0), 0) * 100) / 100}); }); });
       return rows; },
     // the whole menu as stored in the database: menu/<size id>/price, menu/flavours, menu/lf (written in full on every edit)
     toDb: () => ({...Object.fromEntries(sizes.map(m => [m.id, {...(db[m.id] || {}), price: m.price}])),

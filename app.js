@@ -244,7 +244,10 @@ function money() {
   const buy = T.items.filter(i => i.status === 'buy' && i.paid == null);
   const noPrice = T.items.filter(i => i.status === 'ready' && i.paid == null && i.plan > 0);
   const left = CAP - T.spent - T.toBuy, w = v => Math.max(0, Math.min(100, v / CAP * 100));
-  const per = MENU.map(m => ({...m, n: T.sales.filter(s => s.m === m.id).length}));
+  const per = MENU.map(m => {
+    const ss = T.sales.filter(s => s.m === m.id);
+    return {...m, n: ss.length, rev: ss.reduce((n, s) => n + (+s.price || 0), 0)};
+  });
   const row = (i, val) => `<tr class="tap" data-act="item" data-id="${esc(i.id)}"><td>${esc(tr(i, 'name'))}${i.rc && (S.receipts || {})[i.rc] ? ' <span title="' + esc(t('rcpt')) + '">🧾</span>' : ''}</td><td>${i.who ? esc(pname(i.who)) : ''}</td><td class="n">${val}</td></tr>`;
   return `<section class="hello"><div><h1>${esc(t('money'))}</h1><p>${esc(t('moneySub'))}</p></div><button class="btn ghost" data-act="copy" style="align-self:end">${esc(t('copy'))}</button></section>
   <div class="big stag">
@@ -263,7 +266,7 @@ function money() {
   <div class="card" style="margin-top:18px"><div class="sec"><h2>${esc(t('saleDay'))}</h2><span class="sp muted small">${esc(t('drinks', {n: T.sales.length}))}</span>${T.sales.length ? `<button class="btn ghost" data-act="sreset" data-id="all" style="margin-left:10px">↺ ${esc(t('resetAll'))}</button>` : ''}</div>
     <div class="big" style="margin-bottom:10px"><div class="kpi"><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div class="kpi"><small>${esc(t('profit'))}</small><b>${eur(T.take - T.spent)}</b></div><div class="kpi"><small>${esc(t('cashBox'))}</small><b>${eur(T.added + T.cash)}</b></div></div>
     <p class="muted small" style="margin:0 0 8px">${esc(t('cashNote', {c: eur(T.cash), w: eur(T.wero), f: eur(T.added)}))}</p>
-    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n} × ${eur(m.price)}</td><td class="n">${eur(m.n * m.price)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>
+    <table><tbody>${per.map(m => `<tr><td>${esc(m.name)} ${esc(m.size)}</td><td class="n">${m.n}</td><td class="n">${eur(m.rev)}</td><td class="n" style="width:44px">${m.n ? `<button class="x" data-act="sreset" data-id="${m.id}" title="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}" aria-label="${esc(t('resetOne', {x: m.name + ' ' + m.size}))}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>
     <h3 style="margin:16px 0 6px">${esc(t('perFl'))}</h3><table><tbody>${M.byFlavour(T.sales).map(r => `<tr><td>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, lang) : t('noFl'))}</td><td class="n">${r.n}${M.hasLf(r.kind) && r.lf ? ` <span class="muted small">(${r.lf} ${esc(t('lfS'))})</span>` : ''}</td><td class="n">${eur(r.rev)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -317,7 +320,7 @@ function deskData() {
       if (q == null || uc[id] == null) { gaps.push(id); return; } const c = q * uc[id]; cogs += c; parts.push({id, q, c}); });
     const ss = T.sales.filter(s => s.m === m.id), n = ss.length, cash = ss.filter(s => s.pay === 'cash').length;
     const cm = m.price - cogs;
-    return {...m, code: SKU[m.id] || m.id, parts, gaps, cogs, cm, cmp: cm / m.price, n, cash, rev: ss.reduce((s, x) => s + (Number(x.price) || 0), 0)};
+    return {...m, code: SKU[m.id] || m.id, parts, gaps, cogs, cm, cmp: cm / m.price, n, cash, wero: ss.filter(s => s.pay === 'wero').length, rev: ss.reduce((s, x) => s + (Number(x.price) || 0), 0)};
   });
   const committed = T.spent + T.toBuy, sold = T.sales.length;
   const eqMix = !sold, tkt = sold ? T.take / sold : MENU.reduce((s, m) => s + m.price, 0) / MENU.length;
@@ -425,12 +428,12 @@ function desk() {
     ${!D.b.some(Boolean) ? `<text x="${(W + l) / 2}" y="${H / 2}" class="np" text-anchor="middle">No sales in the sale window yet</text>` : ''}</svg>`;
   // 4 · mix + payment
   const mx = Math.max(1, ...D.sku.map(k => k.n)), cs = D.T.take ? D.T.cash / D.T.take : 0;
-  const mix = D.sku.map(k => `<div class="hb"><span class="nm"><i style="background:${SKUC[k.id]}"></i>${esc(k.name)} ${esc(k.size)}</span><span class="tr2"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${(k.n - k.cash) / mx * 100}%"></i></span><span class="v">${k.n} · ${esc(eur(k.rev))}</span></div>`).join('')
+  const mix = D.sku.map(k => `<div class="hb"><span class="nm"><i style="background:${SKUC[k.id]}"></i>${esc(k.name)} ${esc(k.size)}</span><span class="tr2"><i class="c" style="width:${k.cash / mx * 100}%"></i><i class="w" style="width:${k.wero / mx * 100}%"></i></span><span class="v">${k.n} · ${esc(eur(k.rev))}</span></div>`).join('')
     + `<div class="hb tot"><span class="nm">${L('TND')}</span><span class="tr2"><i class="c" style="width:${cs * 100}%"></i><i class="w" style="width:${D.T.take ? (1 - cs) * 100 : 0}%"></i></span><span class="v">${pc(cs, 0)} / ${D.T.take ? pc(1 - cs, 0) : '—'}</span></div>
     <div class="lg"><span><i style="background:var(--matcha)"></i>Cash ${esc(eur(D.T.cash))}</span><span><i style="background:var(--peach)"></i>Wero ${esc(eur(D.T.wero))}</span></div>`;
   // 4b · flavour mix (from the same sales; supplements show in the revenue)
   const fr = M.byFlavour(D.T.sales), fmx = Math.max(1, ...fr.map(r => r.n));
-  const flmix = fr.map(r => `<div class="hb"><span class="nm"><i style="background:${r.kind === 'tea' ? 'var(--tea-l)' : 'var(--matcha)'}"></i>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, 'en') : 'not recorded')}</span><span class="tr2"><i class="c" style="width:${r.cash / fmx * 100}%"></i><i class="w" style="width:${(r.n - r.cash) / fmx * 100}%"></i></span><span class="v">${r.n}${r.lf ? ` (${r.lf} LF)` : ''} · ${esc(eur(r.rev))}</span></div>`).join('');
+  const flmix = fr.map(r => `<div class="hb"><span class="nm"><i style="background:${r.kind === 'tea' ? 'var(--tea-l)' : 'var(--matcha)'}"></i>${esc(KN[r.kind])} ${esc(r.f ? M.fname(r.kind, r.f, 'en') : 'not recorded')}</span><span class="tr2"><i class="c" style="width:${r.cash / fmx * 100}%"></i><i class="w" style="width:${r.wero / fmx * 100}%"></i></span><span class="v">${r.n}${r.lf ? ` (${r.lf} LF)` : ''} · ${esc(eur(r.rev))}</span></div>`).join('');
   // 5 · price split into cost and margin, per drink
   const pmax = Math.max(...MENU.map(m => m.price));
   const split = D.sku.map(k => `<div class="hb"><span class="nm">${esc(k.code)}</span><span class="tr2 big"><i class="cost${k.gaps.length ? ' gap' : ''}" style="width:${k.cogs / pmax * 100}%"></i><i class="mrg" style="width:${Math.max(0, k.cm) / pmax * 100}%"></i></span><span class="v">${esc(eur(k.cm))} · ${pc(k.cmp, 0)}</span></div>`).join('')
@@ -599,7 +602,7 @@ function sale(refresh) {
     <div class="drinks">${MENU.map(m => { const fl = sfl(m.kind), lf = M.hasLf(m.kind) && ui.lf; return `<button class="drink ${m.kind}" data-act="sell" data-id="${m.id}"><span class="cnt">${T.sales.filter(s => s.m === m.id).length}</span><b>${esc(m.name)} ${esc(M.fname(m.kind, fl, lang))}<br>${esc(m.size)}${lf ? ' · ' + esc(t('lfS')) : ''}</b><span class="pr">${eur(M.unit(m.id, fl, lf))}</span></button>`; }).join('')}</div>
     <div class="tot"><div><small>${esc(t('takings'))}</small><b>${eur(T.take)}</b></div><div><small>${esc(t('cash'))}</small><b>${eur(T.cash)}</b></div><div><small>Wero</small><b>${eur(T.wero)}</b></div></div>
     <div class="acts"><button class="btn ghost" data-act="undo"${last.length ? '' : ' disabled'}>${esc(t('undo'))}</button><span class="sp"></span><button class="btn" data-act="close">${esc(t('done'))}</button></div>
-    <div class="feed" style="margin-top:14px">${last.slice(0, 5).map(s => { const m = MENU.find(x => x.id === s.m) || {}; return `<div class="small muted">${esc(m.name || '')}${s.f ? ' ' + esc(M.fname(m.kind, s.f, lang)) : ''} ${esc(m.size || '')}${s.lf ? ' · ' + esc(t('lfS')) : ''} · ${eur(s.price)} · ${esc(s.pay === 'cash' ? t('cash') : 'Wero')} · ${esc(pname(s.by))} · ${esc(ago(s.at))}</div>`; }).join('')}</div>`;
+    <div class="feed" style="margin-top:14px">${last.slice(0, 5).map(s => { const m = MENU.find(x => x.id === s.m) || {}; return `<div class="small muted">${esc(m.name || '')}${s.f ? ' ' + esc(M.fname(m.kind, s.f, lang)) : ''} ${esc(m.size || '')}${s.lf ? ' · ' + esc(t('lfS')) : ''} · ${eur(s.price)} · ${esc(s.pay === 'free' ? ({en:'Free',fr:'Offert',de:'Gratis'}[lang] || 'Free') : s.pay === 'cash' ? t('cash') : 'Wero')} · ${esc(pname(s.by))} · ${esc(ago(s.at))}</div>`; }).join('')}</div>`;
   if (refresh) { const y = $('#sheet').scrollTop; $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = y; } else openSheet(html, 'sale');
 }
 

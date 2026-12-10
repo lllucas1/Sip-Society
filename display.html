@@ -139,12 +139,11 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .btn:active{scale:.97}
 .wait{width:280px;height:100%;display:grid;place-items:center;padding:24px;color:var(--ink);font-weight:800;font-size:21px;text-align:center}
 
-/* thank-you: a wooden sign drops in on its ropes, the two drinks clink, confetti drifts down */
-.thanks{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(24,12,5,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s var(--out)}
+/* Paid confirmation: a quiet card and checkmark. */
+.thanks{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(24,12,5,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .56s ease-in-out}
 .thanks.on{opacity:1;pointer-events:auto}
-.tcard{position:relative;transform-origin:50% -60vh;transition:translate .5s var(--out),opacity .5s}
-.thanks:not(.on) .tcard{translate:0 -24px;opacity:0}
-.thanks.on .tcard{animation:sway 6s ease-in-out infinite alternate}
+.tcard{position:relative;transition:translate .64s cubic-bezier(.36,.1,.24,1)}
+.thanks:not(.on) .tcard{translate:0 8px}
 .tbody{position:relative;padding:34px 84px 42px;text-align:center;color:var(--ink)}
 .cheers{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:190px;margin-bottom:8px}
 .cheers img{height:100%;width:auto;filter:drop-shadow(0 8px 8px rgba(60,30,10,.3))}
@@ -152,9 +151,8 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .thanks svg.ck{width:74px;height:74px;align-self:center;margin:0 10px 18px;flex:none}
 .thanks circle{fill:var(--green)}
 .thanks path{fill:none;stroke:var(--cream);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
-.thanks.on path{transition:stroke-dashoffset .28s .08s var(--out);stroke-dashoffset:0}
+.thanks.on path{transition:stroke-dashoffset .57s ease-in-out;stroke-dashoffset:0}
 .thanks b{display:block;font-size:clamp(72px,9vw,108px);font-weight:700;letter-spacing:-.01em;line-height:1;color:var(--ink)}
-.thanks b span{display:inline-block;white-space:pre}
 .thanks em{display:block;font-style:normal;font-family:var(--hand);font-size:46px;color:var(--ink2);margin-top:4px}
 /* back / cancel: outside the scene so nothing can cover it */
 .back{position:fixed;right:max(26px,env(safe-area-inset-right));top:max(26px,env(safe-area-inset-top));z-index:20;min-height:56px;padding:0 24px 0 20px;border-radius:14px;display:inline-flex;align-items:center;
@@ -162,9 +160,6 @@ h1{margin:0;font-weight:800;font-size:clamp(54px,7.4vw,96px);line-height:.92;let
 .back:active{scale:.97}
 .back::before{content:"";width:9px;height:9px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;rotate:45deg;margin-right:12px}
 .fly{position:fixed;z-index:50;pointer-events:none;object-fit:contain}
-.bit{position:fixed;z-index:51;pointer-events:none;border-radius:50%}
-.ripple{position:fixed;z-index:25;pointer-events:none;border-radius:50%;background:var(--cream)}
-canvas.confetti{position:fixed;inset:0;z-index:31;pointer-events:none}
 /* basket on the start screen once something is in it */
 .pill{position:absolute;right:max(34px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:14px;min-height:72px;padding:0 28px 0 12px;border-radius:40px;
   background:var(--green);color:var(--cream);font-size:22px;font-weight:800;box-shadow:0 4px 0 #24351e,0 20px 30px -12px rgba(0,0,0,.7)}
@@ -231,7 +226,6 @@ h1{line-height:.98;font-size:clamp(50px,6.6vw,88px)}
   box-shadow:inset 0 0 0 1px rgba(60,30,10,.22),inset 0 4px 10px rgba(60,30,10,.12),0 2px 3px rgba(40,18,6,.3),0 14px 26px -8px rgba(40,18,6,.5),0 36px 60px -30px rgba(20,8,2,.75)}
 .slip{padding-top:18px}
 .slip h2{font-weight:700;font-size:23px;margin-bottom:6px}
-.slipwrap{transform-origin:50% -60vh;animation:sway 7s ease-in-out infinite alternate}
 .swing{position:relative;transform-origin:50% -60vh}
 .rope{position:absolute;bottom:calc(100% - 14px);width:5px;height:110vh;border-radius:3px;z-index:-1;
   background:repeating-linear-gradient(-38deg,#e2c99a 0 3px,#a8845a 3px 5px);box-shadow:1px 1px 2px rgba(0,0,0,.4)}
@@ -252,9 +246,11 @@ h1{line-height:.98;font-size:clamp(50px,6.6vw,88px)}
 /* while nobody touches the screen the drinks float a little */
 body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:var(--td,0s)}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
-.view.fast .hero .drink{animation:none}
+.view.fast .hero .drink,.view.fast .opt .euro,.view.fast .euro.ph .scan,.view.fast .sign{animation:none}
+.go::after,.pill::after,.pill:not(.in){animation:none!important}
+@media (prefers-reduced-motion:reduce){.thanks,.tcard,.thanks.on path{transition:none}}
 @media (orientation:portrait){.opt{width:min(40vw,330px)}.qb{width:48px;height:48px}.line{padding-top:4px;padding-bottom:4px}.slip{padding:16px 18px 14px}.go{min-height:60px;margin-top:12px}}
-@media (prefers-reduced-motion:reduce){.in,.bulb i,.logo .hang,.slipwrap,.thanks.on .tcard,body.still .drink .glass,.waitline::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.in,.bulb i,.logo .hang,body.still .drink .glass,.waitline::before{animation:none}}
 /* ---------- round 5: livelier motion that stays soft: springs, shine, glow, never a hard flash ---------- */
 :root{--spring:cubic-bezier(.34,1.56,.64,1)}
 .in{animation:in2 1s var(--spring) both;animation-delay:var(--d,0s)}
@@ -276,16 +272,11 @@ body.still .drink .glass{animation:bob 4s ease-in-out infinite;animation-delay:v
 /* the QR code glows softly so eyes find it */
 .sign{animation:qrglow 2.6s ease-in-out infinite}
 @keyframes qrglow{50%{box-shadow:0 3px 4px rgba(0,0,0,.3),0 24px 30px -14px rgba(0,0,0,.75),0 0 46px 8px rgba(255,244,141,.45)}}
-/* thank-you: warm light rays turn slowly behind the sign */
-.thanks::before{content:"";position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
-  background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.16) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
-.thanks.on::before{opacity:1;animation:rays 24s linear infinite}
-@keyframes rays{to{rotate:360deg}}
-/* a wave of light runs along the fairy lights now and then, and when an order is paid */
+/* An occasional wave on the idle home screen. */
 .lights.cheer .bulb i{animation:cheer 1s var(--out) calc(var(--k) * 30ms) both}
 @keyframes cheer{0%{opacity:.4;scale:.8}35%{opacity:1;scale:1.9}100%{opacity:.9;scale:1}}
 .chip.on{box-shadow:0 1px 0 #fff9 inset,0 8px 18px -8px rgba(0,0,0,.6),0 0 0 3px rgba(243,234,214,.25)}
-@media (prefers-reduced-motion:reduce){.in,.go::after,.pill::after,.pill,.opt .euro,.sign,.thanks.on::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.in,.go::after,.pill::after,.pill,.opt .euro,.sign{animation:none!important}}
 
 /* ---------- round 6: product hero. One real photo, the drinks big and centred on its table ---------- */
 /* low-angle shot of an empty café table (Sony a6100, Unsplash YeDV8VleuOs); the room behind is blurred further so only the drinks are sharp */
@@ -367,8 +358,7 @@ body.still .hero .glass{animation:bob 5s ease-in-out infinite;animation-delay:va
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.04}}
 @keyframes coin2{0%,78%{transform:perspective(600px) rotateY(0)}100%{transform:perspective(600px) rotateY(360deg)}}
 /* order card: drops in on its ropes and settles; new lines and totals ease in */
-.slipwrap{animation:sway 9s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){.opt.in,.opt .euro,.euro.ph .scan,.slipwrap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.opt.in,.opt .euro,.euro.ph .scan{animation:none!important}}
 
 /* ---------- round 8: 1:1 with the mockups: Outfit type on the cards, layered badges, lighter weights ---------- */
 .slip,.opt{font-family:"Outfit",var(--head)}
@@ -628,14 +618,14 @@ function render(source) {
   const ui = (bk ? `<button class="back" data-act="${bk[0]}">${esc(t(bk[1]))}</button>` : '')
     + (mv.on ? `<div class="arr">Arrange <button class="lite" data-act="mvreset">Reset</button><a class="lite" href="till.html#k=${esc(KEY)}">Till</a><a class="lite" href="index.html#k=${esc(KEY)}">Team app</a><button data-act="mvdone">OK</button></div>` : '');
   if (ui !== $('#ui').dataset.v) { $('#ui').dataset.v = ui; $('#ui').innerHTML = ui; // only new buttons fade in, so taps don't make them flicker
-    if (!calm()) $('#ui').querySelectorAll('.back,.arr').forEach(el => el.animate([{opacity: 0, transform: 'translateY(-10px)'}, {opacity: 1, transform: 'none'}], {duration: 160, easing: 'ease-out'})); }
+    if (!calm()) $('#ui').querySelectorAll('.back,.arr').forEach(el => el.animate([{opacity: 0, transform: 'translateY(-10px)'}, {opacity: 1, transform: 'none'}], {duration: 360, easing: GLIDE})); }
   mv.apply();
   if (entered && !calm()) {
     const view = $('#app .view');
-    ani(view, [{opacity: .82}, {opacity: 1}], {duration: 160, easing: SOFT});
+    ani(view, [{opacity: .9}, {opacity: 1}], {duration: 420, easing: GLIDE});
     if (st.screen === 'drink') revealDrinks(view, source);
     if (st.screen === 'pay' || st.screen === 'cash' || st.screen === 'wero') view.querySelectorAll('.opt,.wallcopy,.stand:has(.sign)').forEach(el =>
-      ani(el, [{transform: 'translateY(12px) scale(.985)', opacity: .7}, {transform: 'none', opacity: 1}], {duration: 255, easing: SOFT}));
+      ani(el, [{transform: 'translateY(7px)', opacity: .86}, {transform: 'none', opacity: 1}], {duration: 545, easing: GLIDE}));
   }
 }
 function go(s, source) { st.screen = s; render(source); idle(); }
@@ -667,9 +657,9 @@ async function placeOrder(method) {
   } finally { placing = false; }
 }
 function thanks() {
-  $('#thx1').innerHTML = [...t('thanks')].map(c => `<span>${esc(c)}</span>`).join(''); $('#thx2').textContent = t('merry');
+  $('#thx1').textContent = t('thanks'); $('#thx2').textContent = t('merry');
   $('#chl').src = cupSrc('tea'); $('#chr').src = cupSrc('matcha');
-  $('#thanks').classList.add('on'); paidFx();
+  $('#thanks').classList.add('on');
 }
 
 /* ---------- input ---------- */
@@ -682,27 +672,27 @@ document.addEventListener('click', e => {
     case 'add': {
       const m = mById(id), f = pickedFl(m.kind), lf = M.hasLf(m.kind) && st.lf;
       const c = st.cart.find(x => x.m === id && x.f === f && !!x.lf === lf);
-      if (c && c.q >= 9) { shake(b); break; }
+      if (c && c.q >= 9) { tint(b.querySelector('.card')); break; }
       const source = photoAt(b);
       if (c) c.q++; else st.cart.push({m: id, f, lf, q: 1, p: M.unit(id, f, lf)});
       render(); addFx(id, source, c ? st.cart.indexOf(c) : st.cart.length - 1); break; }
-    case 'fl': if (st.fl[st.kind] !== id) swapFl = st.kind; st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
+    case 'fl': if (pickedFl(st.kind) === id) break; swapFl = st.kind; st.fl[st.kind] = id; render(); pickFx(`[data-act=fl][data-id="${id}"]`); break;
     case 'lf': st.lf = !st.lf; render(); pickFx('[data-act=lf]'); break;
-    case 'inc': { const was = cartTotal(); st.cart[id].q = Math.min(9, st.cart[id].q + 1); render(); if (!calm()) qtyFx(+id, was); break; }
-    case 'dec': { const was = cartTotal(), ln = document.querySelectorAll('.slip .line')[id];
-      if (st.cart[id].q > 1) { st.cart[id].q--; render(); if (!calm()) qtyFx(+id, was); break; }
-      if (calm() || !ln || ln.dataset.going) { if (!ln || !ln.dataset.going) { st.cart.splice(id, 1); render(); } break; }
-      // the last one of a line folds away slowly before the sign tidies up
-      ln.dataset.going = 1; const h = ln.offsetHeight;
-      ln.animate([{opacity: 1, height: h + 'px', transform: 'none'}, {opacity: 0, height: h + 'px', transform: 'translateX(40px)', offset: .55}, {opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px', transform: 'translateX(40px)'}],
-        {duration: 750, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards'}).onfinish = () => { const c = st.cart.indexOf(item); if (c >= 0) st.cart.splice(c, 1); render(); if (st.cart.length) qtyFx(-1, was); };
-      const item = st.cart[id]; countTo($('.slip .tot b'), was, Math.round((was - item.p) * 100) / 100, 750); break; }
+    case 'inc':
+    case 'dec': {
+      const item = st.cart[id]; if (!item) break;
+      if (b.dataset.act === 'inc') item.q = Math.min(9, item.q + 1);
+      else if (--item.q === 0) st.cart.splice(id, 1);
+      render();
+      if (item.q > 0) tint(document.querySelectorAll('.slip .line')[id]);
+      break;
+    }
     case 'home': go('home'); break;
     case 'clear': st.cart = []; render(); break;
     case 'thx': if (st.paid) reset(); break;
-    case 'topay': if (st.cart.length) { ripple(e, b); go('pay'); } break;
+    case 'topay': if (st.cart.length) go('pay'); break;
     case 'back': go(st.kind ? 'drink' : 'home'); break;
-    case 'method': ripple(e, b); placeOrder(id); break; // placeOrder switches screens before its first await
+    case 'method': placeOrder(id); break; // placeOrder switches screens before its first await
     // the first transaction call can see null before the real value arrives, so only a paid order is left alone
     case 'void': if (st.order && st.order.written && root && !st.paid) root.child('orders/' + st.order.id + '/st').transaction(s => s === 'paid' ? undefined : 'void'); reset(); break;
     case 'reset': reset(); break;
@@ -713,31 +703,11 @@ document.addEventListener('click', e => {
 /* ---------- feedback: every add, pay and paid moment answers the tap (skipped with reduced motion) ---------- */
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-const SPRING = 'cubic-bezier(.3,1.25,.5,1)';
+const GLIDE = 'cubic-bezier(.36,.1,.24,1)';
 const ani = (el, k, o) => el && el.animate && el.animate(k, o);
-// a few soft sparks that drift out and fade
-function burst(x, y, cols, n) {
-  for (let i = 0; i < n; i++) {
-    const d = document.createElement('i'), a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 70, z = 4 + Math.random() * 5;
-    d.className = 'bit'; Object.assign(d.style, {left: x - z / 2 + 'px', top: y - z / 2 + 'px', width: z + 'px', height: z + 'px', background: cols[i % cols.length], boxShadow: `0 0 8px ${cols[i % cols.length]}`});
-    document.body.appendChild(d);
-    d.animate([{transform: 'translate(0,0) scale(.4)', opacity: 0}, {transform: `translate(${Math.cos(a) * r * .5}px,${Math.sin(a) * r * .5}px) scale(1)`, opacity: 1, offset: .3}, {transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 10}px) scale(.3)`, opacity: 0}],
-      {duration: 700 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => d.remove();
-  }
+function tint(el, delay = 0) {
+  if (!calm()) ani(el, [{backgroundColor: 'rgba(143,174,126,.23)'}, {backgroundColor: 'transparent'}], {duration: 420, delay, easing: GLIDE});
 }
-// the sign swings gently on its ropes, like a real one that was touched
-const swing = (el, amp) => ani(el, [0, 1, -.7, .45, -.26, .12, -.04, 0].map(k => ({rotate: k * amp + 'deg'})), {duration: 2800, easing: 'ease-in-out'});
-// money on the sign glides to its new value instead of jumping
-function countTo(el, from, to, ms = 900) { if (!el) return; const t0 = performance.now(), f = n => { if (!el.isConnected) return; const k = Math.min(1, (n - t0) / ms), e = 1 - Math.pow(1 - k, 4);
-  el.textContent = eur(k < 1 ? Math.round((from + (to - from) * e) * 100) / 100 : to); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-const SOFT = 'cubic-bezier(.16,1,.3,1)';
-// + / − on a line: the number pops, the line glows softly, the total glides
-function qtyFx(i, was) { const ln = document.querySelectorAll('.slip .line')[i];
-  if (ln) { ani(ln.querySelector('.q'), [{transform: 'translateY(-8px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 700, easing: SOFT});
-    ani(ln.querySelector('b'), [{transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 800, easing: SOFT});
-    ani(ln, [{backgroundColor: 'rgba(143,174,126,.24)'}, {backgroundColor: 'rgba(143,174,126,0)'}], {duration: 1400, easing: 'ease-out'}); }
-  const tot = $('.slip .tot b'); countTo(tot, was, cartTotal()); const go = $('.slip .go'); if (go) { go.textContent = t('pay', {t: eur(cartTotal())}); }
-  const sw = $('.slipwrap .swing'); if (sw) swing(sw, .35); }
 function photoAt(button) {
   if (calm()) return;
   const img = button.querySelector('.glass.rot img.on, .glass:not(.rot) > img, .glass .print2 img');
@@ -745,12 +715,13 @@ function photoAt(button) {
   const {left, top, width, height} = img.getBoundingClientRect();
   if (width && height) return {src: img.currentSrc || img.src, filter: getComputedStyle(img).filter, left, top, width, height};
 }
-function flight(source, keyframes, timing, name) {
+function flight(source, keyframes, timing, name, fade) {
   const {src, filter, left, top, width, height} = source, fly = new Image();
   fly.src = src; fly.alt = ''; fly.className = 'fly ' + name; fly.setAttribute('aria-hidden', 'true');
   Object.assign(fly.style, {left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px', filter});
   document.body.appendChild(fly);
   const motion = fly.animate(keyframes, timing);
+  if (fade) fly.animate(fade, {duration: timing.duration, easing: 'linear'});
   motion.onfinish = motion.oncancel = () => fly.remove();
 }
 function revealDrinks(view, source) {
@@ -758,88 +729,38 @@ function revealDrinks(view, source) {
   if (!small || !large) return;
   const img = large.querySelector('img');
   const to = img?.getBoundingClientRect();
-  const ease = 'cubic-bezier(.27,.75,.22,1)', duration = 455;
+  const duration = 720;
   if (source && to?.width && to.height && img.complete && img.naturalWidth) {
     const dx = to.left + (to.width - source.width) / 2, dy = to.top + (to.height - source.height) / 2;
-    const same = (img.currentSrc || img.src) === source.src;
     const pose = `translate(${dx - source.left}px,${dy - source.top}px) scale(${to.width / source.width},${to.height / source.height})`;
-    flight(source, [{transform: 'none', opacity: 1}, {transform: pose, opacity: same ? 1 : 0}], {duration, easing: ease}, 'hero-flight');
-    ani(img, [{opacity: 0}, {opacity: 0, offset: same ? .94 : .62}, {opacity: 1}], {duration, easing: 'linear'});
+    flight(source, [{transform: 'none'}, {transform: pose}], {duration, easing: GLIDE}, 'hero-flight', [
+      {opacity: 1}, {opacity: 1, offset: .74}, {opacity: 0}
+    ]);
+    ani(img, [{opacity: 0}, {opacity: 0, offset: .74}, {opacity: 1}], {duration, easing: 'linear'});
   } else {
-    ani(large, [{transform: 'translateY(12px) scale(.98)'}, {transform: 'none'}], {duration: 300, easing: ease});
+    ani(large, [{transform: 'translateY(7px)'}, {transform: 'none'}], {duration: 570, easing: GLIDE});
   }
-  ani(small, [{transform: 'translate(18px,18px) scale(.93)', opacity: .22}, {transform: 'none', opacity: 1}], {duration: 380, easing: ease});
+  ani(small, [{transform: 'translate(8px,6px) scale(.985)', opacity: .66}, {transform: 'none', opacity: 1}], {duration: 580, easing: GLIDE});
 }
 function addFx(id, source, idx) {
   if (calm()) return;
   const btn = document.querySelector(`[data-act=add][data-id="${id}"]`);
   const line = document.querySelectorAll('.slip .line')[idx];
-  const badge = btn?.querySelector('.n');
-  ani(btn?.querySelector('.glass'), [{transform: 'translateY(-8px)'}, {transform: 'none'}], {duration: 260, easing: SOFT});
-  ani(badge, [{transform: 'scale(1.16)'}, {transform: 'none'}], {duration: 230, easing: SOFT});
-  ani(line, [{backgroundColor: 'rgba(143,174,126,.19)'}, {backgroundColor: 'transparent'}], {duration: 270, easing: SOFT});
-  if (!source || !line) return;
+  ani(btn?.querySelector('.glass'), [{transform: 'none'}, {transform: 'translateY(-3px)', offset: .42}, {transform: 'none'}], {duration: 460, easing: GLIDE});
+  if (!source || !line) { tint(line); return; }
   const to = line.getBoundingClientRect(), dx = to.left + 25 - source.left - source.width / 2, dy = to.top + to.height / 2 - source.top - source.height / 2;
-  const duration = 420, arc = Math.min(72, Math.hypot(dx, dy) * .23);
+  const duration = 675, arc = Math.min(32, Math.hypot(dx, dy) * .12);
   const frames = Array.from({length: 9}, (_, i) => {
     const p = i / 8, size = 1 - .85 * p;
-    return {transform: `translate(${dx * p}px,${dy * p - 4 * arc * p * (1 - p)}px) scale(${size}) rotate(${-6 * Math.sin(Math.PI * p)}deg)`,
-      opacity: p < .65 ? .93 : .93 * (1 - p) / .35};
+    return {transform: `translate(${dx * p}px,${dy * p - 4 * arc * p * (1 - p)}px) scale(${size}) rotate(${-1.6 * Math.sin(Math.PI * p)}deg)`,
+      opacity: p < .72 ? .82 : .82 * (1 - p) / .28};
   });
-  flight(source, frames, {duration, easing: 'cubic-bezier(.35,.05,.22,1)'}, 'order-flight');
-  ani(line, [{backgroundColor: 'rgba(143,174,126,.32)'}, {backgroundColor: 'transparent'}], {duration: 270, delay: duration - 75, easing: SOFT});
+  flight(source, frames, {duration, easing: GLIDE}, 'order-flight');
+  tint(line, duration - 90);
 }
 function pickFx(sel) {
-  if (calm()) return; const c = document.querySelector(sel); if (!c) return;
-  ani(c, [{transform: 'scale(.85)'}, {transform: 'scale(1.12)', offset: .5}, {transform: 'scale(1)'}], {duration: 520, easing: SPRING});
-  const r = c.getBoundingClientRect(); if (c.classList.contains('on')) burst(r.left + r.width / 2, r.top + r.height / 2, ['#fff4dc', '#f3c98a', '#b9d39f'], 12);
-  document.querySelectorAll('.drink .card .p').forEach((p, i) => ani(p, [{transform: 'translateY(6px)', opacity: .3}, {transform: 'translateY(-3px)', opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {duration: 520, delay: i * 70, easing: 'ease-out', fill: 'backwards'}));
+  if (!calm()) ani(document.querySelector(sel), [{opacity: .84}, {opacity: 1}], {duration: 380, easing: GLIDE});
 }
-function shake(el) { ani(el, [{translate: '0'}, {translate: '-5px'}, {translate: '5px'}, {translate: '-3px'}, {translate: '0'}], {duration: 380, easing: 'ease-in-out'}); }
-function ripple(e, b) {
-  if (calm() || !e || !b) return;
-  const r = b.getBoundingClientRect(), d = document.createElement('i'), w = r.width * 2.4;
-  d.className = 'ripple'; Object.assign(d.style, {left: e.clientX - w / 2 + 'px', top: e.clientY - w / 2 + 'px', width: w + 'px', height: w + 'px'});
-  document.body.appendChild(d);
-  d.animate([{transform: 'scale(0)', opacity: .35}, {transform: 'scale(1)', opacity: 0}], {duration: 220, easing: 'ease-out'}).onfinish = () => d.remove();
-}
-function paidFx() {
-  vib([20, 40, 30]);
-  if (calm()) return; cheer();
-  const sw = $('#tswing'), E = 'cubic-bezier(.22,1,.36,1)';
-  // the sign comes down on its ropes and settles with a soft swing
-  ani(sw, [{transform: 'translateY(-28px)'}, {transform: 'translateY(0)'}], {duration: 310, easing: E});
-  swing(sw, .65);
-  // the letters of "Merci !" hop in one after another
-  document.querySelectorAll('#thx1 span').forEach((l, i) => ani(l, [{transform: 'translateY(26px) scale(.7)', opacity: 0}, {transform: 'translateY(-4px) scale(1.04)', opacity: 1, offset: .65}, {transform: 'none', opacity: 1}], {duration: 260, delay: i * 18, easing: 'ease-out', fill: 'backwards'}));
-  ani($('#thx2'), [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], {duration: 260, delay: 85, easing: E, fill: 'backwards'});
-  // the two drinks lean in and clink
-  const k = (x, a) => [{transform: 'none'}, {transform: 'none', offset: .3}, {transform: `translateX(${x}px) rotate(${a}deg)`, offset: .5}, {transform: `translateX(${x * .9}px) rotate(${a * .85}deg)`, offset: .6}, {transform: 'none'}];
-  ani($('#chl'), k(40, 18), {duration: 680, delay: 90, easing: 'ease-in-out'}); ani($('#chr'), k(-40, -18), {duration: 680, delay: 90, easing: 'ease-in-out'});
-  setTimeout(() => { const c = $('.thanks .ck').getBoundingClientRect(); burst(c.left + c.width / 2, c.top - 30, ['#fff4dc', '#f3c98a', '#b9d39f', '#f2c4c4'], 34); vib(12); }, 430);
-  ani($('.thanks .ck'), [{transform: 'scale(.5)', opacity: 0}, {transform: 'scale(1.06)', opacity: 1, offset: .6}, {transform: 'none', opacity: 1}], {duration: 300, delay: 40, easing: 'ease-out', fill: 'backwards'});
-  // confetti drifts down from the top, swaying like the snow
-  const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-  cv.className = 'confetti'; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
-  const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const cols = ['#8fae7e', '#b9d39f', '#f3ead6', '#fff4dc', '#f2c4c4', '#e9b25a', '#d88a2c', '#6f9a4a'];
-  const P = Array.from({length: 170}, (_, i) => ({x: Math.random() * W, y: -20 - Math.random() * H * .9, vy: 90 + Math.random() * 110, w: Math.random() * 6.28, sw: 18 + Math.random() * 30, c: cols[i % cols.length],
-    a: 6 + Math.random() * 5, b: 9 + Math.random() * 6, r: Math.random() * 6, s: 1 + Math.random() * 3, round: Math.random() < .3}));
-  const t0 = performance.now(), D = 4200; let last = t0;
-  const step = now => {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; g.clearRect(0, 0, W, H);
-    const fade = Math.max(0, Math.min(1, (D - (now - t0)) / 700)), fadeIn = Math.min(1, (now - t0) / 300);
-    for (const p of P) {
-      p.y += p.vy * dt; p.w += dt * 1.6; p.r += p.s * dt;
-      g.globalAlpha = fade * fadeIn; g.fillStyle = p.c; g.save(); g.translate(p.x + Math.sin(p.w) * p.sw, p.y); g.rotate(p.r);
-      if (p.round) { g.beginPath(); g.arc(0, 0, p.a / 2, 0, 7); g.fill(); } else { g.scale(1, Math.cos(p.r * 1.3)); g.fillRect(-p.a / 2, -p.b / 2, p.a, p.b); }
-      g.restore();
-    }
-    if (now - t0 < D) requestAnimationFrame(step); else cv.remove();
-  };
-  requestAnimationFrame(step);
-}
-// back to the start after a quiet minute (payment screens wait longer, Wero takes time)
 function idle() { clearTimeout(timer); if (st.paid || mv.on) return; const ms = {home: st.cart.length ? 45000 : 0, drink: 35000, pay: 35000, cash: 90000, wero: 150000}[st.screen]; if (ms) timer = setTimeout(reset, ms); }
 document.addEventListener('pointerdown', () => { if (!st.paid) idle(); }, {passive: true});
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -924,7 +845,7 @@ const snow = (() => {
 })();
 lights();
 function cheer() { const l = $('#lights'); if (!l || calm()) return; l.classList.remove('cheer'); void l.offsetWidth; l.classList.add('cheer'); setTimeout(() => l.classList.remove('cheer'), 2600); }
-setInterval(() => { if (document.body.classList.contains('still')) cheer(); }, 11000);
+setInterval(() => { if (st.screen === 'home' && document.body.classList.contains('still')) cheer(); }, 11000);
 
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { render(); lights(); snow.size(); }, 150); });
 render(); requestAnimationFrame(tick);
